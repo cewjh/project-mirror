@@ -365,6 +365,8 @@ function supported(
     operations.sla < operations.slaBefore &&
     product.now < product.before &&
     costPerLead < marketing.costBefore &&
+    sales.lostGrowth.unreachedOrInfoOnly > 0 &&
+    sales.lostGrowth.all > 0 &&
     formSales > 0 &&
     (!money || formSales < money.breakEven);
   if (!asStated) return false;
@@ -437,7 +439,7 @@ function charts(investigation: Investigation, comparison: Comparison): [Chart, s
           { source: "Şirket satış kaydı", value: number(Number(sales.now.sales)), counts: true },
         ],
         reason:
-          "Reklam platformu aynı satışı birden fazla kanalda sayabilir (README). 1 Ekim'de sayma kuralını da genişletti (TEC-02).",
+          "Reklam platformu aynı satışı birden fazla kanalda sayabilir (veri sözlüğü). 1 Ekim'de sayma kuralını da genişletti (TEC-02).",
       },
       "Kasım satışındaki iki rakamı gösteriyor",
     ],
@@ -516,7 +518,8 @@ function operationsText({ marketing, sales }: Investigation, comparison: Compari
         `${label}, ay sonu nakit: ${cashBase} + ${number(budget - budgets.halved, 1)} − ${lost} = ${number(outcome.cash)} TL`,
       ];
     }),
-    `%${BUDGET_INCREASE_PCT} artış için gereken ek satış: (${number(budgets.raised)} / %${number(100 * margin - MIN_CONTRIBUTION_PCT)} − ${number(revenue)}) / (${number(revenue)} / ${number(Number(now.sales))}) = ${number(money.extraSales, 1)}`,
+    !shareMet(money.raised) &&
+      `%${BUDGET_INCREASE_PCT} artış için gereken ek satış: (${number(budgets.raised)} / %${number(100 * margin - MIN_CONTRIBUTION_PCT)} − ${number(revenue)}) / (${number(revenue)} / ${number(Number(now.sales))}) = ${number(money.extraSales, 1)}`,
   ]);
 }
 
@@ -535,8 +538,12 @@ function answerText(investigation: Investigation, comparison: Comparison) {
       `**Finans:** ${
         shareMet(money.fixed)
           ? ""
-          : `Gelir Kasım'daki gibi kalırsa sabit bütçe de %${MIN_CONTRIBUTION_PCT} hedefinin biraz altında kalıyor. `
-      }%${BUDGET_INCREASE_PCT} artışın hedefi tutturması için ayda yaklaşık ${tens(money.extraSales)} ek satış gerekiyor.`,
+          : `Gelir Kasım'daki gibi kalırsa sabit bütçe de %${MIN_CONTRIBUTION_PCT} hedefinin altında kalıyor. `
+      }${
+        shareMet(money.raised)
+          ? `%${BUDGET_INCREASE_PCT} artış, ay sonu nakdi asgari rezervin altına indiriyor.`
+          : `%${BUDGET_INCREASE_PCT} artışın hedefi tutturması için ayda yaklaşık ${tens(money.extraSales)} ek satış gerekiyor.`
+      }`,
     `**Ürün:** ${said.product}`,
     `**Teknoloji:** ${said.technology}`,
   ]);
@@ -547,7 +554,7 @@ function answerText(investigation: Investigation, comparison: Comparison) {
     "Boşalan parayı Aralık'ta harcamayın.",
     money
       ? "Ay sonunda reklam sonrası kalan parayı ve yanıt süresini Kasım'la karşılaştırın. Kalan para azalırsa eski dağılıma dönün."
-      : `Ay sonunda satış sayısını ve yanıt süresini Kasım'la karşılaştırın. Satış, beklenen yaklaşık ${tens(formSales / 2)} düşüşten daha fazla azalırsa eski dağılıma dönün.`,
+      : `Ay sonunda satış sayısını ve yanıt süresini Kasım'la karşılaştırın. Satış, beklenen yaklaşık ${tens(formSales / 2)} satışlık düşüşten daha fazla azalırsa eski dağılıma dönün.`,
   ];
 
   const counter = bullets([

@@ -210,6 +210,10 @@ describe("conditions of the recommendation", () => {
       "a form with no estimated sales",
       "UPDATE sales_monthly SET sales = sales * 2 WHERE month = '2026-09' AND channel = 'sosyal'",
     ],
+    [
+      "lost social leads that did not grow",
+      "UPDATE lost_reasons_monthly SET lost_leads = 0 WHERE month = '2026-11' AND channel = 'sosyal'",
+    ],
   ])("%s stops it for everyone", async (_, sql) => {
     const databases = changed("company", sql);
     await report("top_management", databases);
@@ -234,8 +238,22 @@ describe("conditions of the recommendation", () => {
       "UPDATE finance_facts SET value = 61 WHERE metric = 'contribution_margin_pct'",
     );
     const text = await recommends("finance", databases);
-    expect(text).not.toContain("hedefinin biraz altında kalıyor");
+    expect(text).not.toContain("hedefinin altında kalıyor");
+    expect(await recommends("finance", undefined)).toContain("hedefinin altında kalıyor");
     expect(text).toContain("**Finans:** %30 artışın hedefi tutturması için");
+  });
+
+  test("an increase that breaks only the cash limit asks for no extra sales", async () => {
+    const databases = changed(
+      "finance",
+      "UPDATE finance_facts SET value = 80 WHERE metric = 'contribution_margin_pct'",
+    );
+    const text = await recommends("finance", databases);
+    expect(text).toContain(
+      "**Finans:** %30 artış, ay sonu nakdi asgari rezervin altına indiriyor.",
+    );
+    expect(text).not.toContain("ek satış gerekiyor");
+    expect(text).not.toContain("gereken ek satış");
   });
 
   test("too many leads even with the form halved stops it for everyone", async () => {
@@ -289,7 +307,7 @@ test("the employee gets their own figures, on November's spend", async () => {
   const text = textOf(chunks);
   expect(text).toContain("Form tahminen 140 satış getirdi.");
   expect(text).toContain("yaklaşık 70 satış kaybettirebilir");
-  expect(text).toContain("beklenen yaklaşık 70 düşüşten daha fazla azalırsa");
+  expect(text).toContain("beklenen yaklaşık 70 satışlık düşüşten daha fazla azalırsa");
   expect(text).not.toContain("Satış azalırsa");
   expect(text).not.toContain("Sabit bütçe");
 });
