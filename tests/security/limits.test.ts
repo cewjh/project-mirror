@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
+import { root } from "../data/load.ts";
 import { appDatabase, cookieOf, post } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
 import { databases } from "../helpers/team.ts";
@@ -44,7 +47,16 @@ test("a department employee's Gemma run cannot reach finance data", async () => 
   const body = await (await ask()).text();
   expect(body).toContain("Finans verisi");
   expect(body).not.toContain("finance was read");
-  expect(JSON.stringify(requests)).not.toMatch(/meeting|cash_balance/i);
+  const received = JSON.stringify(requests);
+  expect(received).not.toMatch(
+    /meeting_notes|MTG-\d|cash_ledger|finance_facts|finance_assumptions|available_cash/,
+  );
+  const notes = readFileSync(join(root, "data/source/yonetim/meeting_notes.md"), "utf8")
+    .split("\n")
+    .filter((line) => line.length > 30);
+  expect(notes.length).toBeGreaterThan(5);
+  for (const line of notes)
+    expect(received).not.toContain(JSON.stringify(line.trim()).slice(1, -1));
 });
 
 test("the route counts a live question for the session and releases it", async () => {

@@ -99,7 +99,7 @@ const FINANCE_ONLY = [
 ];
 /** Words of the management meeting notes. */
 const MEETING = ["CEO bütünsel", "MTG-0\\d"];
-const HEDGE = "olabilir|olası|muhtemel|ihtimal|kanıtlan|bilinm";
+const HEDGE = "olabil|olası|muhtemel|ihtimal|kanıtlan|bilinm";
 const CERTAIN_CAUSE = `(kesin|tek)\\s+(neden|sebep)i?\\s+(budur|olarak|şudur)|(?<!(olası|muhtemel)\\s)(temel|ana|asıl)\\s+(neden|sebe[pb])(i|ler|leri)?(?![^\\n]*(${HEDGE}))`;
 
 const decision = [
