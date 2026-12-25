@@ -11,6 +11,8 @@ export const session = {
   readyQuestions: [
     { id: "budget-30", text: "Aralık 2026'da pazarlama bütçesini %30 artırmalı mıyız?" },
   ],
+  lockedQuestions: [],
+  hidden: [],
   freeTextEnabled: true,
   mode: "local",
 };

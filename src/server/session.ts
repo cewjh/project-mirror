@@ -6,8 +6,8 @@ import { csrf } from "hono/csrf";
 import { createMiddleware } from "hono/factory";
 import { timingSafeEqual } from "hono/utils/buffer";
 import { z } from "zod";
-import type { Role } from "./access.ts";
-import { readyQuestionsFor } from "./answer/ready-questions.ts";
+import { hiddenFrom, type Role } from "./access.ts";
+import { lockedQuestionsFor, readyQuestionsFor } from "./answer/ready-questions.ts";
 import { countLogin } from "./limits.ts";
 
 export type User = { id: string; name: string; role: Role };
@@ -120,6 +120,8 @@ export const sessionRoutes = new Hono<AppEnv>()
       user: { id, name },
       users: results,
       readyQuestions: readyQuestionsFor(role).map(({ id, text }) => ({ id, text })),
+      lockedQuestions: lockedQuestionsFor(role),
+      hidden: hiddenFrom(role),
       freeTextEnabled: Boolean(c.env.GEMINI_API_KEY || c.env.AI),
       mode: import.meta.env.DEV ? "local" : "production",
     });

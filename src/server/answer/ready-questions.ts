@@ -1,29 +1,41 @@
-import { ROLES, type Role } from "../access.ts";
+import { hiddenFrom, type Restricted, ROLES, type Role } from "../access.ts";
 
-export type ReadyQuestion = { id: string; text: string; roles: readonly Role[] };
+/** `needs` names the restricted data without which the question has no answer. */
+export type ReadyQuestion = { id: string; text: string; needs?: Restricted };
 
 export const READY_QUESTIONS = [
   {
     id: "budget-30",
     text: "Aralık 2026'da pazarlama bütçesini %30 artırmalı mıyız?",
-    roles: ROLES,
   },
-  { id: "leads-vs-sales", text: "Lead artarken satış neden artmadı?", roles: ROLES },
+  { id: "leads-vs-sales", text: "Lead artarken satış neden artmadı?" },
   {
     id: "december-capacity",
     text: "Satış ekibi Aralık'ta kaç lead'e yetişebilir?",
-    roles: ROLES,
   },
-  { id: "november-sales", text: "Kasım'da kaç satış oldu?", roles: ROLES },
+  { id: "november-sales", text: "Kasım'da kaç satış oldu?" },
   {
     id: "cash-reserve",
     text: "Aralık sonunda nakit, asgari rezervin altına iner mi?",
-    roles: ["top_management", "finance"],
+    needs: "finance",
   },
 ] as const satisfies readonly ReadyQuestion[];
 
 export type ReadyQuestionId = (typeof READY_QUESTIONS)[number]["id"];
 
+const isLocked = (question: ReadyQuestion, role: Role) =>
+  question.needs !== undefined && hiddenFrom(role).includes(question.needs);
+
 export function readyQuestionsFor(role: Role) {
-  return READY_QUESTIONS.filter((question) => (question.roles as readonly Role[]).includes(role));
+  if (!ROLES.includes(role)) return [];
+  return READY_QUESTIONS.filter((question) => !isLocked(question, role));
+}
+
+/** Shown without an id: this role cannot ask them. */
+export function lockedQuestionsFor(role: Role) {
+  return READY_QUESTIONS.flatMap((question: ReadyQuestion) =>
+    question.needs && isLocked(question, role)
+      ? [{ text: question.text, needs: question.needs }]
+      : [],
+  );
 }

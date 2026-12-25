@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { READY_QUESTIONS } from "../../src/server/answer/ready-questions.ts";
 import app from "../../src/server/index.ts";
 import { APP_DB, appDatabase, cookieOf, post, sessionOf } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
@@ -36,6 +37,22 @@ test("switching the user keeps the session id", async () => {
   const body = await (await session(second)).json();
   expect(body).toMatchObject({ user: { id: "calisan" } });
   expect(JSON.stringify(body)).not.toContain("cash-reserve");
+});
+
+test.each([
+  ["yonetim", [], []],
+  ["finans", ["meeting_notes"], []],
+  ["calisan", ["finance", "meeting_notes"], ["finance"]],
+])("the session of %s names what the user may not see", async (userId, hidden, locked) => {
+  const body = (await (await session(await sessionOf(userId, env))).json()) as {
+    hidden: string[];
+    readyQuestions: { text: string }[];
+    lockedQuestions: { text: string; needs: string }[];
+  };
+  expect(body.hidden).toEqual(hidden);
+  expect(body.lockedQuestions.map(({ needs }) => needs)).toEqual(locked);
+  // Every question is either offered or shown as locked.
+  expect(body.readyQuestions.length + body.lockedQuestions.length).toBe(READY_QUESTIONS.length);
 });
 
 test("only the three ready users can be chosen", async () => {

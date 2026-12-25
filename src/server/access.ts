@@ -49,6 +49,16 @@ export function expertsFor(role: Role): Expert[] {
   );
 }
 
+/** What some roles may not see. The screen and the prompts name it to the user. */
+export type Restricted = "finance" | "meeting_notes";
+
+export function hiddenFrom(role: Role): Restricted[] {
+  const hidden: Restricted[] = [];
+  if (!expertsFor(role).includes("finance")) hidden.push("finance");
+  if (!documentsFor(role, "orchestrator").includes("meeting_notes")) hidden.push("meeting_notes");
+  return hidden;
+}
+
 export function dataOf(expert: Expert): { database: DatabaseName; tables: readonly TableName[] } {
   if (!EXPERTS.includes(expert)) throw new Error("Unknown expert");
   return EXPERT_DATA[expert];

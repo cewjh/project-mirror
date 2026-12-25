@@ -215,6 +215,18 @@ header.top {
 .ready li:first-child button {
   font-weight: 600;
 }
+.ready .locked {
+  padding: 11px 0;
+  color: var(--muted);
+}
+.locked span {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  font-size: 14px;
+}
 .hint {
   margin-top: 10px;
 }

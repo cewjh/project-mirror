@@ -5,7 +5,7 @@ import { buildHistory, isComplete, readAnswer, splitAnswer } from "./lib/answer.
 import { AskTransport, type ScreenMessage } from "./lib/transport.ts";
 import { Markdown } from "./Markdown.tsx";
 import { QuestionForm } from "./QuestionForm.tsx";
-import type { Session } from "./session.ts";
+import type { Restricted, Session } from "./session.ts";
 
 type Request = { question: string; questionId?: string; rerun?: boolean };
 
@@ -15,6 +15,21 @@ const ANNOUNCE: Record<TurnState, string> = {
   stopped: "Yanıt durduruldu.",
   failed: "Yanıt tamamlanamadı.",
 };
+
+const HIDDEN: Record<Restricted, string> = {
+  finance: "finans verilerini",
+  meeting_notes: "yönetim toplantı notlarını",
+};
+
+const NEEDS: Record<Restricted, string> = {
+  finance: "Finans yetkisi gerekir",
+  meeting_notes: "Toplantı notu yetkisi gerekir",
+};
+
+const accessNote = ({ user, hidden }: Session) =>
+  hidden.length === 0
+    ? `${user.name} olarak sistemdeki tüm verileri görebilirsiniz.`
+    : `${user.name} olarak ${hidden.map((name) => HIDDEN[name]).join(" ve ")} göremezsiniz. Cevaplar bunlar kullanılmadan hazırlanır.`;
 
 type Props = { session: Session; onUnauthorized: () => void; onHome: () => void };
 
@@ -119,12 +134,18 @@ export function Chat({ session, onUnauthorized, onHome }: Props) {
                 Model anahtarı tanımlı olmadığı için yalnızca hazır sorular çalışır.
               </p>
             )}
+            <p className="small note">{accessNote(session)}</p>
             <ul className="ready">
               {session.readyQuestions.map(({ id, text }) => (
                 <li key={id}>
                   <button type="button" onClick={() => ask({ question: text, questionId: id })}>
                     {text}
                   </button>
+                </li>
+              ))}
+              {session.lockedQuestions.map(({ text, needs }) => (
+                <li key={text} className="locked">
+                  {text} <span>{NEEDS[needs]}</span>
                 </li>
               ))}
             </ul>

@@ -20,6 +20,8 @@ test("simulated budget answer, evidence, and user switch without a model key", a
   expect(session.freeTextEnabled).toBe(false);
   await expect(page.getByLabel("Sorunuz")).toBeDisabled();
   await expect(page.getByRole("button", { name: CASH })).toBeVisible();
+  await expect(page.getByText("sistemdeki tüm verileri görebilirsiniz")).toBeVisible();
+  await expect(page.locator(".locked")).toHaveCount(0);
 
   await ask(page, BUDGET);
   // The steps arrive one after another, before the answer.
@@ -57,6 +59,13 @@ test("simulated budget answer, evidence, and user switch without a model key", a
   await expect(page.getByText("Aralık için üç seçenek")).toHaveCount(0);
   await expect(page.getByLabel("Kullanıcı")).toBeFocused();
   await expect(page.getByRole("button", { name: CASH })).toHaveCount(0);
+  await expect(
+    page.getByText("finans verilerini ve yönetim toplantı notlarını göremezsiniz"),
+  ).toBeVisible();
+  await expect(page.locator(".locked")).toHaveText(`${CASH} Finans yetkisi gerekir`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await noSidewaysScroll(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   await ask(page, BUDGET);
   await expect(page.locator(".rec")).toContainText("Görebildiğiniz verilere göre hayır");

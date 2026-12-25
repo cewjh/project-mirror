@@ -1,6 +1,14 @@
 // Instructions describe the task and the data. They never contain a conclusion about the company,
 // a suggested answer, or a figure from the data.
-import { documentsFor, type Expert, expertsFor, type Role, tablesFor } from "../access.ts";
+import {
+  documentsFor,
+  type Expert,
+  expertsFor,
+  hiddenFrom,
+  type Restricted,
+  type Role,
+  tablesFor,
+} from "../access.ts";
 import { NEXT_MONTH, TODAY } from "../config.ts";
 import { dictionaryFor } from "../data/dictionary.ts";
 
@@ -21,19 +29,17 @@ const DOCUMENT_TOPICS = {
   finance_assumptions: "written assumptions behind the finance figures",
 };
 
-const NO_FINANCE =
-  "Finance data (cash, payments, reserve, margin) is not visible to this user. When the question needs it, say in Turkish that this user cannot see finance data. Do not estimate, derive, or guess it.";
-
-const NO_MEETING_NOTES =
-  "Management meeting notes are not visible to this user. When the question asks for them, explain in a Turkish sentence that this user has no access to them; do not claim that no such record exists.";
-
 /** What the role may not see, so an answer names the limit instead of calling the data missing. */
-const hiddenFrom = (role: Role) =>
-  [
-    ...(expertsFor(role).includes("finance") ? [] : [NO_FINANCE]),
-    ...(documentsFor(role, "orchestrator").includes("meeting_notes") ? [] : [NO_MEETING_NOTES]),
-  ]
-    .map((rule) => `- ${rule}\n`)
+const HIDDEN_RULES: Record<Restricted, string> = {
+  finance:
+    "Finance data (cash, payments, reserve, margin) is not visible to this user. When the question needs it, say in Turkish that this user cannot see finance data. Do not estimate, derive, or guess it.",
+  meeting_notes:
+    "Management meeting notes are not visible to this user. When the question asks for them, explain in a Turkish sentence that this user has no access to them; do not claim that no such record exists.",
+};
+
+const hiddenRules = (role: Role) =>
+  hiddenFrom(role)
+    .map((name) => `- ${HIDDEN_RULES[name]}\n`)
     .join("");
 
 const context = `Today is ${TODAY}. "Next month" means ${NEXT_MONTH}.
@@ -108,7 +114,7 @@ How to work:
       ? "\n- Contribution after marketing = net revenue x contribution margin - marketing spend. It combines sales, finance, and marketing figures. Use the actual spend for a past month and the budget for a coming one."
       : ""
   }
-${hiddenFrom(role)}${answerRules}`;
+${hiddenRules(role)}${answerRules}`;
 }
 
 export function singleAgentPrompt(role: Role): string {
@@ -122,7 +128,7 @@ ${documentList(role, "single_agent")}
 How to work:
 - Query the data yourself; let SQL do sums, ratios, and changes. For a budget decision, look at every department it touches and read "strategy".
 - Send independent queries in the same step so they run in parallel. If a query fails, correct the SQL and try again.
-${finance ? '- run_query takes a database: "finance" holds cash_ledger and finance_facts, "company" holds the other tables.\n' : ""}${hiddenFrom(role)}${answerRules}
+${finance ? '- run_query takes a database: "finance" holds cash_ledger and finance_facts, "company" holds the other tables.\n' : ""}${hiddenRules(role)}${answerRules}
 
 Your data:
 ${dictionaryFor(tablesFor(role, "single_agent"))}`;

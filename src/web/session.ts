@@ -1,13 +1,18 @@
 import { z } from "zod";
 
 const option = z.object({ id: z.string(), name: z.string() });
+const restricted = z.enum(["finance", "meeting_notes"]);
 const sessionSchema = z.object({
   user: option,
   users: z.array(option),
   readyQuestions: z.array(z.object({ id: z.string(), text: z.string() })),
+  lockedQuestions: z.array(z.object({ text: z.string(), needs: restricted })),
+  /** What this user may not see. */
+  hidden: z.array(restricted),
   freeTextEnabled: z.boolean(),
 });
 
+export type Restricted = z.infer<typeof restricted>;
 export type Session = z.infer<typeof sessionSchema>;
 
 export type Loaded =
