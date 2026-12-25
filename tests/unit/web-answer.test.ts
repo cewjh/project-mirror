@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { MAX_ANSWER_LENGTH, MAX_HISTORY } from "../../src/server/config.ts";
 import {
   buildHistory,
+  formatCell,
+  groupEvidence,
   isComplete,
   readAnswer,
   type ScreenPart,
@@ -121,5 +123,36 @@ describe("history and labels", () => {
     expect(sourceLabel({ mode: "recorded", model: "m", recordedAt: "2026-12-20T10:00:00Z" })).toBe(
       "Kayıtlı yanıt · m · 20 Aralık 2026",
     );
+  });
+});
+
+describe("evidence", () => {
+  const query = { id: "1", agent: "sales", kind: "query" as const, sql: "SELECT 1", notes: [] };
+  const report = { agent: "sales", kind: "document" as const, document: "strategy", notes: [] };
+
+  it("groups by department and counts a document once", () => {
+    const { groups, summary } = groupEvidence([
+      query,
+      { ...query, id: "2", agent: "finance" },
+      { ...report, id: "3" },
+      { ...report, id: "4", agent: "finance" },
+    ]);
+    expect(summary).toBe("2 sorgu, 1 belge");
+    expect(groups.map(([agent, items]) => [agent, items.map((item) => item.id)])).toEqual([
+      ["sales", ["1", "3"]],
+      ["finance", ["2"]],
+    ]);
+  });
+
+  it("leaves out what was not used", () => {
+    expect(groupEvidence([query]).summary).toBe("1 sorgu");
+  });
+
+  it("writes cells the Turkish way, but leaves years and text alone", () => {
+    expect(formatCell(8775, "leads")).toBe("8.775");
+    expect(formatCell(0.0975, "share")).toBe("0,0975");
+    expect(formatCell(2026, "year")).toBe("2026");
+    expect(formatCell("2026-11", "month")).toBe("2026-11");
+    expect(formatCell(null, "leads")).toBe("–");
   });
 });

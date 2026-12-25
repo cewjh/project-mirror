@@ -31,14 +31,17 @@ export const stepSchema = z.object({
   status: z.enum(["running", "done", "failed"]),
 });
 
-/** `data-evidence` */
+/** `data-evidence`: what a query returned or a document says, exactly as the agent received it. */
 export const evidenceSchema = z.object({
   id: z.string(),
   agent: z.string(),
   kind: z.enum(["query", "document"]),
   sql: z.string().optional(),
+  columns: z.array(z.string()).optional(),
+  rows: z.array(z.array(z.union([z.string(), z.number(), z.null()]))).optional(),
+  truncated: z.boolean().optional(),
   document: z.string().optional(),
-  rowCount: z.number().int(),
+  text: z.string().optional(),
   notes: z.array(z.string()),
 });
 

@@ -38,9 +38,16 @@ test("the stream starts with the attempt and keeps steps, evidence, and text in 
   expect(chunks[1].data).toEqual({ mode: "rules", model: null });
   expect(chunks[2].data.status).toBe("running");
   expect(chunks[4]).toMatchObject({ id: chunks[2].id, data: { status: "done" } });
-  expect(chunks[3].data).toMatchObject({ kind: "query", rowCount: 6 });
+  expect(chunks[3].data).toMatchObject({
+    kind: "query",
+    columns: ["month", "leads", "sales", "revenue", "open_leads"],
+  });
+  expect(chunks[3].data.rows).toHaveLength(6);
+  expect(chunks[3].data.rows[5].slice(0, 3)).toEqual(["2026-11", 15031, 1198]);
   expect(chunks[3].data.sql).toContain("sales_monthly");
-  expect(chunks[3].data.notes).toEqual([expect.stringContaining("PIP")]);
+  expect(chunks[3].data.notes).toEqual([
+    "PIP: 2.594 lead hâlâ açık, bu yüzden Kasım satışları değişebilir.",
+  ]);
   expect(textOf(chunks)).toContain("| Kasım | 15.031 | 1.198 | 4.786.863 |");
 });
 
@@ -85,7 +92,17 @@ const recording = {
   recordedAt: "2026-12-01T10:00:00Z",
   dataVersion: DATA_VERSION,
   steps: [{ id: "s1", agent: "sales", purpose: "Test", status: "done" }],
-  evidence: [{ id: "e1", agent: "sales", kind: "query", sql: "SELECT 1", rowCount: 1, notes: [] }],
+  evidence: [
+    {
+      id: "e1",
+      agent: "sales",
+      kind: "query",
+      sql: "SELECT 1",
+      columns: ["1"],
+      rows: [[1]],
+      notes: [],
+    },
+  ],
   text: "Test metni",
 };
 const files = { "data/recorded/november-sales.finance.json": recording };

@@ -125,6 +125,37 @@ export const DOCUMENTS: Record<string, string> = {
   finance_assumptions: "Finans varsayımları",
 };
 
+/** Evidence by department, in order of appearance. A document that several agents read counts once. */
+export function groupEvidence(evidence: readonly Evidence[]) {
+  const documents = new Set<string>();
+  const groups = new Map<string, Evidence[]>();
+  for (const item of evidence) {
+    if (item.document) {
+      if (documents.has(item.document)) continue;
+      documents.add(item.document);
+    }
+    groups.set(item.agent, [...(groups.get(item.agent) ?? []), item]);
+  }
+  const queries = evidence.filter((item) => item.kind === "query").length;
+  const summary = [
+    queries > 0 ? `${queries} sorgu` : "",
+    documents.size > 0 ? `${documents.size} belge` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return { groups: [...groups], summary };
+}
+
+/** Raw cell values. A year gets no thousands separator. */
+export function formatCell(value: string | number | null, column = "") {
+  if (value === null) return "–";
+  if (typeof value === "string") return value;
+  return value.toLocaleString("tr-TR", {
+    maximumFractionDigits: 4,
+    useGrouping: !/year|yıl|yil/i.test(column),
+  });
+}
+
 /** The one line the finished steps collapse to, e.g. "6 uzman, 14 adım". */
 export function stepSummary(steps: readonly Step[]) {
   const experts = new Set(

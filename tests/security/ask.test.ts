@@ -48,6 +48,13 @@ test.each(["budget-30", "leads-vs-sales", "december-capacity", "november-sales"]
     for (const figure of financeFigures()) expect(text).not.toContain(figure);
     expect(text).not.toMatch(/nakit|rezerv|katkı marjı|sonrası katkı/i);
     expect(JSON.stringify(chunks)).not.toMatch(/finance_facts|cash_ledger/);
+    // The evidence carries raw rows, so the unformatted figures must be absent too.
+    const evidence = chunks.filter((chunk) => chunk.type === "data-evidence");
+    expect(evidence.length).toBeGreaterThan(0);
+    const cells = evidence.flatMap((chunk) => chunk.data.rows.flat().map(String));
+    for (const figure of financeFigures()) {
+      expect(cells).not.toContain(figure.replaceAll(".", "").replace(",", "."));
+    }
   },
 );
 

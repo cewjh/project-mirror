@@ -4,7 +4,7 @@ import type { UIMessageStreamWriter } from "ai";
 import type { AskMessage } from "../../shared/ask.ts";
 import { type DatabaseName, databasesFor, dataOf, type Expert, type Role } from "../access.ts";
 import { NEXT_MONTH, TODAY } from "../config.ts";
-import { notesForSql } from "../data/freshness-notes.ts";
+import { notesForReader, notesForSql } from "../data/freshness-notes.ts";
 import { queryDb } from "../data/query-db.ts";
 import type { ReadyQuestionId } from "./ready-questions.ts";
 
@@ -82,9 +82,8 @@ function createRunner(databases: Databases, writer: Writer) {
       writer.write({ type: "data-step", id, data: { ...step, status: "failed" } });
       throw new Error(result.error);
     }
-    const notes = notesForSql(sql, dataOf(agent).tables, result.rows.flat());
-    const rowCount = result.rows.length;
-    const evidence = { id, agent, kind: "query" as const, sql, rowCount, notes };
+    const notes = notesForReader(notesForSql(sql, dataOf(agent).tables, result.rows.flat()));
+    const evidence = { id, agent, kind: "query" as const, sql, ...result, notes };
     writer.write({ type: "data-evidence", id, data: evidence });
     writer.write({ type: "data-step", id, data: { ...step, status: "done" } });
     return result.rows.map(
