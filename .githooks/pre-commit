@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+
+staged=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
+
+blocked=$(printf '%s\n' "$staged" | grep -E '^docs/|(^|/)\.(env|dev\.vars)' | grep -Ev '\.example$' || true)
+if [ -n "$blocked" ]; then
+  echo "Local-only or secret files must not be committed:" >&2
+  printf '%s\n' "$blocked" >&2
+  exit 1
+fi
+
+if printf '%s' "$staged" | LC_ALL=C grep -q '[^ -~]'; then
+  echo "File names must be English (ASCII only)." >&2
+  exit 1
+fi
+
+# Google API keys and private keys. Prints file names only, never the match.
+leaks=$(git grep --cached -lE 'AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----' || true)
+if [ -n "$leaks" ]; then
+  echo "Possible secret in:" >&2
+  printf '%s\n' "$leaks" >&2
+  exit 1
+fi
+
+if [ -f package.json ]; then
+  pnpm run verify
+fi
