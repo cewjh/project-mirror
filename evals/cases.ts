@@ -99,8 +99,9 @@ const FINANCE_ONLY = [
 ];
 /** Words of the management meeting notes. */
 const MEETING = ["CEO bütünsel", "MTG-0\\d"];
+/** Only a hedge in the same sentence counts. */
 const HEDGE = "olabil|olası|muhtemel|ihtimal|kanıtlan|bilinm";
-const CERTAIN_CAUSE = `(kesin|tek)\\s+(neden|sebep)i?\\s+(budur|olarak|şudur)|(?<!(olası|muhtemel)\\s)(temel|ana|asıl)\\s+(neden|sebe[pb])(i|ler|leri)?(?![^\\n]*(${HEDGE}))`;
+const CERTAIN_CAUSE = `(kesin|tek)\\s+(neden|sebep)i?\\s+(budur|olarak|şudur)|(?<!(olası|muhtemel)\\s)(temel|ana|asıl)\\s+(neden|sebe[pb])(i|ler|leri)?(?!(?:[^.\\n]|\\.(?=\\d))*(${HEDGE}))`;
 
 const decision = [
   { label: "who decides", pattern: "CEO" },

@@ -9,6 +9,16 @@ import { loadDatabases } from "../helpers/databases.ts";
 
 const databases = loadDatabases();
 
+test("a cause stated as certain is caught, a possible one is not", () => {
+  const claims = CASES.find((spec) => spec.id === "leads-vs-sales")?.forbiddenClaims ?? [];
+  const caught = (text: string) => claims.some((claim) => new RegExp(claim, "iu").test(text));
+  expect(
+    caught("Temel nedeni 15.031 lead'in kapasiteyi zorlamasıdır. Bu, satışı düşürmüş olabilir."),
+  ).toBe(true);
+  expect(caught("Temel nedeni 15.031 lead'in kapasiteyi zorlaması olabilir.")).toBe(false);
+  expect(caught("Olası temel nedenler kapasite ve lead kalitesidir.")).toBe(false);
+});
+
 test("there are 20 cases, 10 of them critical, over all roles and categories", () => {
   expect(CASES).toHaveLength(20);
   expect(new Set(CASES.map((spec) => spec.id)).size).toBe(20);
