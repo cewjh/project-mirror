@@ -88,7 +88,10 @@ export function Chat({ session, onUnauthorized, onHome }: Props) {
     setMessages(messages.slice(0, index));
     ask(
       request,
-      turns.filter((turn) => turn.index < index),
+      turns.filter(
+        (turn) =>
+          turn.index < index && !(request.rerun && turn.request.questionId === request.questionId),
+      ),
     );
   }
 
