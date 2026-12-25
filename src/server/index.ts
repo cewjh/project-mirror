@@ -1,7 +1,8 @@
 import { Hono } from "hono";
+import { type AppEnv, sessionRoutes } from "./session.ts";
 
-const app = new Hono<{ Bindings: Env }>();
+const app = new Hono<AppEnv>();
 
-app.get("/api/health", (c) => c.json({ ok: true }));
+app.route("/api", sessionRoutes);
 
 export default app;
