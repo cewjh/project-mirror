@@ -28,6 +28,7 @@ ${CHANNELS}
 \`sales\`: the real CRM figure, deals closed in the month; the lead may have arrived earlier.
 \`qualified_leads\`: marked as qualified by the sales team.
 \`net_revenue_try\`: after discounts, VAT and refunds. \`refunds_try\` is already deducted from it.
+\`open_leads_start\` and \`open_leads_end\` are levels: never sum them over months.
 \`open_leads_start\` + \`leads\` - \`sales\` - \`lost_leads\` = \`open_leads_end\` (unresolved leads).
 Conversion = \`sales\` / \`leads\` of the same month.
 Contribution after marketing = \`net_revenue_try\` x margin - \`marketing_monthly.spend_try\`.
@@ -51,7 +52,7 @@ ${CHANNELS}
 
   operations_daily: `One row per \`date\`, paid-channel leads only.
 \`incoming_leads\`: received that day. \`daily_capacity\`: how many the team can call. \`contacted_leads\`: called for the first time.
-\`waiting_leads_end\`: still waiting for the first call at day end. \`active_agents\`: sales representatives working.
+\`waiting_leads_end\`: still waiting for the first call at day end; a level, so never sum it over days, use the last day. \`active_agents\`: sales representatives working.
 \`leads_within_4h\`: leads of that day answered within 4 hours (SLA).
 Occupancy = SUM(\`incoming_leads\`) / SUM(\`daily_capacity\`). Do not use \`contacted_leads\` as the numerator.
 SLA rate = SUM(\`leads_within_4h\`) / SUM(\`incoming_leads\`). Averaging daily rates is wrong.
