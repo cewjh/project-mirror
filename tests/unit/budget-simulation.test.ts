@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { Role } from "../../src/server/access.ts";
+import { pause } from "../../src/server/answer/budget-simulation.ts";
 import {
   MIN_CONTRIBUTION_PCT,
   MONTHLY_CAPACITY,
@@ -229,6 +230,31 @@ test("the finance role gets nothing from the meeting notes", async () => {
   expect(documents).toContain("finance_assumptions");
   expect(documents).not.toContain("meeting_notes");
   expect(JSON.stringify(chunks)).not.toMatch(/MTG-|meeting_notes|Nisan/);
+});
+
+describe("pause", () => {
+  test("is 0 by default: the simulation starts no timer", async () => {
+    vi.useFakeTimers();
+    try {
+      // Would never settle if a step waited, because no timer is advanced.
+      expect(attempts(await simulate("finance"))).toEqual(["simulation"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("ends at once after an abort, also for the steps still to come", async () => {
+    const running = new AbortController();
+    const waiting = pause(60_000, running.signal);
+    running.abort();
+    await waiting;
+
+    const gone = new AbortController();
+    setTimeout(() => gone.abort(), 20);
+    const options = { pauseMs: 60_000, signal: gone.signal, recordings: {} };
+    const chunks = await run("finance", { questionId: "budget-30" }, options);
+    expect(attempts(chunks)).toEqual(["simulation"]);
+  });
 });
 
 test("no eval and no agent imports the simulation", () => {

@@ -3,6 +3,7 @@ import type { AskRequest } from "../../shared/ask.ts";
 import type { Role } from "../access.ts";
 import { createFallbackModel, createModels } from "../agents/models.ts";
 import { createTracing } from "../agents/tracing.ts";
+import { SIMULATION_PAUSE_MS } from "../config.ts";
 import { createLimiter } from "../limits.ts";
 import type { AppEnv } from "../session.ts";
 import { answerQuestion } from "./answer-question.ts";
@@ -39,6 +40,7 @@ export class AnswerRunner {
       fallback: createFallbackModel(env),
       limiter: import.meta.env.DEV ? undefined : createLimiter(env.APP_DB, sessionId),
       signal: incoming.signal,
+      pauseMs: import.meta.env.MODE === "test" ? 0 : SIMULATION_PAUSE_MS,
       runId,
       tracing: env.OTLP && createTracing(env.OTLP, runId, role),
     });

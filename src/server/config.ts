@@ -52,5 +52,8 @@ export const STALE_RUN_MS = 2 * RUN_LIMITS.hardMs + 60_000;
 /** A free Gemini key allows 15 calls per minute and model, so local runs wait instead of failing. */
 export const LOCAL_CALLS_PER_MINUTE = 14;
 
+/** Before each step of the simulated answer; its queries are too fast to follow. About 4 s in all. */
+export const SIMULATION_PAUSE_MS = 500;
+
 /** A Worker keeps at most 6 outside connections open. */
 export const TOOL_CONCURRENCY = 6;

@@ -87,13 +87,33 @@ const byMonth = (rows: Row[], month: string) => {
   return row;
 };
 
+/** A short wait, so a reader can follow the steps. After an abort it ends at once. */
+export const pause = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    if (ms <= 0 || signal?.aborted) return resolve();
+    const done = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    signal?.addEventListener("abort", done, { once: true });
+  });
+
 const percentOf = (part: unknown, whole: unknown) => (100 * Number(part)) / Number(whole);
 
 /** Runs the script of the live run: documents, then the experts in parallel. */
-async function investigate(role: Role, databases: Databases, run: Parameters<typeof tracked>[0]) {
+async function investigate(
+  role: Role,
+  databases: Databases,
+  run: Parameters<typeof tracked>[0],
+  wait: () => Promise<void>,
+) {
   const call = async (tools: ToolSet, name: string, input: object) => {
     const execute = tools[name]?.execute;
     if (!execute) throw new Error(`No tool: ${name}`);
+    // Not for the experts themselves, so that all of them start at once.
+    if (name !== "ask_expert") await wait();
     const output = await execute(input as never, { toolCallId: name, messages: [] } as never);
     const { error } = output as { error?: string };
     if (error) throw new Error(error);
@@ -556,18 +576,22 @@ export async function simulateBudgetAnswer(
   role: Role,
   databases: Databases,
   writer: UIMessageStreamWriter<AskMessage>,
+  pauseMs: number,
+  signal?: AbortSignal,
 ): Promise<string | null> {
   // Its own ids, so they cannot collide with those of a failed live attempt.
   const parts = createParts((part) => writer.write(part), "simulation-");
   const run = { parts };
   try {
-    const investigation = await investigate(role, databases, run);
+    const wait = () => pause(pauseMs, signal);
+    const investigation = await investigate(role, databases, run, wait);
     const comparison = compare(investigation);
     if (!supported(comparison)) return null;
     const show = tracked(run, "orchestrator", {
       show_chart: createShowChartTool((block) => parts.chart(block)),
     }).show_chart;
     for (const [block, purpose] of charts(investigation, comparison)) {
+      await wait();
       await show?.execute?.({ purpose, block } as never, {} as never);
     }
     return answerText(investigation, comparison);

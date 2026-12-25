@@ -13,7 +13,7 @@ const noSidewaysScroll = async (page: Page) =>
     await page.evaluate("document.documentElement.scrollWidth - innerWidth"),
   ).toBeLessThanOrEqual(0);
 
-test("rule-based report, evidence, and user switch without a model key", async ({ page }) => {
+test("simulated budget answer, evidence, and user switch without a model key", async ({ page }) => {
   await page.goto("/");
   // Guard: this server must not hold a model key.
   const session = await (await page.request.get("/api/session")).json();
@@ -22,29 +22,54 @@ test("rule-based report, evidence, and user switch without a model key", async (
   await expect(page.getByRole("button", { name: CASH })).toBeVisible();
 
   await ask(page, BUDGET);
-  await expect(page.getByRole("heading", { name: "Eşik kontrolleri" })).toBeVisible();
-  await expect(page.locator(".source b")).toHaveText("Kural tabanlı rapor");
-  await expect(page.getByRole("heading", { name: "Ocak" })).toHaveCount(0);
-  await page.getByText(/uzman, \d+ adım/).click();
-  await expect(page.locator(".steps").getByText("Finans uzmanı")).toBeVisible();
+  // The steps arrive one after another, before the answer.
+  await expect(page.locator(".steps li").first()).toBeVisible();
+  await expect(page.locator(".rec")).toHaveCount(0);
+  await expect(page.locator(".rec")).toContainText("Hayır, bütçeyi %30 artırmayın.");
+  await expect(page.locator(".source b")).toHaveText("Kural tabanlı simülasyon");
+  await expect(page.getByText("Bu cevapta yapay zekâ kullanılmadı.")).toBeVisible();
+  for (const title of [
+    "Aralık için üç seçenek",
+    "Kasım satışı için iki rakam var",
+    "Satış neden artmamış olabilir?",
+    "Ne yapılmalı?",
+    "Kararı kim verir?",
+  ]) {
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  }
+  await page.getByText("6 uzman, 23 adım").click();
+  await expect(page.locator(".steps").getByText("Finans uzmanı").first()).toBeVisible();
   await expect(page.locator(".ev summary:visible")).toHaveCount(1);
-  await page.getByText(/^Kaynaklar: \d+ sorgu/).click();
-  await page.locator(".ev details > summary:visible").first().click();
-  await expect(page.locator(".ev td").first()).toBeVisible();
+  await page.getByText("Kaynaklar: 9 sorgu, 5 belge").click();
+  await page.locator(".ev").getByText("Satış sonuçlarını aylara göre okuyor").click();
+  await expect(page.locator(".ev td:visible").first()).toBeVisible();
   await expect(page.locator(".ev pre").first()).toBeHidden();
-  await page.getByText("Sorguyu göster").first().click();
-  await expect(page.locator(".ev pre").first()).toContainText("SELECT");
+  await page.getByText("Sorguyu göster").locator("visible=true").first().click();
+  await expect(page.locator(".ev pre:visible")).toContainText("SELECT");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await noSidewaysScroll(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   await page.getByLabel("Kullanıcı").focus();
   await page.getByLabel("Kullanıcı").selectOption("calisan");
   await expect(page.getByRole("heading", { name: "Hangi kararı değerlendirelim?" })).toBeVisible();
-  await expect(page.getByText("Eşik kontrolleri")).toHaveCount(0);
+  await expect(page.getByText("Aralık için üç seçenek")).toHaveCount(0);
   await expect(page.getByLabel("Kullanıcı")).toBeFocused();
   await expect(page.getByRole("button", { name: CASH })).toHaveCount(0);
 
   await ask(page, BUDGET);
+  await expect(page.locator(".rec")).toContainText("Görebildiğiniz verilere göre hayır");
+  await expect(page.locator(".source b")).toHaveText("Kural tabanlı simülasyon");
+  await expect(page.getByRole("heading", { name: "Aralık için üç seçenek" })).toBeVisible();
   await expect(page.getByText("Finans kontrolleri bu kullanıcıya görünmüyor")).toBeVisible();
-  await expect(page.getByText("Ay sonu nakit")).toHaveCount(0);
+  // The strategy document, open to everyone, names the limit; no table may show a figure for it.
+  await expect(page.getByRole("columnheader", { name: /Ay sonu nakit/ })).toHaveCount(0);
+  await expect(page.getByText("5 uzman, 19 adım")).toBeVisible();
+  await page.getByText("Kaynaklar: 8 sorgu, 3 belge").click();
+  await expect(page.locator(".ev").getByRole("heading", { name: "Finans uzmanı" })).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await noSidewaysScroll(page);
 });
 
 test("login: wrong code, too many attempts, then success", async ({ page }) => {

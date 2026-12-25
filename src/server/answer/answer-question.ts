@@ -55,6 +55,8 @@ export type Options = {
   limiter?: Limiter;
   /** Aborted when the browser is gone. */
   signal?: AbortSignal;
+  /** Wait before each step of the simulation. None by default. */
+  pauseMs?: number;
   recordings?: Record<string, unknown>;
   limits?: RunLimits;
   /** Joins the summary line with the trace. */
@@ -109,6 +111,7 @@ export function answerQuestion(
               live,
               databases,
               writer,
+              options,
             );
           }
         }
@@ -164,6 +167,7 @@ async function answerWithoutModel(
   outcome: Exclude<Outcome, "answered" | "aborted">,
   databases: Databases,
   writer: Writer,
+  { pauseMs = 0, signal }: Options,
 ): Promise<RunSummary["path"]> {
   const limit = outcome === "failed" || outcome === "no_model" ? undefined : LIMITS_HIT[outcome];
   if (recording) {
@@ -176,7 +180,7 @@ async function answerWithoutModel(
   };
   if (ready?.id === "budget-30") {
     attempt(writer, { mode: "simulation", model: null });
-    const text = await simulateBudgetAnswer(role, databases, writer);
+    const text = await simulateBudgetAnswer(role, databases, writer, pauseMs, signal);
     if (text) {
       // Only now: the browser would keep an earlier note in front of a new attempt.
       note("Kural tabanlı simülasyon");
