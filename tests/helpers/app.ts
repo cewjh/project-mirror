@@ -22,6 +22,7 @@ export function post(
   body: unknown,
   env: object,
   headers: Record<string, string> = {},
+  init: { signal?: AbortSignal } = {},
 ) {
   return app.request(
     path,
@@ -29,6 +30,7 @@ export function post(
       method: "POST",
       headers: { "content-type": "application/json", ...headers },
       body: JSON.stringify(body),
+      ...init,
     },
     env,
   );

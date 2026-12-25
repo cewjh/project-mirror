@@ -27,8 +27,9 @@ const finishReason = (turn: Turn) => ({
   raw: undefined,
 });
 
-export function mockModel(script: Script) {
+export function mockModel(script: Script, modelId?: string) {
   return new MockLanguageModelV4({
+    modelId,
     async doGenerate(options) {
       const turn = await script(options);
       const text = turn.text ? [{ type: "text" as const, text: turn.text }] : [];
@@ -67,7 +68,10 @@ export function mockModel(script: Script) {
 }
 
 export function mockModels(orchestrator: Script, expert: Script) {
-  const models = { orchestrator: mockModel(orchestrator), expert: mockModel(expert) };
+  const models = {
+    orchestrator: mockModel(orchestrator, "gemini-helium"),
+    expert: mockModel(expert, "gemini-3.5-flash-lite"),
+  };
   const settings: Models = {
     orchestrator: { id: "gemini-helium", model: models.orchestrator },
     expert: { id: "gemini-3.5-flash-lite", model: models.expert },

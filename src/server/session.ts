@@ -7,6 +7,7 @@ import { timingSafeEqual } from "hono/utils/buffer";
 import { z } from "zod";
 import type { Role } from "./access.ts";
 import { readyQuestionsFor } from "./answer/ready-questions.ts";
+import { countLogin } from "./limits.ts";
 
 export type User = { id: string; name: string; role: Role };
 type Session = { id: string; userId: string; expires: number };
@@ -16,6 +17,8 @@ export type AppEnv = {
     SESSION_SECRET?: string;
     GEMINI_API_KEY?: string;
     GEMINI_BASE_URL?: string;
+    /** Workers AI, declared for production only. */
+    AI?: Ai;
   };
   Variables: { user: User; session: Session };
 };
@@ -87,9 +90,15 @@ export const sessionRoutes = new Hono<AppEnv>()
   .post("/login", async (c) => {
     const body = loginSchema.safeParse(await readBody(c));
     if (!body.success) return c.json({ error: "invalid_request" }, 400);
-    const allowed =
-      import.meta.env.DEV || (await timingSafeEqual(body.data.accessCode, c.env.ACCESS_CODE ?? ""));
-    if (!allowed) return c.json({ error: "unauthorized" }, 401);
+    if (!import.meta.env.DEV) {
+      // Counted before the check, so parallel guesses cannot pass the limit.
+      const caller = c.req.header("cf-connecting-ip") ?? "unknown";
+      const tried = await countLogin(c.env.APP_DB, `${c.env.SESSION_SECRET}|${caller}`);
+      if (!tried) return c.json({ error: "too_many_attempts" }, 429);
+      const allowed = await timingSafeEqual(body.data.accessCode, c.env.ACCESS_CODE ?? "");
+      if (!allowed) return c.json({ error: "unauthorized" }, 401);
+      await tried.forget();
+    }
     await writeCookie(c, newSession());
     return c.json({ ok: true });
   })
@@ -108,7 +117,7 @@ export const sessionRoutes = new Hono<AppEnv>()
       user: { id, name },
       users: results,
       readyQuestions: readyQuestionsFor(role).map(({ id, text }) => ({ id, text })),
-      freeTextEnabled: Boolean(c.env.GEMINI_API_KEY),
+      freeTextEnabled: Boolean(c.env.GEMINI_API_KEY || c.env.AI),
       mode: import.meta.env.DEV ? "local" : "production",
     });
   });
