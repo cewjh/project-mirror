@@ -202,25 +202,27 @@ test("recorded answer can be asked again live", async ({ page }) => {
   expect(bodies[1]).toMatchObject({ rerun: true, history: [] });
 });
 
-test("a simulated answer and a rule report are left out of the history", async ({ page }) => {
-  await mockSession(page);
-  const bodies: { history: unknown[] }[] = [];
-  await page.route("**/api/ask", (route) => {
-    bodies.push(route.request().postDataJSON());
-    const mode = ["simulation", "rules"][bodies.length - 1] ?? "live";
-    return route.fulfill(sse([attempt(mode, "m"), ...text("a", "Tam cevap."), { type: "finish" }]));
+for (const [mode, label] of [
+  ["simulation", "Kural tabanlı simülasyon"],
+  ["rules", "Kural tabanlı rapor"],
+] as const) {
+  test(`a ready question answered in mode ${mode} is left out of the history`, async ({ page }) => {
+    await mockSession(page);
+    const bodies: { history: unknown[] }[] = [];
+    await page.route("**/api/ask", (route) => {
+      bodies.push(route.request().postDataJSON());
+      const shown = bodies.length === 1 ? attempt(mode, "m") : attempt("live", "m");
+      return route.fulfill(sse([shown, ...text("a", "Tam cevap."), { type: "finish" }]));
+    });
+    await page.goto("/");
+    await ask(page, BUDGET);
+    await expect(page.locator(".source b")).toHaveText(label);
+    await askFree(page, "Soru iki");
+    await expect(page.getByRole("heading", { level: 1, name: "Soru iki" })).toBeVisible();
+    await expect.poll(() => bodies.length).toBe(2);
+    expect(bodies[1]?.history).toEqual([]);
   });
-  await page.goto("/");
-  await ask(page, BUDGET);
-  await expect(page.locator(".source b")).toHaveText("Kural tabanlı simülasyon");
-  await askFree(page, "Soru iki");
-  await expect(page.getByRole("heading", { level: 1, name: "Soru iki" })).toBeVisible();
-  await expect.poll(() => bodies.length).toBe(2);
-  expect(bodies[1]?.history).toEqual([]);
-  await askFree(page, "Soru üç");
-  await expect.poll(() => bodies.length).toBe(3);
-  expect(bodies[2]?.history).toEqual([]);
-});
+}
 
 test("a stream error is marked and left out of the history", async ({ page }) => {
   await mockSession(page);
