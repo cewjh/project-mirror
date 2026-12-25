@@ -37,7 +37,11 @@ export type ToolObservation = {
  * `prefix` keeps a later run's ids apart.
  */
 export function createParts(write: (part: DataPart) => void, prefix = "") {
-  const used = { tools: {} as Record<string, number>, experts: new Set<string>() };
+  const used = {
+    tools: {} as Record<string, number>,
+    failedTools: {} as Record<string, number>,
+    experts: new Set<string>(),
+  };
   let open = true;
   let count = 0;
   return {
@@ -81,6 +85,10 @@ export function tracked(run: Run, agent: string, tools: ToolSet): ToolSet {
       parts.used.tools[name] = (parts.used.tools[name] ?? 0) + 1;
       if (name === "ask_expert" && input.expert) parts.used.experts.add(input.expert);
       parts.step({ ...step, status: "running" });
+      const fail = () => {
+        parts.used.failedTools[name] = (parts.used.failedTools[name] ?? 0) + 1;
+        parts.step({ ...step, status: "failed" });
+      };
       const call = { agent, tool: name, input, startedAt: Date.now() };
       const observe = (result: { output?: Output; error?: string }) =>
         run.observe?.({ ...call, ...result, endedAt: Date.now() });
@@ -89,7 +97,7 @@ export function tracked(run: Run, agent: string, tools: ToolSet): ToolSet {
         output = await execute(input, options);
       } catch (error) {
         observe({ error: error instanceof Error ? error.message : String(error) });
-        parts.step({ ...step, status: "failed" });
+        fail();
         throw error;
       }
       if (!output.error && (name === "run_query" || name === "read_document")) {
@@ -102,7 +110,8 @@ export function tracked(run: Run, agent: string, tools: ToolSet): ToolSet {
         parts.write({ type: "data-evidence", id, data });
       }
       observe({ output, error: output.error });
-      parts.step({ ...step, status: output.error ? "failed" : "done" });
+      if (output.error) fail();
+      else parts.step({ ...step, status: "done" });
       return output;
     };
     return [name, { ...definition, execute: wrapped }];

@@ -62,7 +62,6 @@ export function createRunBudget(limits: RunLimits = RUN_LIMITS, stop?: AbortSign
     totals,
     models,
     failures,
-    elapsed,
     signal: controller.signal,
     wrap: (model: Model) =>
       wrapLanguageModel({

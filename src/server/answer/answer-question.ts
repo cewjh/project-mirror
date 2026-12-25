@@ -19,6 +19,7 @@ import type { RunnerCall } from "./answer-runner.ts";
 import { type ReadyQuestionId, readyQuestionsFor } from "./ready-questions.ts";
 import { findRecorded, type Recording } from "./recorded.ts";
 import { type Databases, writeRuleReport } from "./rule-report.ts";
+import { addCounts, createRunSummary, type RunSummary } from "./run-summary.ts";
 
 const MODEL_FAILED =
   "Yapay zekâ modeli şu anda yanıt üretemedi. Lütfen biraz sonra tekrar deneyin ya da hazır sorulardan birini seçin.";
@@ -54,6 +55,8 @@ export type Options = {
   signal?: AbortSignal;
   recordings?: Record<string, unknown>;
   limits?: RunLimits;
+  /** Names the run on its log line. */
+  runId?: string;
   /** For the evals only: see every tool call, or let another agent lead the answer. */
   observe?: Run["observe"];
   lead?: Parameters<typeof streamAnswer>[3];
@@ -77,22 +80,48 @@ export function answerQuestion(
       console.error("answer failed:", error instanceof Error ? error.message : error);
       return "Yanıt hazırlanırken bir hata oluştu.";
     },
-    execute: async ({ writer }) => {
-      writer.write({ type: "start" });
-      const recording = ready && findRecorded(ready.id, role, options.recordings);
-      if (recording && !request.rerun) {
-        replay(writer, recording);
-      } else {
-        const outcome = await answerLive(role, request, ready, databases, writer, options);
-        // A gone browser needs no fallback.
-        if (outcome !== "answered" && outcome !== "aborted") {
-          await answerWithoutModel(role, ready, recording, outcome, databases, writer);
+    execute: async ({ writer: stream }) => {
+      const run = createRunSummary({
+        runId: options.runId ?? crypto.randomUUID(),
+        role,
+        question: ready?.id ?? "free",
+      });
+      const { summary } = run;
+      const writer = run.watch(stream);
+      try {
+        writer.write({ type: "start" });
+        const recording = ready && findRecorded(ready.id, role, options.recordings);
+        if (recording && !request.rerun) {
+          replay(writer, recording);
+          summary.path = "recorded";
+        } else {
+          const live = await answerLive(role, request, ready, databases, writer, options, summary);
+          // A gone browser needs no fallback.
+          if (live !== "answered" && live !== "aborted") {
+            summary.path = await answerWithoutModel(
+              role,
+              ready,
+              recording,
+              live,
+              databases,
+              writer,
+            );
+          }
         }
+        writer.write({ type: "finish" });
+      } catch (error) {
+        summary.reason ??= "failed";
+        summary.error = nameOf(error);
+        throw error;
+      } finally {
+        run.log();
       }
-      writer.write({ type: "finish" });
     },
   });
 }
+
+/** The name only: a message can quote the question or the answer. */
+const nameOf = (error: unknown) => (error instanceof Error ? error.name : "Error");
 
 const attempt = (writer: Writer, data: Attempt) => writer.write({ type: "data-attempt", data });
 
@@ -126,21 +155,22 @@ async function answerWithoutModel(
   outcome: Exclude<Outcome, "answered" | "aborted">,
   databases: Databases,
   writer: Writer,
-) {
+): Promise<RunSummary["path"]> {
   const limit = outcome === "failed" || outcome === "no_model" ? undefined : LIMITS_HIT[outcome];
   if (recording) {
     const note = limit ? `_${limit.why} Kayıtlı yanıt gösteriliyor._\n\n` : "";
     replay(writer, recording, note, "recorded-");
-    return;
+    return "recorded";
   }
   attempt(writer, { mode: "rules", model: null });
   if (ready) {
     if (limit) say(writer, "note", `_${limit.why} Kural tabanlı rapor gösteriliyor._\n\n`);
     say(writer, "answer", await writeRuleReport(ready.id, role, databases, writer));
-  } else {
-    const failed = outcome === "no_model" ? NO_MODEL : MODEL_FAILED;
-    say(writer, "answer", limit ? `${limit.why} ${limit.next}` : failed);
+    return "rules";
   }
+  const failed = outcome === "no_model" ? NO_MODEL : MODEL_FAILED;
+  say(writer, "answer", limit ? `${limit.why} ${limit.next}` : failed);
+  return "explanation";
 }
 
 /** The live attempts: the team, then the fallback agent with a fresh conversation. */
@@ -151,13 +181,17 @@ async function answerLive(
   databases: Databases,
   writer: Writer,
   { models, fallback, limiter, signal, limits, observe, lead }: Options,
+  summary: RunSummary,
 ): Promise<Outcome> {
+  if (!models) summary.reason = "no_model";
   if (!models && !fallback) return "no_model";
   const open = limiter ? await limiter.budgets() : { gemini: true, gemma: true };
-  const candidates: { models: Models; lead: Options["lead"] }[] = [];
-  if (models && open.gemini) candidates.push({ models, lead });
+  if (models && !open.gemini) summary.reason = "budget";
+  const candidates: { path: "live" | "fallback"; models: Models; lead: Options["lead"] }[] = [];
+  if (models && open.gemini) candidates.push({ path: "live", models, lead });
   if (fallback && open.gemma) {
     candidates.push({
+      path: "fallback",
       models: { orchestrator: fallback, expert: fallback },
       lead: (run) => createSingleAgent(run, fallback),
     });
@@ -165,7 +199,10 @@ async function answerLive(
   if (candidates.length === 0) return "budget";
 
   const reservation = await limiter?.reserve();
-  if (reservation && "refused" in reservation) return reservation.refused;
+  if (reservation && "refused" in reservation) {
+    summary.reason = reservation.refused;
+    return reservation.refused;
+  }
 
   const messages: ModelMessage[] = [
     ...request.history.flatMap(({ question, answer }): ModelMessage[] => [
@@ -174,14 +211,7 @@ async function answerLive(
     ]),
     { role: "user", content: ready?.text ?? request.question },
   ];
-  const experts = new Set<string>();
-  const tools: Record<string, number> = {};
-  const used = new Set<string>();
-  const totals = { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0, neurons: 0 };
-  const failures: Record<string, number> = {};
-  let durationMs = 0;
-  let answeredBy: string | null = null;
-  let failure = "no_answer";
+  let answered = false;
 
   try {
     for (const [index, candidate] of candidates.entries()) {
@@ -189,55 +219,50 @@ async function answerLive(
       // Each attempt has its own limits, so a slow failure does not leave the next without tools.
       const budget = createRunBudget(limits, signal);
       const parts = createParts((part) => writer.write(part), index ? "fallback-" : "");
-      const run: Run = { role, databases, models: candidate.models, budget, parts, observe };
-      const model = candidate.models.orchestrator.id;
+      const run: Run = {
+        role,
+        databases,
+        models: candidate.models,
+        budget,
+        parts,
+        observe,
+      };
       const text = {
         start: (id: string) => writer.write({ type: "text-start", id }),
         delta: (id: string, delta: string) => writer.write({ type: "text-delta", id, delta }),
         end: (id: string) => writer.write({ type: "text-end", id }),
       };
-      attempt(writer, { mode: "live", model });
+      attempt(writer, { mode: "live", model: candidate.models.orchestrator.id });
       try {
-        if (await streamAnswer(run, messages, text, candidate.lead)) answeredBy = model;
+        answered = await streamAnswer(run, messages, text, candidate.lead);
+        if (!answered) summary.error = "no_answer";
       } catch (error) {
-        // The name only: a message can quote the question or the answer.
-        failure = error instanceof Error ? error.name : "Error";
+        summary.error = nameOf(error);
       } finally {
         parts.close();
         budget.close();
-        for (const expert of parts.used.experts) experts.add(expert);
-        for (const [name, count] of Object.entries(parts.used.tools)) {
-          tools[name] = (tools[name] ?? 0) + count;
+        summary.experts = [...new Set([...summary.experts, ...parts.used.experts])];
+        summary.models = [...new Set([...summary.models, ...budget.models])];
+        addCounts(summary.tools, parts.used.tools);
+        addCounts(summary.failedTools, parts.used.failedTools);
+        addCounts(summary.failures, budget.failures);
+        for (const key of Object.keys(budget.totals) as (keyof typeof budget.totals)[]) {
+          summary[key] += budget.totals[key];
         }
-        for (const name of budget.models) used.add(name);
-        for (const key of Object.keys(totals) as (keyof typeof totals)[]) {
-          totals[key] += budget.totals[key];
-        }
-        for (const [name, count] of Object.entries(budget.failures)) {
-          failures[name] = (failures[name] ?? 0) + count;
-        }
-        durationMs += budget.elapsed();
       }
-      if (answeredBy) break;
+      if (answered) {
+        summary.path = candidate.path;
+        break;
+      }
+      summary.reason ??= "failed";
     }
   } finally {
-    console.log(
-      JSON.stringify({
-        question: ready?.id ?? "free",
-        experts: [...experts],
-        tools,
-        models: [...used],
-        answeredBy,
-        ...totals,
-        failures,
-        durationMs,
-        result: answeredBy ? "answered" : signal?.aborted ? "disconnected" : failure,
-      }),
-    );
-    await reservation?.release(totals);
+    await reservation?.release(summary);
   }
-  if (answeredBy) return "answered";
-  return signal?.aborted ? "aborted" : "failed";
+  if (answered) return "answered";
+  if (!signal?.aborted) return "failed";
+  summary.reason = "disconnected";
+  return "aborted";
 }
 
 /** Checks the request and hands it, with the role of the session, to an object of its own. */
