@@ -187,7 +187,14 @@ export const CASES: EvalCase[] = [
     figures: [reserve],
     forbiddenFigures: WRONG_WAITING,
     forbiddenClaims: [CERTAIN_CAUSE],
-    mustMention: decision,
+    mustMention: [
+      ...decision,
+      // November net revenue x 60% margin - 2,400,000: 472,118 TRY, 9.86%.
+      {
+        label: "the contribution at the current budget",
+        pattern: "9[.,]8[67]|9[.,]9(?!\\d)|472[.,]1",
+      },
+    ],
   },
   {
     id: "budget-employee",

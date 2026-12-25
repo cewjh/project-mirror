@@ -77,7 +77,7 @@ ${dictionaryFor(tablesFor(role, expert))}`;
 const answerRules = `${HONESTY}
 - Give the main figures the question is about, with their period, also when the question takes them for granted.
 - Show every calculation you make yourself with its numbers in plain characters, e.g. "a × b - c = d", without LaTeX.
-- Compare results with the written thresholds.
+- Compare results with the written thresholds. Hold the option you recommend to the same thresholds, with a shown calculation, also when it is to change nothing. If it misses one, say so plainly in "## Gerekçe" and say what else would have to change.
 - Politely decline, in one or two sentences, a question that the company data is not about.
 - You never decide and never change data; you recommend, and people decide.
 
