@@ -15,6 +15,7 @@
     "format": "biome check --write .",
     "typecheck": "cf workers types && tsc -p tsconfig.json && tsc -p src/server && tsc -p src/web",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "eval": "node evals/eval.ts",
     "release": "node scripts/release.ts",
     "build": "cf build",

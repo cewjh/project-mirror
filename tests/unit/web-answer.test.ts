@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+import { MAX_ANSWER_LENGTH, MAX_HISTORY } from "../../src/server/config.ts";
+import {
+  buildHistory,
+  isComplete,
+  readAnswer,
+  type ScreenPart,
+  sourceLabel,
+  splitAnswer,
+  stepSummary,
+} from "../../src/web/lib/answer.ts";
+
+describe("splitAnswer", () => {
+  it("separates the first paragraph, the intro, and the sections", () => {
+    const split = splitAnswer(
+      "Hayır.\n\nAyrıntı.\n\n## Gerekçe\nMetin\n\n## Karşı görüş\nBaşka",
+      false,
+    );
+    expect(split.lead).toBe("Hayır.");
+    expect(split.intro).toBe("Ayrıntı.");
+    expect(split.sections.map((s) => s.heading)).toEqual(["Gerekçe", "Karşı görüş"]);
+    expect(split.sections[0]?.markdown).toBe("## Gerekçe\nMetin");
+  });
+
+  it("works without any heading", () => {
+    expect(splitAnswer("Kasım'da 1.198 satış oldu.", false)).toMatchObject({
+      lead: "Kasım'da 1.198 satış oldu.",
+      intro: "",
+      sections: [],
+    });
+  });
+
+  it("has no first paragraph when the text starts with a heading or a table", () => {
+    expect(splitAnswer("## Kural tabanlı rapor\n\nMetin", false).lead).toBe("");
+    expect(splitAnswer("| a |\n|---|\n| 1 |", false).lead).toBe("");
+  });
+
+  it("ends the first paragraph at a list, but keeps bold text", () => {
+    const split = splitAnswer("**Hayır.** Çünkü:\n- bir", false);
+    expect(split.lead).toBe("**Hayır.** Çünkü:");
+    expect(split.intro).toBe("- bir");
+  });
+
+  it("holds the first paragraph back until it is over", () => {
+    expect(splitAnswer("Hayır. Bütçeyi", true).leadReady).toBe(false);
+    expect(splitAnswer("Hayır.\n", true).leadReady).toBe(false);
+    expect(splitAnswer("Hayır.\n\nSon", true).leadReady).toBe(true);
+    expect(splitAnswer("Hayır.\n\n## Gerekçe\n", true).leadReady).toBe(true);
+  });
+
+  it("drops a half-written heading while streaming", () => {
+    for (const tail of ["#", "##", "## Ger"]) {
+      const split = splitAnswer(`Hayır.\n\n${tail}`, true);
+      expect(split).toMatchObject({ lead: "Hayır.", intro: "", sections: [] });
+    }
+    expect(splitAnswer("", true)).toMatchObject({ lead: "", sections: [] });
+  });
+});
+
+const step = (id: string, status: "running" | "done" | "failed", agent = "sales"): ScreenPart => ({
+  type: "data-step",
+  id,
+  data: { id, agent, purpose: "p", status },
+});
+
+describe("readAnswer", () => {
+  it("shows only the latest attempt and skips an invalid chart", () => {
+    const view = readAnswer([
+      { type: "data-attempt", data: { mode: "live", model: "a" } },
+      { type: "text", text: "eski", state: "done" },
+      { type: "data-attempt", data: { mode: "live", model: "b" } },
+      { type: "text", text: "ara not", state: "done" },
+      step("1", "done"),
+      { type: "data-chart", data: { type: "bar", title: "x", bars: [] } },
+      { type: "data-chart", data: { type: "bar", title: "y", bars: [{ label: "a", value: 0 }] } },
+      { type: "text", text: "yeni", state: "done" },
+      { type: "data-finished", data: true },
+    ]);
+    expect(view.text).toBe("yeni");
+    expect(view.attempt?.model).toBe("b");
+    expect(view.charts.map((c) => c.title)).toEqual(["y"]);
+    expect(isComplete(view)).toBe(true);
+  });
+
+  it("is incomplete until the server finishes with a text", () => {
+    const remark: ScreenPart = { type: "text", text: "Verilere bakıyorum.", state: "done" };
+    // Stopped after a remark and a finished step: the remark is not the answer.
+    expect(isComplete(readAnswer([remark, step("1", "done")]))).toBe(false);
+    expect(isComplete(readAnswer([{ type: "data-finished", data: true }]))).toBe(false);
+  });
+});
+
+describe("history and labels", () => {
+  it("keeps the last pairs and cuts long answers", () => {
+    const pairs = Array.from({ length: MAX_HISTORY + 2 }, (_, i) => ({
+      question: `q${i}`,
+      answer: "a".repeat(MAX_ANSWER_LENGTH + 1),
+    }));
+    const history = buildHistory(pairs);
+    expect(history).toHaveLength(MAX_HISTORY);
+    expect(history[0]?.question).toBe("q2");
+    expect(history[0]?.answer).toHaveLength(MAX_ANSWER_LENGTH);
+  });
+
+  it("counts experts, steps, and failures", () => {
+    const data = (id: string, agent: string, status: "done" | "failed") => ({
+      id,
+      agent,
+      purpose: "p",
+      status,
+    });
+    expect(stepSummary([data("1", "orchestrator", "done"), data("2", "sales", "failed")])).toBe(
+      "1 uzman, 2 adım, 1 adım başarısız",
+    );
+    expect(stepSummary([data("1", "single_agent", "done")])).toBe("1 adım");
+  });
+
+  it("names the source of an answer", () => {
+    expect(sourceLabel({ mode: "rules", model: null })).toBe("Kural tabanlı rapor");
+    expect(sourceLabel({ mode: "live", model: "m" })).toBe("Canlı · m");
+    expect(sourceLabel({ mode: "recorded", model: "m", recordedAt: "2026-12-20T10:00:00Z" })).toBe(
+      "Kayıtlı yanıt · m · 20 Aralık 2026",
+    );
+  });
+});
