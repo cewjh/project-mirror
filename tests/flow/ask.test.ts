@@ -104,7 +104,9 @@ test("a recording is served only to its role and data version", () => {
 test("a recording is replayed unless the user asks for a new run", async () => {
   const request = askRequestSchema.parse({ question: "x", questionId: "november-sales" });
   const replay = async (rerun: boolean) => {
-    const stream = answerQuestion("finance", { ...request, rerun }, databases, files);
+    const stream = answerQuestion("finance", { ...request, rerun }, databases, {
+      recordings: files,
+    });
     const chunks = [];
     for await (const chunk of stream ?? []) chunks.push(chunk);
     return chunks;

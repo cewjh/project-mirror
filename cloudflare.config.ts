@@ -25,6 +25,10 @@ export default defineConfig(({ mode }) => {
         COMPANY_DB: database("project-mirror-company", 1),
         FINANCE_DB: database("project-mirror-finance", 2),
         APP_DB: database("project-mirror-app", 3),
+        // Values come from .dev.vars locally and from Cloudflare in production.
+        GEMINI_API_KEY: bindings.secret(),
+        ACCESS_CODE: bindings.secret(),
+        SESSION_SECRET: bindings.secret(),
       },
     },
   };

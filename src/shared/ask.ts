@@ -2,6 +2,7 @@
 import type { UIMessage } from "ai";
 import { z } from "zod";
 import { MAX_ANSWER_LENGTH, MAX_HISTORY, MAX_QUESTION_LENGTH } from "../server/config.ts";
+import type { Chart } from "./chart.ts";
 
 const question = z.string().trim().min(1).max(MAX_QUESTION_LENGTH);
 
@@ -45,4 +46,8 @@ export type AskRequest = z.infer<typeof askRequestSchema>;
 export type Attempt = z.infer<typeof attemptSchema>;
 export type Step = z.infer<typeof stepSchema>;
 export type Evidence = z.infer<typeof evidenceSchema>;
-export type AskMessage = UIMessage<never, { attempt: Attempt; step: Step; evidence: Evidence }>;
+/** `data-chart` carries one block of chart.ts. */
+export type AskMessage = UIMessage<
+  never,
+  { attempt: Attempt; step: Step; evidence: Evidence; chart: Chart }
+>;

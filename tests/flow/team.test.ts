@@ -1,0 +1,258 @@
+import { expect, test, vi } from "vitest";
+import { TOOLS_OFF } from "../../src/server/agents/run-budget.ts";
+import { RUN_LIMITS } from "../../src/server/config.ts";
+import app from "../../src/server/index.ts";
+import { APP_DB, sessionOf } from "../helpers/app.ts";
+import {
+  askExpert,
+  expertOf,
+  mockModels,
+  query,
+  resultsOf,
+  type Script,
+  systemOf,
+  toolNames,
+} from "../helpers/model.ts";
+import { textOf } from "../helpers/stream.ts";
+import { attempts, ofType, run, shown } from "../helpers/team.ts";
+
+vi.spyOn(console, "log").mockImplementation(() => {});
+
+const SALES = "SELECT SUM(sales) AS sales FROM sales_monthly WHERE month = '2026-11'";
+const FINAL = "Kasım satışı açıklandı.";
+const LONG = "Uzun bir ara not. ".repeat(20);
+
+/** An orchestrator that makes these calls once and then answers. */
+const once =
+  (calls: ReturnType<typeof askExpert>[], text = FINAL): Script =>
+  (options) =>
+    resultsOf(options).length === 0 ? { calls } : { text };
+
+const salesExpert: Script = (options) => {
+  const [result] = resultsOf(options);
+  if (!result) return { calls: [query(SALES)] };
+  return { text: `Satış: ${result.value.match(/\[\[(\d+)\]\]/)?.[1]}` };
+};
+
+test("a question runs the tool loop on real data and streams the answer", async () => {
+  const models = mockModels((options) => {
+    const [result] = resultsOf(options);
+    if (!result) return { calls: [askExpert("sales")] };
+    return { text: `Kasım sonucu: ${result.value.match(/Satış: \d+/)?.[0]}` };
+  }, salesExpert);
+  const history = [{ question: "Ekim nasıldı?", answer: "İyiydi." }];
+  const chunks = await run("top_management", { history }, { models: models.settings });
+
+  expect(chunks[1].data).toEqual({ mode: "live", model: "gemini-helium" });
+  expect(attempts(chunks)).toEqual(["live"]);
+  expect(textOf(chunks)).toBe("Kasım sonucu: Satış: 1198");
+  expect(ofType(chunks, "data-step").map((c) => `${c.data?.status} ${c.id}`)).toEqual([
+    "running step-1",
+    "running step-2",
+    "done step-2",
+    "done step-1",
+  ]);
+  expect(ofType(chunks, "data-evidence")).toEqual([
+    expect.objectContaining({
+      data: expect.objectContaining({ agent: "sales", sql: SALES, rowCount: 1 }),
+    }),
+  ]);
+  const roles = models.orchestrator.doStreamCalls[0]?.prompt.map((message) => message.role);
+  expect(roles).toEqual(["system", "user", "assistant", "user"]);
+  // An expert starts with an empty context: only its instructions and the question it was asked.
+  const expertRoles = models.expert.doGenerateCalls[0]?.prompt.map((message) => message.role);
+  expect(expertRoles).toEqual(["system", "user"]);
+});
+
+test("a ready question is asked with the stored text", async () => {
+  const models = mockModels(() => ({ text: FINAL }), salesExpert);
+  const request = { questionId: "november-sales", question: "başka bir şey" };
+  await run("finance", request, { models: models.settings });
+  const prompt = JSON.stringify(models.orchestrator.doStreamCalls[0]?.prompt);
+  expect(prompt).toContain("Kasım'da kaç satış oldu?");
+  expect(prompt).not.toContain("başka bir şey");
+});
+
+test("experts asked in one step run at the same time", async () => {
+  let active = 0;
+  let peak = 0;
+  let release = () => {};
+  const allStarted = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const models = mockModels(once(["sales", "marketing", "operations"].map(askExpert)), async () => {
+    peak = Math.max(peak, ++active);
+    if (active === 3) release();
+    // Serial experts would never reach three; the timer lets the test fail instead of hanging.
+    await Promise.race([allStarted, new Promise((resolve) => setTimeout(resolve, 1000))]);
+    active--;
+    return { text: "Olgular: tamam" };
+  });
+  const chunks = await run("finance", {}, { models: models.settings });
+  expect(peak).toBe(3);
+  expect(textOf(chunks)).toBe(FINAL);
+});
+
+test("a failing expert does not stop the others", async () => {
+  const models = mockModels(once([askExpert("marketing"), askExpert("sales")]), (options) => {
+    if (expertOf(options) === "marketing") throw new Error("expert down");
+    return { text: "Satış görüşü" };
+  });
+  const chunks = await run("finance", {}, { models: models.settings });
+  const results = resultsOf(models.orchestrator.doStreamCalls[1] as never);
+  expect(results[0]?.value).toContain("marketing expert could not answer");
+  expect(results[1]?.value).toContain("Satış görüşü");
+  const statuses = ofType(chunks, "data-step").map((c) => c.data?.status);
+  expect(statuses.filter((status) => status === "failed")).toHaveLength(1);
+  expect(statuses.filter((status) => status === "done")).toHaveLength(1);
+  expect(textOf(chunks)).toBe(FINAL);
+});
+
+test("a SQL error goes back to the expert, which corrects it", async () => {
+  const models = mockModels(once([askExpert("sales")]), (options) => {
+    const results = resultsOf(options);
+    if (results.length === 0) return { calls: [query("SELECT missing_column FROM sales_monthly")] };
+    if (results.length === 1) return { calls: [query(SALES)] };
+    return { text: "Düzeltildi" };
+  });
+  const chunks = await run("finance", {}, { models: models.settings });
+  const second = models.expert.doGenerateCalls[1];
+  expect(resultsOf(second as never)[0]?.value).toMatch(/no such column/);
+  expect(ofType(chunks, "data-evidence")).toHaveLength(1);
+  expect(ofType(chunks, "data-step").map((c) => c.data?.status)).toContain("failed");
+});
+
+/** Calls a tool for as long as it is offered one. */
+const greedy: Script = (options) =>
+  toolNames(options).length > 0
+    ? { calls: [["read_document", { name: "strategy", purpose: "Okuyor" }]] }
+    : { text: "Eldekilerle yanıt." };
+
+test.each([
+  ["call count", { softCalls: 2 }, 3],
+  ["agent step", { softStep: 3 }, 3],
+  ["run time", { softMs: 0 }, 1],
+])("the soft limit by %s turns the tools off and still answers", async (_, limit, calls) => {
+  const models = mockModels(greedy, salesExpert);
+  const limits = { ...RUN_LIMITS, ...limit };
+  const chunks = await run("finance", {}, { models: models.settings, limits });
+  const last = models.orchestrator.doStreamCalls.at(-1) as never;
+  expect(models.orchestrator.doStreamCalls).toHaveLength(calls);
+  expect(toolNames(last)).toEqual([]);
+  expect(systemOf(last)).toContain(TOOLS_OFF);
+  expect(attempts(chunks)).toEqual(["live"]);
+  expect(textOf(chunks)).toBe("Eldekilerle yanıt.");
+});
+
+test("the hard call limit stops the run", async () => {
+  const models = mockModels(greedy, salesExpert);
+  const limits = { ...RUN_LIMITS, hardCalls: 3 };
+  const chunks = await run("finance", {}, { models: models.settings, limits });
+  expect(models.orchestrator.doStreamCalls).toHaveLength(3);
+  expect(attempts(chunks)).toEqual(["live", "rules"]);
+  expect(textOf(shown(chunks))).toContain("yanıt üretemedi");
+});
+
+test("the hard time limit stops a model that does not answer", async () => {
+  const models = mockModels(
+    (options) =>
+      new Promise((_, reject) => {
+        options.abortSignal?.addEventListener("abort", () => reject(options.abortSignal?.reason));
+      }),
+    salesExpert,
+  );
+  const limits = { ...RUN_LIMITS, hardMs: 30 };
+  const chunks = await run("finance", {}, { models: models.settings, limits });
+  expect(attempts(chunks)).toEqual(["live", "rules"]);
+});
+
+test("a failure after partial text starts a new attempt with the rule report", async () => {
+  const models = mockModels(() => ({ text: LONG, error: true }), salesExpert);
+  const request = { questionId: "november-sales" };
+  const chunks = await run("finance", request, { models: models.settings });
+  expect(attempts(chunks)).toEqual(["live", "rules"]);
+  expect(textOf(chunks)).toContain("Uzun bir ara not.");
+  expect(textOf(shown(chunks))).toContain("Kural tabanlı rapor");
+  expect(textOf(shown(chunks))).not.toContain("Uzun bir ara not.");
+});
+
+test("an empty answer is a failure", async () => {
+  const models = mockModels(() => ({ text: "  " }), salesExpert);
+  const chunks = await run("finance", {}, { models: models.settings });
+  expect(attempts(chunks)).toEqual(["live", "rules"]);
+});
+
+test("a short remark before a tool call is never sent", async () => {
+  const models = mockModels(
+    (options) =>
+      resultsOf(options).length === 0
+        ? { text: "Bakıyorum.", calls: [askExpert("sales")] }
+        : { text: FINAL },
+    salesExpert,
+  );
+  const chunks = await run("finance", {}, { models: models.settings });
+  expect(attempts(chunks)).toEqual(["live"]);
+  expect(textOf(chunks)).toBe(FINAL);
+});
+
+test("a long text before a tool call is dropped by a new attempt that keeps the steps", async () => {
+  const models = mockModels(
+    (options) =>
+      resultsOf(options).length === 0
+        ? { text: LONG, calls: [askExpert("sales")] }
+        : { text: LONG.replaceAll("ara not", "sonuç") },
+    salesExpert,
+  );
+  const chunks = await run("finance", {}, { models: models.settings });
+  expect(attempts(chunks)).toEqual(["live", "live"]);
+  expect(textOf(shown(chunks))).toBe(LONG.replaceAll("ara not", "sonuç"));
+  expect(ofType(shown(chunks), "data-step").map((c) => c.data?.status)).toEqual(["done", "done"]);
+  expect(ofType(shown(chunks), "data-evidence")).toHaveLength(1);
+});
+
+const block = { type: "bar", title: "Satış", bars: [{ label: "Kasım", value: 1198 }] };
+const draw = (value: object): ReturnType<typeof askExpert> => [
+  "show_chart",
+  { purpose: "Grafik çiziyor", block: value },
+];
+
+test("a valid chart is streamed", async () => {
+  const models = mockModels(once([draw(block)]), salesExpert);
+  const chunks = await run("finance", {}, { models: models.settings });
+  expect(ofType(chunks, "data-chart").map((c) => c.data)).toEqual([block]);
+  expect(textOf(chunks)).toBe(FINAL);
+});
+
+test("an invalid chart returns an error to the agent and the answer continues", async () => {
+  const models = mockModels(once([draw({ type: "pie", title: "x" })]), salesExpert);
+  const chunks = await run("finance", {}, { models: models.settings });
+  const [result] = resultsOf(models.orchestrator.doStreamCalls[1] as never);
+  expect(result?.value).toContain("error");
+  expect(ofType(chunks, "data-chart")).toEqual([]);
+  expect(attempts(chunks)).toEqual(["live"]);
+  expect(textOf(chunks)).toBe(FINAL);
+});
+
+test.each([["Kısa yanıt."], [LONG]])(
+  "text written before the last chart is the answer when nothing follows (%#)",
+  async (text) => {
+    const models = mockModels(
+      (options) => (resultsOf(options).length === 0 ? { text, calls: [draw(block)] } : {}),
+      salesExpert,
+    );
+    const chunks = await run("finance", {}, { models: models.settings });
+    expect(attempts(chunks)).toEqual(["live"]);
+    expect(textOf(chunks)).toBe(text);
+  },
+);
+
+test("the session offers free text only with a model key", async () => {
+  const session = async (extra: object) => {
+    const env = { APP_DB, ...extra };
+    const cookie = await sessionOf("yonetim", env);
+    const response = await app.request("/api/session", { headers: { cookie } }, env);
+    return ((await response.json()) as { freeTextEnabled: boolean }).freeTextEnabled;
+  };
+  expect(await session({})).toBe(false);
+  expect(await session({ GEMINI_API_KEY: "test-key" })).toBe(true);
+});

@@ -11,7 +11,12 @@ import { readyQuestionsFor } from "./answer/ready-questions.ts";
 export type User = { id: string; name: string; role: Role };
 type Session = { id: string; userId: string; expires: number };
 export type AppEnv = {
-  Bindings: Env & { ACCESS_CODE?: string; SESSION_SECRET?: string };
+  Bindings: Env & {
+    ACCESS_CODE?: string;
+    SESSION_SECRET?: string;
+    GEMINI_API_KEY?: string;
+    GEMINI_BASE_URL?: string;
+  };
   Variables: { user: User; session: Session };
 };
 
@@ -103,7 +108,7 @@ export const sessionRoutes = new Hono<AppEnv>()
       user: { id, name },
       users: results,
       readyQuestions: readyQuestionsFor(role).map(({ id, text }) => ({ id, text })),
-      freeTextEnabled: false,
+      freeTextEnabled: Boolean(c.env.GEMINI_API_KEY),
       mode: import.meta.env.DEV ? "local" : "production",
     });
   });
