@@ -12,7 +12,7 @@ Project Mirror is a small decision-support agent for a case study. It answers ma
 - **Agent evals (real model, needs `GEMINI_API_KEY`):** `pnpm eval`, options `--ids a,b`, `--critical`, `--repeats 5`, `--thinking low`, `--label x`, `--dry-run`. Run after a change to a model, prompt, tool, or the dictionary. Never part of `verify` or CI; a full pass uses about 130 calls of a free key's daily limit.
 - **Build:** `pnpm run build`; **format:** `pnpm run format`
 - **Full verify (required before commit/PR):** `pnpm run verify` runs lint, type checks, and tests at the same time, then the build. The pre-commit hook and CI call it.
-- **Release (owner's computer, only when the owner asks):** `pnpm run release` creates the databases, applies remote migrations, deploys, and runs a smoke test; `--dry-run` only prints the steps. Secrets come from the git-ignored `.env.production` on the first release.
+- **Release (owner's computer, only when the owner asks):** `pnpm run release` creates the databases, applies remote migrations, deploys, and runs a smoke test; `--dry-run` only prints the steps. Secrets come from the git-ignored `.env.production` on the first release. Code-only changes: a push to `main` deploys after the checks pass (`ci.yml`), once the owner has set the GitHub token. Database and secret changes still need a release.
 - **Cloudflare:** `cf d1` commands change the remote database unless `--local` is given. The project uses the `cf` CLI and `cloudflare.config.ts`. Do not add Wrangler.
 
 ## 2. Language
