@@ -7,7 +7,9 @@ import { MAX_ROWS, queryDb } from "../data/query-db.ts";
 export const purpose = z
   .string()
   .min(1)
-  .describe("Short Turkish phrase saying what this step does, shown to the user");
+  .describe(
+    "Always Turkish, never English: a short phrase that tells the user what this step does, for example 'Kasım satışlarını kanallara göre topluyor'",
+  );
 
 /** Returns null when this role and reader may query nothing. */
 export function createRunQueryTool(
