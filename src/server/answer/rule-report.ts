@@ -3,56 +3,39 @@
 import type { UIMessageStreamWriter } from "ai";
 import type { AskMessage } from "../../shared/ask.ts";
 import { type DatabaseName, databasesFor, dataOf, type Expert, type Role } from "../access.ts";
-import { NEXT_MONTH, TODAY } from "../config.ts";
+import { NEXT_MONTH } from "../config.ts";
 import { notesForReader, notesForSql } from "../data/freshness-notes.ts";
 import { queryDb } from "../data/query-db.ts";
 import type { ReadyQuestionId } from "./ready-questions.ts";
+import {
+  BASE_MONTH,
+  BUDGET_INCREASE_PCT,
+  CURRENT_MONTH,
+  MIN_CONTRIBUTION_PCT,
+  MONTHLY_CAPACITY,
+  monthName,
+  number,
+  OVERTIME_PCT,
+  percent,
+  SQL as SHARED_SQL,
+  SLA_TARGET_PCT,
+  table,
+} from "./rule-format.ts";
 
 /** `finance` is read only for roles with finance access. */
 export type Databases = Record<DatabaseName, D1Database>;
 type Writer = UIMessageStreamWriter<AskMessage>;
 type Row = Record<string, string | number>;
 
-// Thresholds and capacity figures that are not in the databases, each with its source id.
-const MIN_CONTRIBUTION_PCT = 10; // STR-02
-const SLA_TARGET_PCT = 90; // OPS-02
-const MONTHLY_CAPACITY = 15_800; // OPS-01
-const OVERTIME_PCT = 5; // OPS-03
-const BUDGET_INCREASE_PCT = 30; // the question itself
-
-const CURRENT_MONTH = TODAY.slice(0, 7);
-const BASE_MONTH = "2026-09";
-
 const SQL = {
-  sales: `SELECT month, SUM(leads) AS leads, SUM(sales) AS sales, SUM(net_revenue_try) AS revenue,
-  SUM(open_leads_end) AS open_leads FROM sales_monthly GROUP BY month ORDER BY month`,
+  ...SHARED_SQL,
   salesByChannel: `SELECT channel, SUM(leads) AS leads, SUM(sales) AS sales FROM sales_monthly
   WHERE month = '${CURRENT_MONTH}' GROUP BY channel ORDER BY channel`,
-  marketing: `SELECT month, SUM(spend_try) AS spend, SUM(leads) AS leads,
-  SUM(attributed_sales) AS attributed_sales FROM marketing_monthly GROUP BY month ORDER BY month`,
   lostReasons: `SELECT reason,
   SUM(CASE WHEN month = '${BASE_MONTH}' THEN lost_leads ELSE 0 END) AS base,
   SUM(CASE WHEN month = '${CURRENT_MONTH}' THEN lost_leads ELSE 0 END) AS current
   FROM lost_reasons_monthly GROUP BY reason ORDER BY current DESC`,
-  operations: `SELECT substr(date, 1, 7) AS month, SUM(incoming_leads) AS incoming,
-  SUM(daily_capacity) AS capacity, SUM(leads_within_4h) AS within_4h
-  FROM operations_daily GROUP BY month ORDER BY month`,
-  finance: `SELECT metric, value FROM finance_facts WHERE metric IN ('available_cash_try',
-  'forecast_collections_try', 'committed_outflows_next_month_try', 'minimum_cash_reserve_try',
-  'current_marketing_budget_try', 'contribution_margin_pct')`,
 };
-
-const number = (value: number, digits = 0) =>
-  new Intl.NumberFormat("tr-TR", { maximumFractionDigits: digits }).format(value);
-const percent = (value: number, digits = 1) =>
-  `${value < 0 ? "-" : ""}%${number(Math.abs(value), digits)}`;
-const monthName = (month: string) =>
-  new Intl.DateTimeFormat("tr-TR", { month: "long", timeZone: "UTC" }).format(
-    new Date(`${month}-01`),
-  );
-
-const table = (header: string[], rows: string[][]) =>
-  [header, header.map(() => "---"), ...rows].map((cells) => `| ${cells.join(" | ")} |`).join("\n");
 
 const CHANNELS: Record<string, string> = {
   arama: "Arama",
