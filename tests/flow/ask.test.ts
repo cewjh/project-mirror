@@ -123,5 +123,6 @@ test("a recording is replayed unless the user asks for a new run", async () => {
     "finish",
   ]);
   expect(chunks[1]).toMatchObject({ data: { mode: "recorded", model: "test-model" } });
-  expect((await replay(true))[1]).toMatchObject({ data: { mode: "rules" } });
+  // Without a model a new run falls back to the recording again.
+  expect((await replay(true))[1]).toMatchObject({ data: { mode: "recorded" } });
 });

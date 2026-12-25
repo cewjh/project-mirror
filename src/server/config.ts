@@ -9,6 +9,9 @@ export const MAX_HISTORY = 5;
 
 const FLASH_LITE = "gemini-3.5-flash-lite";
 
+/** Runs as one agent on Workers AI when Gemini is unavailable. */
+export const FALLBACK_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+
 export const MODEL_IDS = {
   expert: FLASH_LITE,
   orchestrator: { production: "gemini-helium", local: FLASH_LITE },
@@ -23,7 +26,17 @@ export const THINKING_LEVEL: Record<string, "minimal" | "low" | "medium" | "high
 export const PRICES: Record<string, { input: number; output: number }> = {
   [FLASH_LITE]: { input: 0.3, output: 2.5 },
   "gemini-helium": { input: 1.5, output: 7.5 },
+  [FALLBACK_MODEL]: { input: 0.1, output: 0.3 },
 };
+
+/** Workers AI counts neurons: 1,000 of them cost 0.011 USD. */
+export const USD_PER_NEURON = 0.000011;
+
+/** A run older than this is left over from a crash and no longer counts as active. */
+export const STALE_RUN_MS = 6 * 60_000;
+
+/** Wrong access codes per day and caller. Others are not affected. */
+export const LOGIN_FAILURES_PER_DAY = 10;
 
 /** Per question. Soft limits turn the tools off, hard limits stop the run. */
 export const RUN_LIMITS = {

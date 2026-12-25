@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => {
         GEMINI_API_KEY: bindings.secret(),
         ACCESS_CODE: bindings.secret(),
         SESSION_SECRET: bindings.secret(),
+        // Production only: a local binding would make `cf dev` ask for a Cloudflare login.
+        ...(mode !== "development" && { AI: bindings.ai() }),
       },
     },
   };

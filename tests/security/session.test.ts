@@ -127,3 +127,19 @@ test("production refuses a cookie signed by a development build", async () => {
   vi.stubEnv("DEV", false);
   expect((await session(cookie, production)).status).toBe(401);
 });
+
+test("wrong access codes are limited per caller and stored only as a hash", async () => {
+  vi.stubEnv("DEV", false);
+  const db = appDatabase();
+  const bindings = { ...production, APP_DB: asD1(db) };
+  const from = (ip: string, accessCode: string) =>
+    post("https://app.test/api/login", { accessCode }, bindings, { "cf-connecting-ip": ip });
+
+  // Right codes do not use up the failures.
+  for (let i = 0; i < 3; i++) expect((await from("203.0.113.1", "open-sesame")).status).toBe(200);
+  const tries = await Promise.all(Array.from({ length: 12 }, () => from("203.0.113.1", "wrong")));
+  expect(tries.filter((response) => response.status === 401)).toHaveLength(10);
+  expect((await from("203.0.113.1", "open-sesame")).status).toBe(429);
+  expect((await from("203.0.113.2", "open-sesame")).status).toBe(200);
+  expect(JSON.stringify(db.prepare("SELECT * FROM usage_daily").all())).not.toContain("203.0");
+});

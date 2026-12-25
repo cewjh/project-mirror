@@ -10,6 +10,12 @@ export function asD1(db: DatabaseSync): D1Database {
     async all() {
       return { results: db.prepare(sql).all(...params) };
     },
+    async run() {
+      return this.runNow();
+    },
+    runNow() {
+      return { meta: { changes: Number(db.prepare(sql).run(...params).changes) } };
+    },
     async raw() {
       // Like D1, and unlike node:sqlite's prepare, run every statement in the text.
       if (sql.includes(";")) db.exec(sql);
@@ -18,5 +24,17 @@ export function asD1(db: DatabaseSync): D1Database {
       return [statement.columns().map((column) => column.name), ...statement.all(...params)];
     },
   });
-  return { prepare: (sql: string) => prepare(sql) } as unknown as D1Database;
+  // Like D1, a batch is one transaction that no other statement can slip into.
+  const batch = async (statements: ReturnType<typeof prepare>[]) => {
+    db.exec("BEGIN");
+    try {
+      const results = statements.map((statement) => statement.runNow());
+      db.exec("COMMIT");
+      return results;
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+  };
+  return { prepare: (sql: string) => prepare(sql), batch } as unknown as D1Database;
 }

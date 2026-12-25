@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 import { createGoogle } from "@ai-sdk/google";
+import { createAI } from "agents/models/ai-sdk";
 import type { wrapLanguageModel } from "ai";
-import { LOCAL_CALLS_PER_MINUTE, MODEL_IDS, THINKING_LEVEL } from "../config.ts";
+import { FALLBACK_MODEL, LOCAL_CALLS_PER_MINUTE, MODEL_IDS, THINKING_LEVEL } from "../config.ts";
 import { paced } from "./pace.ts";
 
 export type Model = Parameters<typeof wrapLanguageModel>[0]["model"];
@@ -34,4 +35,14 @@ export function createModels(env: {
     orchestrator: agentModel(MODEL_IDS.orchestrator[mode]),
     expert: agentModel(MODEL_IDS.expert),
   };
+}
+
+/** Null without the Workers AI binding, which exists only in production. */
+export function createFallbackModel(env: { AI?: Ai }): AgentModel | null {
+  if (!env.AI) return null;
+  // `reasoningEffort` does not turn Gemma's thinking off; the chat template does.
+  const model = createAI({ binding: env.AI })(FALLBACK_MODEL, {
+    chatTemplateKwargs: { enable_thinking: false },
+  });
+  return { id: FALLBACK_MODEL, model };
 }
