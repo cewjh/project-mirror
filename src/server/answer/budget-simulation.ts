@@ -73,8 +73,8 @@ type Findings = {
     now: Row;
     socialBefore: Row;
     socialNow: Row;
-    /** Share of the growth in lost social leads that was unreachable or only asked for information. */
-    lostShare: { reached: number; all: number };
+    /** Growth in lost social leads: the unreachable or information-only ones, and all of them. */
+    lostGrowth: { unreachedOrInfoOnly: number; all: number };
   };
   operations: { leads: number; slaBefore: number; sla: number };
   product: { before: number; now: number };
@@ -188,8 +188,8 @@ async function investigate(
         now,
         socialBefore: byMonth(social, BASE_MONTH),
         socialNow: byMonth(social, CURRENT_MONTH),
-        lostShare: {
-          reached: growth(
+        lostGrowth: {
+          unreachedOrInfoOnly: growth(
             lost.filter((row) =>
               ["ulasilamadi", "sadece_bilgi_aliyordu"].includes(String(row.reason)),
             ),
@@ -229,7 +229,7 @@ async function investigate(
     technology: async () => {
       await query("technology", QUERIES.system, "Sistem sağlığını ve aktarım gecikmesini okuyor");
       await read("technology", "technology_report", "Teknoloji raporunu okuyor");
-      return `Altyapı Aralık için engel değil (TEC-03). Lead önceliklendirme aracı ${PRIORITY_TOOL_DATE}'ye planlandı (TEC-04).`;
+      return `Aralık için altyapı kısıtı öngörülmüyor (TEC-03). Lead önceliklendirme aracı ${PRIORITY_TOOL_DATE}'ye planlandı (TEC-04).`;
     },
     finance: async () => {
       const rows = await query("finance", SQL.finance, "Nakit, rezerv ve marj bilgisini okuyor");
@@ -351,8 +351,23 @@ type Outcome = { share: number; cash: number };
 
 const shareMet = ({ share }: Outcome) => share >= MIN_CONTRIBUTION_PCT;
 
-/** No recommendation without these: the increase breaks a limit and the halved form does not. */
-function supported({ volume, money }: Comparison) {
+/**
+ * No recommendation without these: every direction the text states holds, the increase breaks a
+ * limit, and the halved form does not.
+ */
+function supported(
+  { marketing, sales, operations, product }: Investigation,
+  { costPerLead, volume, formSales, money }: Comparison,
+) {
+  const asStated =
+    Number(sales.now.leads) > Number(sales.before.leads) &&
+    Number(sales.now.sales) < Number(sales.before.sales) &&
+    operations.sla < operations.slaBefore &&
+    product.now < product.before &&
+    costPerLead < marketing.costBefore &&
+    formSales > 0 &&
+    (!money || formSales < money.breakEven);
+  if (!asStated) return false;
   if (volume.raised <= MONTHLY_CAPACITY || volume.halved > MONTHLY_CAPACITY) return false;
   if (!money) return true;
   const within = (outcome: Outcome) => shareMet(outcome) && outcome.cash >= money.reserve;
@@ -368,12 +383,14 @@ const tens = (value: number) => number(Math.round(value / 10) * 10);
 const occupancy = (leads: number) => percentOf(leads, MONTHLY_CAPACITY);
 const met = (yes: boolean) => (yes ? "sağlanıyor" : "sağlanmıyor");
 const ascending = (values: number[]) => values.toSorted((a, b) => a - b) as [number, number];
+// Without finance access the budget is unknown, so the first option is November's spend.
+const firstOption = (money: Comparison["money"]) => (money ? "Sabit bütçe" : "Kasım harcaması");
 
 function options({ volume, money }: Comparison): Chart {
   const title = "Aralık için üç seçenek";
   const load = (leads: number) =>
     `${percent(occupancy(leads), 0)}${leads > MONTHLY_CAPACITY ? ", kapasite aşılıyor" : ""}`;
-  const names = ["Sabit bütçe", `%${BUDGET_INCREASE_PCT} artış`, "Hızlı Form yarıya (tahmin)"];
+  const names = [firstOption(money), `%${BUDGET_INCREASE_PCT} artış`, "Hızlı Form yarıya (tahmin)"];
   const loads = [volume.fixed, volume.raised, volume.halved].map(load);
   if (!money) {
     const rows = names.map((name, i) => [name, loads[i] as string]);
@@ -420,7 +437,7 @@ function charts(investigation: Investigation, comparison: Comparison): [Chart, s
           { source: "Şirket satış kaydı", value: number(Number(sales.now.sales)), counts: true },
         ],
         reason:
-          "Reklam platformu bir satışı birden fazla kanalda sayabilir ve 1 Ekim'de sayma kuralını genişletti (TEC-02).",
+          "Reklam platformu aynı satışı birden fazla kanalda sayabilir (README). 1 Ekim'de sayma kuralını da genişletti (TEC-02).",
       },
       "Kasım satışındaki iki rakamı gösteriyor",
     ],
@@ -444,7 +461,7 @@ function charts(investigation: Investigation, comparison: Comparison): [Chart, s
           { text: "İyi lead'ler geç aranıp kaybediliyor olabilir.", status: "suspected" },
         ],
       },
-      "Satışın neden artmadığını gösteriyor",
+      "Satışın neden artmamış olabileceğini gösteriyor",
     ],
   ];
 }
@@ -458,26 +475,24 @@ const bullets = (items: (string | false | undefined)[]) =>
 /** The operations behind the figures, in the order of the table. */
 function operationsText({ marketing, sales }: Investigation, comparison: Comparison) {
   const { spend, leads, formSpend, formLeads, costBefore } = marketing;
-  const { socialBefore, socialNow, lostShare, now } = sales;
+  const { socialBefore, socialNow, lostGrowth, now } = sales;
   const { costPerLead, budget, budgets, volume, formSales, cut, money } = comparison;
   const load = (value: number) => `kapasiteye oranı ${percent(occupancy(value))}`;
   const basics = [
     `Lead maliyeti: ${number(spend)} / ${number(leads)} = ${number(costPerLead, 2)} TL (Eylül'de ${number(costBefore, 2)} TL)`,
     `Kasım doluluğu: ${number(leads)} / ${number(MONTHLY_CAPACITY)} (OPS-01) = ${percent(occupancy(leads))}`,
-    `Sabit bütçe: ${number(budgets.fixed)} / ${number(costPerLead, 2)} = ${number(volume.fixed)} lead, ${load(volume.fixed)}`,
+    `${firstOption(money)}: ${number(budgets.fixed)} / ${number(costPerLead, 2)} = ${number(volume.fixed)} lead, ${load(volume.fixed)}`,
     `%${BUDGET_INCREASE_PCT} artış: ${number(budgets.raised)} / ${number(costPerLead, 2)} = ${number(volume.raised)} lead, ${load(volume.raised)}`,
     `Form yarıya: ${number(leads)} − ${number(formLeads)} / 2 = ${number(volume.halved)} lead, ${load(volume.halved)}`,
     `Formun tahmini satışı: ${number(Number(socialNow.sales))} − (${number(Number(socialNow.leads))} − ${number(formLeads)}) × ${number(Number(socialBefore.sales))} / ${number(Number(socialBefore.leads))} = ${number(formSales, 1)}`,
     `Yarıya inen bütçe: ${number(budget)} − ${number(formSpend)} / 2 = ${number(budgets.halved, 1)} TL (değişiklik -${percent(cut)})`,
-    `Ulaşılamayan ve yalnızca bilgi isteyenlerin kayıp artışındaki payı: ${number(lostShare.reached)} / ${number(lostShare.all)} = ${percent(percentOf(lostShare.reached, lostShare.all), 0)}`,
+    `Ulaşılamayan ve yalnızca bilgi isteyenlerin kayıp artışındaki payı: ${number(lostGrowth.unreachedOrInfoOnly)} / ${number(lostGrowth.all)} = ${percent(percentOf(lostGrowth.unreachedOrInfoOnly, lostGrowth.all), 0)}`,
   ];
   if (!money) return bullets(basics);
 
   const { revenue, revenuePerSale, margin, halved } = money;
   const marginText = percent(100 * margin);
   const [estimate, even] = halved as [(typeof halved)[number], (typeof halved)[number]];
-  const range = (format: (outcome: typeof estimate) => string) =>
-    `${format(even)} (${number(even.lostSales, 1)} satış kaybı) ile ${format(estimate)} (${number(estimate.lostSales, 1)} satış kaybı) arası`;
   const cashBase = `${number(money.cash)} + ${number(money.collections)} − ${number(money.outflows)}`;
   return bullets([
     ...basics,
@@ -485,10 +500,22 @@ function operationsText({ marketing, sales }: Investigation, comparison: Compari
     `Kasım'da reklam sonrası kalan pay: (${number(revenue)} × ${marginText} − ${number(spend)}) / ${number(revenue)} = ${percent(money.current, 2)}`,
     `Sabit bütçede pay: (${number(revenue)} × ${marginText} − ${number(budgets.fixed)}) / ${number(revenue)} = ${percent(money.fixed.share, 2)}`,
     `%${BUDGET_INCREASE_PCT} artışta pay: (${number(revenue)} × ${marginText} − ${number(budgets.raised)}) / ${number(revenue)} = ${percent(money.raised.share, 2)}`,
-    `Form yarıya, pay: gelirden kaybedilen satış × ${number(revenuePerSale, 2)} TL düşülür; ${range((outcome) => `%${fixed(outcome.share, 2)}`)}`,
     `Sabit bütçede ay sonu nakit: ${cashBase} = ${number(money.fixed.cash)} TL`,
     `%${BUDGET_INCREASE_PCT} artışta ay sonu nakit: ${cashBase} − ${number(budgets.raised - budget)} = ${number(money.raised.cash)} TL`,
-    `Form yarıya, ay sonu nakit: ${cashBase} + ${number(budget - budgets.halved, 1)} − kaybedilen gelir; ${range((outcome) => `${number(outcome.cash)} TL`)}`,
+    `Satış başına gelir: ${number(Number(socialNow.revenue))} / ${number(Number(socialNow.sales))} = ${number(revenuePerSale, 2)} TL`,
+    ...[
+      { name: "tahmini satışla", sales: formSales, outcome: estimate },
+      { name: "başa baş satışla", sales: money.breakEven, outcome: even },
+    ].flatMap(({ name, sales, outcome }) => {
+      const lost = number(outcome.lostSales * revenuePerSale);
+      const left = `(${number(revenue)} − ${lost})`;
+      const label = `Form yarıya, ${name}`;
+      return [
+        `${label}, kaybedilen gelir: ${number(outcome.lostSales, 1)} satış (${number(sales, 1)} / 2) × ${number(revenuePerSale, 2)} TL ≈ ${lost} TL`,
+        `${label}, pay: (${left} × ${marginText} − ${number(budgets.halved, 1)}) / ${left} = %${fixed(outcome.share, 2)}`,
+        `${label}, ay sonu nakit: ${cashBase} + ${number(budget - budgets.halved, 1)} − ${lost} = ${number(outcome.cash)} TL`,
+      ];
+    }),
     `%${BUDGET_INCREASE_PCT} artış için gereken ek satış: (${number(budgets.raised)} / %${number(100 * margin - MIN_CONTRIBUTION_PCT)} − ${number(revenue)}) / (${number(revenue)} / ${number(Number(now.sales))}) = ${number(money.extraSales, 1)}`,
   ]);
 }
@@ -505,18 +532,22 @@ function answerText(investigation: Investigation, comparison: Comparison) {
     `**Pazarlama:** ${said.marketing} Form tahminen ${number(formSales)} satış getirdi${money ? `; masrafını çıkarması için yaklaşık ${number(money.breakEven)} gerekiyordu` : ""}.`,
     `**Operasyon:** ${said.operations}`,
     money &&
-      `**Finans:** Gelir Kasım'daki gibi kalırsa sabit bütçe de %${MIN_CONTRIBUTION_PCT} hedefinin biraz altında kalıyor. %${BUDGET_INCREASE_PCT} artışın hedefi tutturması için ayda yaklaşık ${tens(money.extraSales)} ek satış gerekiyor.`,
+      `**Finans:** ${
+        shareMet(money.fixed)
+          ? ""
+          : `Gelir Kasım'daki gibi kalırsa sabit bütçe de %${MIN_CONTRIBUTION_PCT} hedefinin biraz altında kalıyor. `
+      }%${BUDGET_INCREASE_PCT} artışın hedefi tutturması için ayda yaklaşık ${tens(money.extraSales)} ek satış gerekiyor.`,
     `**Ürün:** ${said.product}`,
     `**Teknoloji:** ${said.technology}`,
   ]);
 
   const actions = [
     `Hızlı Form harcamasını ${number(marketing.formSpend / 1000)} bin TL'den yaklaşık ${halfForm} bin TL'ye indirin.`,
-    `Forma "Beni arayın" ve "Önce bilgi gönderin" seçeneklerini ekleyin; ilk grubu öncelikli arayın. Sosyal kanalda kayıp artışının ${percent(percentOf(sales.lostShare.reached, sales.lostShare.all), 0)}'i ulaşılamayan ve yalnızca bilgi isteyen kişilerden geliyor.`,
+    `Forma "Beni arayın" ve "Önce bilgi gönderin" seçeneklerini ekleyin; ilk grubu öncelikli arayın. Eylül'den Kasım'a sosyal kanaldaki kayıp artışının ${percent(percentOf(sales.lostGrowth.unreachedOrInfoOnly, sales.lostGrowth.all), 0)}'i ulaşılamayan ve yalnızca bilgi isteyen kişilerden geliyor.`,
     "Boşalan parayı Aralık'ta harcamayın.",
     money
       ? "Ay sonunda reklam sonrası kalan parayı ve yanıt süresini Kasım'la karşılaştırın. Kalan para azalırsa eski dağılıma dönün."
-      : "Ay sonunda satış sayısını ve yanıt süresini Kasım'la karşılaştırın. Satış azalırsa eski dağılıma dönün.",
+      : `Ay sonunda satış sayısını ve yanıt süresini Kasım'la karşılaştırın. Satış, beklenen yaklaşık ${tens(formSales / 2)} düşüşten daha fazla azalırsa eski dağılıma dönün.`,
   ];
 
   const counter = bullets([
@@ -542,6 +573,7 @@ function answerText(investigation: Investigation, comparison: Comparison) {
       : "Aralık'ta lead maliyeti Kasım düzeyinde kalır.",
     "Diğer sosyal medya kampanyaları Eylül'deki oranla satışa döner.",
     "Boşalan para harcanmaz.",
+    !money && "Bütçe tutarı bu kullanıcıya görünmediği için Kasım harcaması esas alındı.",
     money && "Kaybedilen satışların tamamı peşin ödenecekti sayılır; nakit için temkinli durum.",
     money &&
       `%${BUDGET_INCREASE_PCT} artışın nakit rakamı ek tahsilat gelmeyeceğini varsayar (FIN-A2).`,
@@ -558,13 +590,17 @@ function answerText(investigation: Investigation, comparison: Comparison) {
 
   return [
     `${money ? "Hayır" : "Görebildiğiniz verilere göre hayır"}, bütçeyi %${BUDGET_INCREASE_PCT} artırmayın. Hızlı Form harcamasını yarıya indirip bir ay ölçün.`,
-    "Bu cevapta yapay zekâ kullanılmadı. Adımlar ve yorum kuralları önceden yazıldı, rakamlar şimdi şirket verisinden hesaplandı.",
+    `Bu cevapta yapay zekâ kullanılmadı. Adımlar ve yorum kuralları önceden yazıldı, rakamlar şimdi şirket verisinden hesaplandı. ${
+      money
+        ? "Tablo, Aralık gelirinin Kasım'daki gibi kalacağını varsayar; form seçeneğinde kaybedilebilecek satışlar düşülmüştür."
+        : "Tablo, lead maliyetinin Kasım'daki gibi kalacağını varsayar."
+    }`,
     `## Gerekçe\n${reasons}`,
     `## Ne yapılmalı?\n${actions.map((action, i) => `${i + 1}. ${action}`).join("\n")}`,
     `## Karşı görüş\n${counter}`,
     `## Bilinmeyenler\n${unknowns}`,
-    `## Hesap ve varsayımlar\n${operationsText(investigation, comparison)}\n\nVarsayımlar:\n\n${assumptions}${money ? "" : "\n\nFinans kontrolleri bu kullanıcıya görünmüyor; yapılmadı."}`,
     `## Kararı kim verir?\n${decision.filter(Boolean).join(" ")}`,
+    `## Hesap ve varsayımlar\n${operationsText(investigation, comparison)}\n\nVarsayımlar:\n\n${assumptions}${money ? "" : "\n\nFinans kontrolleri bu kullanıcıya görünmüyor; yapılmadı."}`,
   ].join("\n\n");
 }
 
@@ -586,7 +622,7 @@ export async function simulateBudgetAnswer(
     const wait = () => pause(pauseMs, signal);
     const investigation = await investigate(role, databases, run, wait);
     const comparison = compare(investigation);
-    if (!supported(comparison)) return null;
+    if (!supported(investigation, comparison)) return null;
     const show = tracked(run, "orchestrator", {
       show_chart: createShowChartTool((block) => parts.chart(block)),
     }).show_chart;

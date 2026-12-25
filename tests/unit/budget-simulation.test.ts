@@ -184,6 +184,60 @@ describe("conditions of the recommendation", () => {
     await recommends("department_employee", databases);
   });
 
+  const november = "date LIKE '2026-11%'";
+  test.each([
+    [
+      "leads that did not rise",
+      "UPDATE sales_monthly SET leads = leads + 6000 WHERE month = '2026-09' AND channel = 'arama'",
+    ],
+    [
+      "sales that did not fall",
+      "UPDATE sales_monthly SET sales = sales + 10 WHERE month = '2026-11' AND channel = 'arama'",
+    ],
+    [
+      "a 4-hour rate that did not fall",
+      `UPDATE operations_daily SET leads_within_4h = incoming_leads WHERE ${november}`,
+    ],
+    [
+      "an activation rate that did not fall",
+      `UPDATE product_daily SET activated_7d = new_customers WHERE ${november}`,
+    ],
+    [
+      "a cost per lead that did not fall",
+      "UPDATE marketing_monthly SET spend_try = spend_try / 2 WHERE month = '2026-09'",
+    ],
+    [
+      "a form with no estimated sales",
+      "UPDATE sales_monthly SET sales = sales * 2 WHERE month = '2026-09' AND channel = 'sosyal'",
+    ],
+  ])("%s stops it for everyone", async (_, sql) => {
+    const databases = changed("company", sql);
+    await report("top_management", databases);
+    await report("department_employee", databases);
+  });
+
+  test("a form that pays for itself stops it for roles with finance access", async () => {
+    // September's social sales fall and search sales rise by the same, so total sales still fell.
+    const databases = changed(
+      "company",
+      `UPDATE sales_monthly SET sales = sales - 121 WHERE month = '2026-09' AND channel = 'sosyal';
+       UPDATE sales_monthly SET sales = sales + 121 WHERE month = '2026-09' AND channel = 'arama'`,
+    );
+    await report("top_management", databases);
+    await report("finance", databases);
+    await recommends("department_employee", databases);
+  });
+
+  test("a fixed budget that meets the share limit leaves out only that sentence", async () => {
+    const databases = changed(
+      "finance",
+      "UPDATE finance_facts SET value = 61 WHERE metric = 'contribution_margin_pct'",
+    );
+    const text = await recommends("finance", databases);
+    expect(text).not.toContain("hedefinin biraz altında kalıyor");
+    expect(text).toContain("**Finans:** %30 artışın hedefi tutturması için");
+  });
+
   test("too many leads even with the form halved stops it for everyone", async () => {
     const databases = changed(
       "company",
@@ -220,6 +274,24 @@ test("the constants in the code stand in the source documents", async () => {
     "%25 daha yüksek bütçeyle satış %9 arttı",
   ])
     expect(text).toContain(used);
+});
+
+test("the employee gets their own figures, on November's spend", async () => {
+  const chunks = await simulate("department_employee");
+  const [table] = chartsOf(chunks);
+  expect(table).toMatchObject({
+    rows: [
+      ["Kasım harcaması", "%95"],
+      ["%30 artış", "%124, kapasite aşılıyor"],
+      ["Hızlı Form yarıya (tahmin)", "%76"],
+    ],
+  });
+  const text = textOf(chunks);
+  expect(text).toContain("Form tahminen 140 satış getirdi.");
+  expect(text).toContain("yaklaşık 70 satış kaybettirebilir");
+  expect(text).toContain("beklenen yaklaşık 70 düşüşten daha fazla azalırsa");
+  expect(text).not.toContain("Satış azalırsa");
+  expect(text).not.toContain("Sabit bütçe");
 });
 
 test("the finance role gets nothing from the meeting notes", async () => {

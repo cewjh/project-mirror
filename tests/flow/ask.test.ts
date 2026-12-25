@@ -82,6 +82,28 @@ test.each(["yonetim", "finans"])("%s sees the December figures of the plan", asy
 const budget = { questionId: "budget-30" };
 const simulation = { pauseMs: 0 };
 
+test.each(["top_management", "finance"] as const)(
+  "the %s budget report keeps the December figures of the plan",
+  async (role) => {
+    const chunks = await run(role, budget, { recordings: {} });
+    expect(attempts(chunks)).toEqual(["rules"]);
+    const text = textOf(chunks);
+    for (const figure of [
+      "5.409.150 TL | en az 5.000.000 TL | Sağlanıyor",
+      "4.689.150 TL | en az 5.000.000 TL | Sağlanmıyor",
+      "yaklaşık 14.996 | en fazla 15.800 (OPS-01) | Sağlanıyor",
+      "yaklaşık 19.495 | en fazla 15.800 (OPS-01) | Sağlanmıyor",
+      "%9,86 | en az %10 | Sağlanmıyor",
+      "-%5,18 | en az %10 | Sağlanmıyor",
+      "%9,75 | en az %10 | Sağlanmıyor",
+      "%70,6 | en az %90 | Sağlanmıyor",
+      "%95,1",
+    ]) {
+      expect(text).toContain(figure);
+    }
+  },
+);
+
 test.each([
   ["top_management", 6, 23, 9, 5],
   ["finance", 6, 22, 9, 4],
