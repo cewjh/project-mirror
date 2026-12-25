@@ -10,7 +10,7 @@ import { asD1 } from "../helpers/d1.ts";
 import { loadDatabases } from "../helpers/databases.ts";
 import { mockModels } from "../helpers/model.ts";
 import { chunksOf, messageParts, textOf } from "../helpers/stream.ts";
-import { attempts, ofType, run } from "../helpers/team.ts";
+import { attempts, ofType, run, shown } from "../helpers/team.ts";
 
 const loaded = loadDatabases();
 const databases = { company: asD1(loaded.company), finance: asD1(loaded.finance) };
@@ -80,13 +80,14 @@ test.each(["yonetim", "finans"])("%s sees the December figures of the plan", asy
 });
 
 const budget = { questionId: "budget-30" };
+const simulation = { pauseMs: 0 };
 
 test.each([
   ["top_management", 6, 23, 9, 5],
   ["finance", 6, 22, 9, 4],
   ["department_employee", 5, 19, 8, 3],
 ] as const)("the simulation for %s runs like a live answer", async (role, experts, ...counts) => {
-  const chunks = await run(role, budget, { recordings: {} });
+  const chunks = await run(role, budget, { simulation, recordings: {} });
   expect(attempts(chunks)).toEqual(["simulation"]);
   const steps = new Map(ofType(chunks, "data-step").map((chunk) => [chunk.id, chunk.data]));
   const evidence = ofType(chunks, "data-evidence").map(
@@ -121,11 +122,25 @@ test("after a failed live attempt the browser shows only the simulation", async 
     () => ({ text: "Uzun bir ara not. ".repeat(20), error: true }),
     () => ({ text: "x" }),
   );
-  const chunks = await run("finance", budget, { models: models.settings, recordings: {} });
+  const options = { models: models.settings, simulation, recordings: {} };
+  const chunks = await run("finance", budget, options);
   expect(attempts(chunks)).toEqual(["live", "simulation"]);
   const parts = JSON.stringify(visibleParts(await messageParts(chunks)));
   expect(parts).toContain("yapay zekâ kullanılmadı");
   expect(parts).not.toContain("Uzun bir ara not.");
+});
+
+// The evals run like this: a simulated text must never be scored as a model's answer.
+test("without the simulation option a failed live run ends in the rule report", async () => {
+  const models = mockModels(
+    () => ({ text: "Uzun bir ara not. ".repeat(20), error: true }),
+    () => ({ text: "x" }),
+  );
+  const chunks = await run("finance", budget, { models: models.settings, recordings: {} });
+  expect(attempts(chunks)).toEqual(["live", "rules"]);
+  expect(textOf(shown(chunks))).toContain("## Kural tabanlı rapor");
+  expect(textOf(chunks)).not.toContain("Ne yapılmalı?");
+  expect(ofType(chunks, "data-chart")).toEqual([]);
 });
 
 test("at the daily limit the note names the simulation", async () => {
@@ -140,6 +155,7 @@ test("at the daily limit the note names the simulation", async () => {
   const chunks = await run("finance", budget, {
     models: models.settings,
     limiter,
+    simulation,
     recordings: {},
   });
   const note = ofType(chunks, "text-delta").find((chunk) => chunk.id === "note");
@@ -151,6 +167,7 @@ test("at the daily limit the note names the simulation", async () => {
 test("a recording of the budget question still wins", async () => {
   const recorded = { ...recording, questionId: "budget-30" };
   const chunks = await run("finance", budget, {
+    simulation,
     recordings: { "x/budget-30.finance.json": recorded },
   });
   expect(attempts(chunks)).toEqual(["recorded"]);

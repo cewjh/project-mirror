@@ -55,8 +55,11 @@ export type Options = {
   limiter?: Limiter;
   /** Aborted when the browser is gone. */
   signal?: AbortSignal;
-  /** Wait before each step of the simulation. None by default. */
-  pauseMs?: number;
+  /**
+   * Turns on the simulation of the budget question, with a wait before each step. Only the app sets
+   * it: without it, as in the evals, the rule report answers.
+   */
+  simulation?: { pauseMs: number };
   recordings?: Record<string, unknown>;
   limits?: RunLimits;
   /** Joins the summary line with the trace. */
@@ -157,8 +160,8 @@ function replay(writer: Writer, recording: Recording, note = "", prefix = "") {
 }
 
 /**
- * The recorded answer for this role, else the simulation (budget question only), the rule-based
- * report, or an explanation.
+ * The recorded answer for this role, else the simulation (budget question only, when turned on), the
+ * rule-based report, or an explanation.
  */
 async function answerWithoutModel(
   role: Role,
@@ -167,7 +170,7 @@ async function answerWithoutModel(
   outcome: Exclude<Outcome, "answered" | "aborted">,
   databases: Databases,
   writer: Writer,
-  { pauseMs = 0, signal }: Options,
+  { simulation, signal }: Options,
 ): Promise<RunSummary["path"]> {
   const limit = outcome === "failed" || outcome === "no_model" ? undefined : LIMITS_HIT[outcome];
   if (recording) {
@@ -178,9 +181,9 @@ async function answerWithoutModel(
   const note = (shown: string) => {
     if (limit) say(writer, "note", `_${limit.why} ${shown} gösteriliyor._\n\n`);
   };
-  if (ready?.id === "budget-30") {
+  if (simulation && ready?.id === "budget-30") {
     attempt(writer, { mode: "simulation", model: null });
-    const text = await simulateBudgetAnswer(role, databases, writer, pauseMs, signal);
+    const text = await simulateBudgetAnswer(role, databases, writer, simulation.pauseMs, signal);
     if (text) {
       // Only now: the browser would keep an earlier note in front of a new attempt.
       note("Kural tabanlı simülasyon");

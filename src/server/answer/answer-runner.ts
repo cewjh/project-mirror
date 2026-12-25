@@ -40,7 +40,7 @@ export class AnswerRunner {
       fallback: createFallbackModel(env),
       limiter: import.meta.env.DEV ? undefined : createLimiter(env.APP_DB, sessionId),
       signal: incoming.signal,
-      pauseMs: import.meta.env.MODE === "test" ? 0 : SIMULATION_PAUSE_MS,
+      simulation: { pauseMs: import.meta.env.MODE === "test" ? 0 : SIMULATION_PAUSE_MS },
       runId,
       tracing: env.OTLP && createTracing(env.OTLP, runId, role),
     });

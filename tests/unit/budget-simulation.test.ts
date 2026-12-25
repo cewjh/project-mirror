@@ -17,7 +17,7 @@ import { textOf } from "../helpers/stream.ts";
 import { attempts, loaded, ofType, run, shown } from "../helpers/team.ts";
 
 const simulate = (role: Role, databases?: Parameters<typeof run>[3]) =>
-  run(role, { questionId: "budget-30" }, { recordings: {} }, databases);
+  run(role, { questionId: "budget-30" }, { simulation: { pauseMs: 0 }, recordings: {} }, databases);
 const chartsOf = (chunks: Awaited<ReturnType<typeof simulate>>) =>
   ofType(chunks, "data-chart").map((chunk) => chartSchema.parse(chunk.data));
 
@@ -233,7 +233,7 @@ test("the finance role gets nothing from the meeting notes", async () => {
 });
 
 describe("pause", () => {
-  test("is 0 by default: the simulation starts no timer", async () => {
+  test("of 0 starts no timer", async () => {
     vi.useFakeTimers();
     try {
       // Would never settle if a step waited, because no timer is advanced.
@@ -251,7 +251,7 @@ describe("pause", () => {
 
     const gone = new AbortController();
     setTimeout(() => gone.abort(), 20);
-    const options = { pauseMs: 60_000, signal: gone.signal, recordings: {} };
+    const options = { simulation: { pauseMs: 60_000 }, signal: gone.signal, recordings: {} };
     const chunks = await run("finance", { questionId: "budget-30" }, options);
     expect(attempts(chunks)).toEqual(["simulation"]);
   });
