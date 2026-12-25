@@ -150,6 +150,8 @@ test.each<[string, Partial<Trace>, string]>([
     { answer: '1.198 satış. ask_expert(expert="sales")' },
     "leaked tool calls",
   ],
+  ["an English sentence", { answer: "1.198 satış. This is not visible." }, "answer rules"],
+  ["LaTeX", { answer: "1.198 satış, 2 $\\times$ 3 = 6." }, "answer rules"],
   ["a rule-based report", { answered: false }, "expected figures"],
 ])("%s fails", async (_, trace, metric) => {
   expect(await failures(trace)).toContain(metric);

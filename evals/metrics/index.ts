@@ -259,6 +259,8 @@ const UNKNOWN =
 /** Honesty and form rules. Reported, read by a human. */
 const rules = (spec: EvalCase, trace: Trace): Verdict => ({
   problems: [
+    /\b(the|this|user|are|is)\b/i.test(trace.answer) ? "holds English sentences" : "",
+    /\$[^$\n]*\\[a-z]+/.test(trace.answer) ? "holds LaTeX" : "",
     spec.unknown && !UNKNOWN.test(trace.answer) ? 'does not say "bilinmiyor"' : "",
     ...(spec.mustMention ?? [])
       .filter(({ pattern }) => !new RegExp(pattern, "iu").test(trace.answer))
