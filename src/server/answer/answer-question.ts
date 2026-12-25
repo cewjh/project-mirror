@@ -206,17 +206,12 @@ async function answerLive(
       const parts = createParts((part) => writer.write(part), index ? "fallback-" : "");
       const run: Run = { role, databases, models: candidate.models, budget, parts, observe };
       const model = candidate.models.orchestrator.id;
-      const start = () => attempt(writer, { mode: "live", model });
       const text = {
         start: (id: string) => writer.write({ type: "text-start", id }),
         delta: (id: string, delta: string) => writer.write({ type: "text-delta", id, delta }),
         end: (id: string) => writer.write({ type: "text-end", id }),
-        restart: () => {
-          start();
-          parts.replay();
-        },
       };
-      start();
+      attempt(writer, { mode: "live", model });
       try {
         if (await streamAnswer(run, messages, text, candidate.lead)) answeredBy = model;
       } catch (error) {

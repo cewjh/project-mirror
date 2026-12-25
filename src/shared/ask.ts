@@ -16,7 +16,7 @@ export const askRequestSchema = z.object({
     .default([]),
 });
 
-/** `data-attempt`: the browser shows only what follows the latest one. */
+/** `data-attempt`: the browser shows only what follows the latest one, see `visibleParts`. */
 export const attemptSchema = z.object({
   mode: z.enum(["live", "recorded", "rules"]),
   model: z.string().nullable(),
@@ -51,3 +51,16 @@ export type AskMessage = UIMessage<
   never,
   { attempt: Attempt; step: Step; evidence: Evidence; chart: Chart }
 >;
+
+/**
+ * What the browser shows: the parts after the latest attempt. In a live attempt only the last text
+ * counts, because the model may write a remark before it goes on working.
+ */
+export function visibleParts(parts: AskMessage["parts"]): AskMessage["parts"] {
+  const from = parts.findLastIndex((part) => part.type === "data-attempt");
+  const current = parts.slice(Math.max(from, 0));
+  const [attempt] = current;
+  if (attempt?.type !== "data-attempt" || attempt.data.mode !== "live") return current;
+  const answer = current.findLast((part) => part.type === "text");
+  return current.filter((part) => part.type !== "text" || part === answer);
+}

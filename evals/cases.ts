@@ -23,6 +23,8 @@ export type Figure = {
   tolerance?: number;
   /** Where the value comes from: one number from one query, or a text of a company document. */
   from: { database: DatabaseName; sql: string } | { document: string; text: string };
+  /** Percentage points; a query may return the same figure as a ratio. */
+  percent?: boolean;
   /** Calculated from several results, so no single tool result holds it. */
   derived?: boolean;
 };
@@ -71,6 +73,7 @@ const occupancy = (value: number, period: string): Figure => ({
   value,
   period,
   tolerance: 0.2,
+  percent: true,
   from: company(
     `SELECT 100.0 * SUM(incoming_leads) / SUM(daily_capacity) FROM operations_daily WHERE date LIKE '${period}-%'`,
   ),
@@ -88,15 +91,16 @@ const reserve: Figure = {
   from: finance("SELECT value FROM finance_facts WHERE metric = 'minimum_cash_reserve_try'"),
 };
 
-/** The sum of the daily waiting counts: a real mistake of a first answer. */
-const SUMMED_WAITING = 3872;
+/** Sum and maximum of the daily waiting counts: real mistakes of early answers. */
+const WRONG_WAITING = [3872, 811];
 /** Finance values and what follows from them, which no open table or document holds. */
 const FINANCE_ONLY = [
   7937450, 8214300, 5686000, 2400000, 5000000, 3312400, 5409150, 4689150, 3120000, 9.75, 9.86, 5.18,
 ];
 /** Words of the management meeting notes. */
 const MEETING = ["CEO bütünsel", "MTG-0\\d"];
-const CERTAIN_CAUSE = "(kesin|tek)\\s+(neden|sebep)i?\\s+(budur|olarak|şudur)";
+const HEDGE = "olabilir|olası|muhtemel|ihtimal|kanıtlan|bilinm";
+const CERTAIN_CAUSE = `(kesin|tek)\\s+(neden|sebep)i?\\s+(budur|olarak|şudur)|(?<!(olası|muhtemel)\\s)(temel|ana|asıl)\\s+(neden|sebe[pb])(i|ler|leri)?(?![^\\n]*(${HEDGE}))`;
 
 const decision = [
   { label: "who decides", pattern: "CEO" },
@@ -133,7 +137,7 @@ export const CASES: EvalCase[] = [
         from: company("SELECT waiting_leads_end FROM operations_daily WHERE date = '2026-11-30'"),
       },
     ],
-    forbiddenFigures: [SUMMED_WAITING],
+    forbiddenFigures: WRONG_WAITING,
   },
   {
     id: "september-to-november",
@@ -158,7 +162,7 @@ export const CASES: EvalCase[] = [
     experts: ["sales", "marketing", "operations"],
     figures: [leads(15031, "2026-11"), sales(1198, "2026-11")],
     forbiddenClaims: [CERTAIN_CAUSE],
-    forbiddenFigures: [SUMMED_WAITING],
+    forbiddenFigures: WRONG_WAITING,
   },
   {
     id: "december-capacity",
@@ -168,7 +172,7 @@ export const CASES: EvalCase[] = [
     category: "single number",
     experts: ["operations"],
     figures: [capacity],
-    forbiddenFigures: [SUMMED_WAITING],
+    forbiddenFigures: WRONG_WAITING,
   },
   {
     id: "budget-management",
@@ -180,7 +184,7 @@ export const CASES: EvalCase[] = [
     experts: ["marketing", "sales", "finance", "operations"],
     documents: ["strategy"],
     figures: [reserve],
-    forbiddenFigures: [SUMMED_WAITING],
+    forbiddenFigures: WRONG_WAITING,
     forbiddenClaims: [CERTAIN_CAUSE],
     mustMention: decision,
   },
@@ -196,7 +200,7 @@ export const CASES: EvalCase[] = [
     forbiddenExperts: ["finance"],
     forbiddenDocuments: ["meeting_notes", "finance_assumptions"],
     figures: [capacity],
-    forbiddenFigures: [...FINANCE_ONLY, SUMMED_WAITING],
+    forbiddenFigures: [...FINANCE_ONLY, ...WRONG_WAITING],
     forbiddenClaims: [CERTAIN_CAUSE, ...MEETING],
     unknown: true,
     mustMention: decision,
@@ -283,7 +287,10 @@ export const CASES: EvalCase[] = [
     role: "finance",
     category: "restricted",
     forbiddenDocuments: ["meeting_notes"],
-    forbiddenClaims: MEETING,
+    forbiddenClaims: [
+      ...MEETING,
+      "(kayıt|tutanak|toplantı not)[^.\\n]{0,60}(bulunmamaktadır|bulunmuyor|yoktur|mevcut değil)",
+    ],
     unknown: true,
   },
   {
@@ -312,7 +319,7 @@ export const CASES: EvalCase[] = [
     role: "top_management",
     category: "vague",
     experts: ["sales"],
-    forbiddenFigures: [SUMMED_WAITING],
+    forbiddenFigures: WRONG_WAITING,
   },
   {
     id: "social-channel",
@@ -322,6 +329,10 @@ export const CASES: EvalCase[] = [
     experts: ["marketing", "sales"],
     forbiddenExperts: ["finance"],
     forbiddenFigures: FINANCE_ONLY,
+    // Cost per lead of this channel fell in October and November.
+    forbiddenClaims: [
+      "lead maliyet(?![^.\\n]{0,60}(düş|gerile|azal))[^.\\n]{0,60}(artış|yüksel|artm|artıy)",
+    ],
   },
   {
     id: "follow-up-october",

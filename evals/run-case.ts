@@ -161,6 +161,8 @@ export async function runCase(spec: EvalCase, settings: Settings): Promise<Trace
       trace.charts = [];
     } else if (chunk.type === "data-step") steps.set(chunk.data.id, chunk.data);
     else if (chunk.type === "data-chart") trace.charts.push(chunk.data);
+    // As in `visibleParts`: a later text replaces an earlier remark.
+    else if (chunk.type === "text-start") trace.answer = "";
     else if (chunk.type === "text-delta") trace.answer += chunk.delta;
   }
   trace.durationMs = Date.now() - started;

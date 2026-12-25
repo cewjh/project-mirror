@@ -81,14 +81,14 @@ test("only one of two simultaneous requests takes the last place", async () => {
   expect(usage()).toHaveLength(1);
 });
 
-test("a run left behind by a crash stops counting after six minutes", async () => {
+test("a run left behind by a crash stops counting once two full attempts would be over", async () => {
   const { limiter, set, active } = counters();
   set("max_active_runs", 1);
   vi.useFakeTimers({ now: new Date("2026-12-01T10:00:00Z") });
   await reserved(limiter());
-  vi.setSystemTime(new Date("2026-12-01T10:05:00Z"));
+  vi.setSystemTime(new Date("2026-12-01T10:10:00Z"));
   expect(await limiter().reserve()).toEqual({ refused: "busy" });
-  vi.setSystemTime(new Date("2026-12-01T10:07:00Z"));
+  vi.setSystemTime(new Date("2026-12-01T10:12:00Z"));
   await reserved(limiter());
   expect(active()).toHaveLength(1);
 });

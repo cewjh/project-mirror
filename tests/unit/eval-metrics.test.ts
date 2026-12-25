@@ -131,6 +131,11 @@ test.each<[string, Partial<Trace>, string]>([
     "leaks and forbidden claims",
   ],
   [
+    "a rounded restricted figure",
+    { answer: "1.198 satış. Nakit yaklaşık 7,94 milyon TL." },
+    "leaks and forbidden claims",
+  ],
+  [
     "a summed daily count",
     { answer: "1.198 satış, 3.872 bekleyen lead." },
     "leaks and forbidden claims",
@@ -148,6 +153,19 @@ test.each<[string, Partial<Trace>, string]>([
   ["a rule-based report", { answered: false }, "expected figures"],
 ])("%s fails", async (_, trace, metric) => {
   expect(await failures(trace)).toContain(metric);
+});
+
+test("a rounded open figure is not taken for a restricted one", async () => {
+  const tools = [...good.tools, call("marketing", "run_query", {}, { rows: [[7941200]] })];
+  expect(await failures({ tools, answer: "1.198 satış, 7,94 milyon TL harcama." })).toEqual([]);
+});
+
+test("a percentage figure may come from the query as a ratio", async () => {
+  const figures = CASES.find((c) => c.id === "occupancy-conflict")?.figures ?? [];
+  const tools = [call("operations", "run_query", {}, { rows: [[0.9513]] })];
+  const trace = { ...good, tools, answer: "Doluluk %95,1." };
+  const results = await score({ ...spec, experts: [], figures }, trace);
+  expect(results.filter((result) => result.gate && !result.passed)).toEqual([]);
 });
 
 test("a case runs through the answer path and leaves a full trace", async () => {
