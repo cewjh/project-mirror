@@ -1,0 +1,2 @@
+# Copy to .dev.vars. Without a key the ready questions still work and free text is disabled.
+GEMINI_API_KEY=""

@@ -6,8 +6,12 @@ Project Mirror is a small decision-support agent for a case study. It answers ma
 
 ## 1. Commands (Source of Truth)
 - **Activate hooks (once per clone):** `git config core.hooksPath .githooks`
-- **Install / Dev / Test / Build:** TBD, added together with the application scaffold.
-- **Full verify (required before commit/PR):** `pnpm run verify` (TBD; the pre-commit hook and CI call it as soon as `package.json` exists).
+- **Install:** `pnpm install` (Node 22.19 or newer)
+- **Dev:** `pnpm start`, then open `http://localhost:5173`. No Cloudflare login needed.
+- **Test:** `pnpm test`, one file: `pnpm test <path>`
+- **Build:** `pnpm run build`; **format:** `pnpm run format`
+- **Full verify (required before commit/PR):** `pnpm run verify` runs lint, type checks, and tests at the same time, then the build. The pre-commit hook and CI call it.
+- **Cloudflare:** the project uses the `cf` CLI and `cloudflare.config.ts`. Do not add Wrangler.
 
 ## 2. Language
 - **Everything in the repository is written in English:** code, identifiers, parameters, file and folder names, comments, tests, configuration, agent prompts, commit messages, and documentation.
@@ -16,7 +20,8 @@ Project Mirror is a small decision-support agent for a case study. It answers ma
 
 ## 3. Repository Map & Hard Boundaries
 - `docs/`: local-only research, plans, and delivery documents.
-- Application folders: TBD, listed here once the scaffold is approved.
+- `src/server/`: Hono API on Cloudflare Workers. `src/web/`: React screen. `src/shared/`: types used by both.
+- `tests/`: Vitest tests. `.cloudflare/`: generated types and build output, never edited or committed.
 - **Source data is read-only.** The supplied case package is the only source of business facts.
 - **Never feed `docs/case-study-cevaplari.md` or `docs/calisma-notlari.md` to the application or its evals.** They contain the expected answers and restricted information.
 - **Enforce access in code, never by prompt.** The user's role comes from the server, and restricted data must not reach the model or a derived number.

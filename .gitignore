@@ -10,11 +10,17 @@ docs/
 # Dependencies, builds, and caches
 node_modules/
 dist/
+.cloudflare/
 coverage/
 .vite/
 .wrangler/
+test-results/
+playwright-report/
 *.tsbuildinfo
 *.log
+
+# Generated from data/source by scripts/build-seed.ts
+migrations/*/0002_seed.sql
 
 # OS and personal tool settings
 .DS_Store

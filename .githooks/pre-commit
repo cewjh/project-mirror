@@ -15,8 +15,8 @@ if printf '%s' "$staged" | LC_ALL=C grep -q '[^ -~]'; then
   exit 1
 fi
 
-# Google API keys and private keys. Prints file names only, never the match.
-leaks=$(git grep --cached -lE 'AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----' || true)
+# Google API keys (AIza and the newer AQ. form) and private keys. Prints file names only, never the match.
+leaks=$(git grep --cached -lE 'AIza[0-9A-Za-z_-]{35}|AQ\.[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' || true)
 if [ -n "$leaks" ]; then
   echo "Possible secret in:" >&2
   printf '%s\n' "$leaks" >&2

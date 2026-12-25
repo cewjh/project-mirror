@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # TBD: pin the runtime setup when the application scaffold is added.
-      - name: Verify
-        if: hashFiles('package.json') != ''
-        run: |
-          corepack enable
-          pnpm install --frozen-lockfile
-          pnpm run verify
+      - run: corepack enable
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run verify

@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["*.config.ts", "scripts", "tests", "evals", "e2e", ".cloudflare/types"],
+  "exclude": ["cloudflare.config.ts"]
+}
