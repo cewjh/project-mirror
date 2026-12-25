@@ -14,10 +14,15 @@ import {
   BASE_MONTH,
   BUDGET_INCREASE_PCT,
   CURRENT_MONTH,
+  chainChart,
+  conflictChart,
   MIN_CONTRIBUTION_PCT,
   MONTHLY_CAPACITY,
+  MONTHS,
   number,
+  occupancy,
   percent,
+  percentOf,
   SLA_TARGET_PCT,
   SQL,
 } from "./rule-format.ts";
@@ -28,19 +33,7 @@ const APRIL_SALES_PCT = 9; // MTG-01
 const CEO_APPROVAL_PCT = 10; // STR-04
 const PRIORITY_TOOL_DATE = "18 Ocak 2027"; // TEC-04
 
-const FORM = "Hizli Form"; // campaign_name in ads_daily
-const MONTHS = `('${BASE_MONTH}', '${CURRENT_MONTH}')`;
-
 const QUERIES = {
-  social: `SELECT substr(date, 1, 7) AS month,
-  SUM(CASE WHEN campaign_name = '${FORM}' THEN spend_try ELSE 0 END) AS form_spend,
-  SUM(CASE WHEN campaign_name = '${FORM}' THEN leads ELSE 0 END) AS form_leads,
-  SUM(CASE WHEN campaign_name <> '${FORM}' THEN spend_try ELSE 0 END) AS other_spend,
-  SUM(CASE WHEN campaign_name <> '${FORM}' THEN leads ELSE 0 END) AS other_leads
-  FROM ads_daily WHERE channel = 'sosyal' GROUP BY month ORDER BY month`,
-  socialSales: `SELECT month, SUM(leads) AS leads, SUM(sales) AS sales,
-  SUM(net_revenue_try) AS revenue FROM sales_monthly
-  WHERE channel = 'sosyal' AND month IN ${MONTHS} GROUP BY month ORDER BY month`,
   socialLost: `SELECT reason,
   SUM(CASE WHEN month = '${BASE_MONTH}' THEN lost_leads ELSE 0 END) AS base,
   SUM(CASE WHEN month = '${CURRENT_MONTH}' THEN lost_leads ELSE 0 END) AS current
@@ -100,8 +93,6 @@ export const pause = (ms: number, signal?: AbortSignal) =>
     signal?.addEventListener("abort", done, { once: true });
   });
 
-const percentOf = (part: unknown, whole: unknown) => (100 * Number(part)) / Number(whole);
-
 /** Runs the script of the live run: documents, then the experts in parallel. */
 async function investigate(
   role: Role,
@@ -151,7 +142,7 @@ async function investigate(
       );
       const social = await query(
         "marketing",
-        QUERIES.social,
+        SQL.social,
         "Hızlı Form harcamasını ve lead'lerini ayırıyor",
       );
       const now = byMonth(months, CURRENT_MONTH);
@@ -171,7 +162,7 @@ async function investigate(
       const months = await query("sales", SQL.sales, "Satış sonuçlarını aylara göre okuyor");
       const social = await query(
         "sales",
-        QUERIES.socialSales,
+        SQL.socialSales,
         "Sosyal medya satışlarını Eylül ve Kasım için okuyor",
       );
       const lost = await query(
@@ -382,7 +373,6 @@ const fixed = (value: number, digits: number) =>
     maximumFractionDigits: digits,
   }).format(value);
 const tens = (value: number) => number(Math.round(value / 10) * 10);
-const occupancy = (leads: number) => percentOf(leads, MONTHLY_CAPACITY);
 const met = (yes: boolean) => (yes ? "sağlanıyor" : "sağlanmıyor");
 const ascending = (values: number[]) => values.toSorted((a, b) => a - b) as [number, number];
 // Without finance access the budget is unknown, so the first option is November's spend.
@@ -431,38 +421,19 @@ function charts(investigation: Investigation, comparison: Comparison): [Chart, s
   return [
     [options(comparison), "Üç seçeneği karşılaştırıyor"],
     [
-      {
-        type: "conflict",
-        title: "Kasım satışı için iki rakam var",
-        figures: [
-          { source: "Reklam platformu", value: number(marketing.attributed), counts: false },
-          { source: "Şirket satış kaydı", value: number(Number(sales.now.sales)), counts: true },
-        ],
-        reason:
-          "Reklam platformu aynı satışı birden fazla kanalda sayabilir (veri sözlüğü). 1 Ekim'de sayma kuralını da genişletti (TEC-02).",
-      },
+      conflictChart(marketing.attributed, Number(sales.now.sales)),
       "Kasım satışındaki iki rakamı gösteriyor",
     ],
     [
-      {
-        type: "chain",
-        title: "Satış neden artmamış olabilir?",
-        steps: [
-          {
-            text: `Lead Eylül'de ${number(Number(sales.before.leads))}, Kasım'da ${number(Number(sales.now.leads))} oldu.`,
-            status: "known",
-          },
-          {
-            text: `Kasım lead'lerinin ${percent(percentOf(marketing.formLeads, marketing.leads), 0)}'i Hızlı Form'dan geldi.`,
-            status: "known",
-          },
-          {
-            text: `Ekip doluluğu ${percent(occupancy(operations.leads), 0)}; 4 saat içinde yanıt ${percent(operations.slaBefore)}'den ${percent(operations.sla)}'ya düştü.`,
-            status: "known",
-          },
-          { text: "İyi lead'ler geç aranıp kaybediliyor olabilir.", status: "suspected" },
-        ],
-      },
+      chainChart({
+        salesBefore: Number(sales.before.leads),
+        salesNow: Number(sales.now.leads),
+        marketingLeads: marketing.leads,
+        formLeads: marketing.formLeads,
+        incoming: operations.leads,
+        slaBefore: operations.slaBefore,
+        sla: operations.sla,
+      }),
       "Satışın neden artmamış olabileceğini gösteriyor",
     ],
   ];
