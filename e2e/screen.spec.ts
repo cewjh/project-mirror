@@ -177,12 +177,12 @@ test("recorded answer can be asked again live", async ({ page }) => {
   expect(bodies[1]).toMatchObject({ rerun: true, history: [] });
 });
 
-test("a simulated answer is left out of the history", async ({ page }) => {
+test("a simulated answer and a rule report are left out of the history", async ({ page }) => {
   await mockSession(page);
   const bodies: { history: unknown[] }[] = [];
   await page.route("**/api/ask", (route) => {
     bodies.push(route.request().postDataJSON());
-    const mode = bodies.length === 1 ? "simulation" : "live";
+    const mode = ["simulation", "rules"][bodies.length - 1] ?? "live";
     return route.fulfill(sse([attempt(mode, "m"), ...text("a", "Tam cevap."), { type: "finish" }]));
   });
   await page.goto("/");
@@ -192,6 +192,9 @@ test("a simulated answer is left out of the history", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Soru iki" })).toBeVisible();
   await expect.poll(() => bodies.length).toBe(2);
   expect(bodies[1]?.history).toEqual([]);
+  await askFree(page, "Soru üç");
+  await expect.poll(() => bodies.length).toBe(3);
+  expect(bodies[2]?.history).toEqual([]);
 });
 
 test("a stream error is marked and left out of the history", async ({ page }) => {
