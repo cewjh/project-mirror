@@ -66,8 +66,8 @@ export const conflictChart = (attributed: number, sales: number): Chart => ({
 });
 
 type ChainFigures = {
-  salesBefore: number;
-  salesNow: number;
+  leadsBefore: number;
+  leadsNow: number;
   marketingLeads: number;
   formLeads: number;
   incoming: number;
@@ -80,15 +80,19 @@ export const chainChart = (figures: ChainFigures): Chart => ({
   title: "Satış neden artmamış olabilir?",
   steps: [
     {
-      text: `Lead Eylül'de ${number(figures.salesBefore)}, Kasım'da ${number(figures.salesNow)} oldu.`,
+      text: `Lead Eylül'de ${number(figures.leadsBefore)}, Kasım'da ${number(figures.leadsNow)} oldu.`,
       status: "known",
     },
+    ...(figures.formLeads > 0
+      ? [
+          {
+            text: `Kasım lead'lerinin ${percent(percentOf(figures.formLeads, figures.marketingLeads), 0)} kadarı Hızlı Form'dan geldi.`,
+            status: "known" as const,
+          },
+        ]
+      : []),
     {
-      text: `Kasım lead'lerinin ${percent(percentOf(figures.formLeads, figures.marketingLeads), 0)}'i Hızlı Form'dan geldi.`,
-      status: "known",
-    },
-    {
-      text: `Ekip doluluğu ${percent(occupancy(figures.incoming), 0)}; 4 saat içinde yanıt ${percent(figures.slaBefore)}'den ${percent(figures.sla)}'ya düştü.`,
+      text: `Ekip doluluğu ${percent(occupancy(figures.incoming), 0)}; 4 saat içinde yanıt ${percent(figures.slaBefore)} → ${percent(figures.sla)}.`,
       status: "known",
     },
     { text: "İyi lead'ler geç aranıp kaybediliyor olabilir.", status: "suspected" },

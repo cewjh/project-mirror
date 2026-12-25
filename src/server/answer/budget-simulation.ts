@@ -426,8 +426,8 @@ function charts(investigation: Investigation, comparison: Comparison): [Chart, s
     ],
     [
       chainChart({
-        salesBefore: Number(sales.before.leads),
-        salesNow: Number(sales.now.leads),
+        leadsBefore: Number(sales.before.leads),
+        leadsNow: Number(sales.now.leads),
         marketingLeads: marketing.leads,
         formLeads: marketing.formLeads,
         incoming: operations.leads,

@@ -52,7 +52,7 @@ export function novemberSales({ sales, channels, marketing }: NovemberFigures): 
     (row) => String(row.month) >= BASE_MONTH && String(row.month) < CURRENT_MONTH,
   );
   return {
-    lead: `Kasım'da ücretli kanallarda ${number(sold)} satış oldu.${open > 0 ? ` ${number(open)} lead hâlâ açık olduğu için bu sayı değişebilir.` : ""}`,
+    lead: `Kasım'da ücretli kanallarda ${number(sold)} satış oldu.${open > 0 ? ` Ay sonunda açık kalan ${number(open)} lead'den gelecek satışlar sonraki aylara yazılır.` : ""}`,
     reasons: [
       ...(higher
         ? [
@@ -112,6 +112,7 @@ export function leadsVsSales(figures: LeadsFigures): ShortAnswer | null {
   const marketingLeads = Number(byMonth(figures.marketing, CURRENT_MONTH).leads);
   const source = [
     socialGrowth > leadGrowth / 2 &&
+      socialGrowth <= leadGrowth &&
       `Lead artışının ${percent(percentOf(socialGrowth, leadGrowth), 0)} kadarı sosyal medyadan geldi; aynı dönemde sosyal medya satışı ${number(Number(socialBefore.sales))} → ${number(Number(socialNow.sales))}.`,
     formBefore === 0 &&
       formLeads > 0 &&
@@ -123,19 +124,19 @@ export function leadsVsSales(figures: LeadsFigures): ShortAnswer | null {
     lead: "Yeni lead'lerin çoğu ulaşılamayan veya yalnızca bilgi isteyen kişiler oldu, yoğunlaşan ekip de daha geç yanıt verdi. Veri buna işaret ediyor ama kesin nedeni kanıtlamıyor.",
     reasons: [
       `**Rakamlar:** Eylül'den Kasım'a lead ${number(Number(before.leads))} → ${number(Number(now.leads))} (+${percent(percentOf(leadGrowth, before.leads), 0)}), satış ${number(Number(before.sales))} → ${number(Number(now.sales))}.`,
-      `**Kayıplar:** Ulaşılamayan ve yalnızca bilgi isteyenler ${number(unreached)} kişi arttı. Bu, kayıp artışının ${percent(percentOf(unreached, lostGrowth), 0)} kadarı (${number(unreached)} / ${number(lostGrowth)}).`,
+      `**Kayıplar:** Ulaşılamayan ve yalnızca bilgi isteyenler ${number(unreached)} kişi arttı.${unreached <= lostGrowth ? ` Bu, kayıp artışının ${percent(percentOf(unreached, lostGrowth), 0)} kadarı (${number(unreached)} / ${number(lostGrowth)}).` : ""}`,
       ...(source.length > 0 ? [`**Kaynak:** ${source.join(" ")}`] : []),
       `**Yanıt hızı:** Ekip doluluğu ${percent(load.before, 0)} → ${percent(load.now, 0)}, 4 saat içinde yanıt ${percent(sla.before)} → ${percent(sla.now)}. İyi lead'ler de geç aranıp kaybedilmiş olabilir.`,
       ...(open > 0
         ? [
-            `**Açık kalanlar:** ${number(open)} lead'in sonucu belli değil; Kasım satışı değişebilir.`,
+            `**Açık kalanlar:** ${number(open)} lead'in sonucu belli değil; satışa dönenler sonraki aylara yazılır.`,
           ]
         : []),
     ],
     charts: [
       chainChart({
-        salesBefore: Number(before.leads),
-        salesNow: Number(now.leads),
+        leadsBefore: Number(before.leads),
+        leadsNow: Number(now.leads),
         marketingLeads,
         formLeads,
         incoming: Number(teamNow.incoming),

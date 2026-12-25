@@ -83,7 +83,7 @@ describe("November sales", () => {
     const answer = await ask("november-sales");
     expectShape(answer);
     expect(answer.lead).toBe(
-      `Kasım'da ücretli kanallarda ${tr(sales)} satış oldu. ${tr(open)} lead hâlâ açık olduğu için bu sayı değişebilir.`,
+      `Kasım'da ücretli kanallarda ${tr(sales)} satış oldu. Ay sonunda açık kalan ${tr(open)} lead'den gelecek satışlar sonraki aylara yazılır.`,
     );
     expectAll(answer.text, [
       `Reklam platformu ${tr(attributed)} satış bildiriyor`,
@@ -96,7 +96,7 @@ describe("November sales", () => {
     ]);
   });
 
-  test("with no open lead the answer does not say the figure may change", async () => {
+  test("with no open lead the answer does not mention later sales", async () => {
     const answer = await ask(
       "november-sales",
       "finance",
@@ -206,6 +206,31 @@ describe("leads and sales", () => {
     const answer = await ask("leads-vs-sales", "finance", changed("company", sql));
     expect(answer.text).toContain("kadarı sosyal medyadan geldi");
     expect(answer.text).not.toContain("yayında olmayan");
+  });
+
+  test("without form leads in November neither the text nor the chart names the form", async () => {
+    const sql = "UPDATE ads_daily SET leads = 0 WHERE campaign_name = 'Hizli Form'";
+    const answer = await ask("leads-vs-sales", "finance", changed("company", sql));
+    expectShape(answer);
+    expect(answer.text).not.toContain("Hızlı Form");
+    expect(JSON.stringify(answer.charts)).not.toContain("Hızlı Form");
+  });
+
+  test("a part that grew more than the whole gets no share", async () => {
+    const answer = await ask(
+      "leads-vs-sales",
+      "finance",
+      changed(
+        "company",
+        `UPDATE lost_reasons_monthly SET lost_leads = lost_leads - 200
+         WHERE month = '2026-11' AND reason = 'fiyat';
+         UPDATE sales_monthly SET leads = leads - 500 WHERE month = '2026-11' AND channel = 'arama'`,
+      ),
+    );
+    expectShape(answer);
+    expect(answer.text).toContain("kişi arttı.\n");
+    expect(answer.text).not.toContain("kayıp artışının");
+    expect(answer.text).not.toContain("kadarı sosyal medyadan geldi");
   });
 });
 

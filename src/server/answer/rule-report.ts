@@ -99,7 +99,7 @@ async function salesSection(run: Run, report: Report) {
         number(Number(row.sales)),
         number(Number(row.revenue)),
       ]),
-    )}\n\n${monthName(CURRENT_MONTH)} sonunda ${number(open)} lead hâlâ açık; bu ayın sonuçları değişebilir.`,
+    )}\n\n${monthName(CURRENT_MONTH)} sonunda ${number(open)} lead hâlâ açık; bunlardan gelecek satışlar sonraki aylara yazılır.`,
   );
   return rows;
 }
