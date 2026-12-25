@@ -1,0 +1,1770 @@
+source_id,date,channel,platform,campaign_id,campaign_name,impressions,clicks,spend_try,leads
+ADS-0001,2026-06-01,arama,google_ads,G-101,Marka Arama,7772,1033,5906,46
+ADS-0002,2026-06-01,arama,google_ads,G-102,Sinav Hazirlik Genel,17054,819,17106,50
+ADS-0003,2026-06-01,arama,google_ads,G-103,Ders Bazli Arama,9742,529,8364,26
+ADS-0004,2026-06-01,sosyal,meta_ads,M-201,Web Sitesi Lead,97615,1242,10466,71
+ADS-0005,2026-06-01,sosyal,meta_ads,M-202,Yeniden Pazarlama,24434,379,3003,21
+ADS-0006,2026-06-01,is_ortakligi,influencer,P-501,Icerik Ureticileri,17848,287,3143,15
+ADS-0007,2026-06-01,is_ortakligi,affiliate,P-502,Ortak Siteler,27208,598,5194,28
+ADS-0008,2026-06-01,sosyal,tiktok_ads,T-301,Web Sitesi Lead,87737,744,3855,23
+ADS-0009,2026-06-01,sosyal,youtube_ads,Y-401,Video Tanitim,46800,249,2245,8
+ADS-0010,2026-06-02,arama,google_ads,G-101,Marka Arama,5781,771,4684,33
+ADS-0011,2026-06-02,arama,google_ads,G-102,Sinav Hazirlik Genel,14047,686,14264,40
+ADS-0012,2026-06-02,arama,google_ads,G-103,Ders Bazli Arama,10043,550,10039,29
+ADS-0013,2026-06-02,sosyal,meta_ads,M-201,Web Sitesi Lead,104700,1379,12117,74
+ADS-0014,2026-06-02,sosyal,meta_ads,M-202,Yeniden Pazarlama,23547,367,2715,20
+ADS-0015,2026-06-02,is_ortakligi,influencer,P-501,Icerik Ureticileri,22750,374,3911,19
+ADS-0016,2026-06-02,is_ortakligi,affiliate,P-502,Ortak Siteler,26041,516,4672,24
+ADS-0017,2026-06-02,sosyal,tiktok_ads,T-301,Web Sitesi Lead,71695,601,3414,20
+ADS-0018,2026-06-02,sosyal,youtube_ads,Y-401,Video Tanitim,54183,260,2235,11
+ADS-0019,2026-06-03,arama,google_ads,G-101,Marka Arama,6398,967,5901,42
+ADS-0020,2026-06-03,arama,google_ads,G-102,Sinav Hazirlik Genel,18525,778,15811,59
+ADS-0021,2026-06-03,arama,google_ads,G-103,Ders Bazli Arama,10202,549,9907,26
+ADS-0022,2026-06-03,sosyal,meta_ads,M-201,Web Sitesi Lead,103440,1353,11721,85
+ADS-0023,2026-06-03,sosyal,meta_ads,M-202,Yeniden Pazarlama,26982,418,3135,23
+ADS-0024,2026-06-03,is_ortakligi,influencer,P-501,Icerik Ureticileri,21428,341,3734,18
+ADS-0025,2026-06-03,is_ortakligi,affiliate,P-502,Ortak Siteler,29244,538,4948,33
+ADS-0026,2026-06-03,sosyal,tiktok_ads,T-301,Web Sitesi Lead,80145,660,3394,18
+ADS-0027,2026-06-03,sosyal,youtube_ads,Y-401,Video Tanitim,48737,268,2456,11
+ADS-0028,2026-06-04,arama,google_ads,G-101,Marka Arama,7386,976,5737,38
+ADS-0029,2026-06-04,arama,google_ads,G-102,Sinav Hazirlik Genel,20083,852,16143,53
+ADS-0030,2026-06-04,arama,google_ads,G-103,Ders Bazli Arama,12298,644,9903,34
+ADS-0031,2026-06-04,sosyal,meta_ads,M-201,Web Sitesi Lead,92662,1137,10424,74
+ADS-0032,2026-06-04,sosyal,meta_ads,M-202,Yeniden Pazarlama,19258,328,2630,24
+ADS-0033,2026-06-04,is_ortakligi,influencer,P-501,Icerik Ureticileri,20035,318,3091,16
+ADS-0034,2026-06-04,is_ortakligi,affiliate,P-502,Ortak Siteler,24520,525,4920,31
+ADS-0035,2026-06-04,sosyal,tiktok_ads,T-301,Web Sitesi Lead,73842,658,3260,17
+ADS-0036,2026-06-04,sosyal,youtube_ads,Y-401,Video Tanitim,61739,287,2579,10
+ADS-0037,2026-06-05,arama,google_ads,G-101,Marka Arama,5611,787,5192,36
+ADS-0038,2026-06-05,arama,google_ads,G-102,Sinav Hazirlik Genel,19475,799,14874,48
+ADS-0039,2026-06-05,arama,google_ads,G-103,Ders Bazli Arama,9667,525,8625,29
+ADS-0040,2026-06-05,sosyal,meta_ads,M-201,Web Sitesi Lead,98073,1178,10452,72
+ADS-0041,2026-06-05,sosyal,meta_ads,M-202,Yeniden Pazarlama,24378,426,2941,26
+ADS-0042,2026-06-05,is_ortakligi,influencer,P-501,Icerik Ureticileri,24488,370,3337,16
+ADS-0043,2026-06-05,is_ortakligi,affiliate,P-502,Ortak Siteler,24863,524,4861,33
+ADS-0044,2026-06-05,sosyal,tiktok_ads,T-301,Web Sitesi Lead,68991,595,3334,23
+ADS-0045,2026-06-05,sosyal,youtube_ads,Y-401,Video Tanitim,50773,246,2233,8
+ADS-0046,2026-06-06,arama,google_ads,G-101,Marka Arama,6166,785,4322,37
+ADS-0047,2026-06-06,arama,google_ads,G-102,Sinav Hazirlik Genel,16894,834,15471,55
+ADS-0048,2026-06-06,arama,google_ads,G-103,Ders Bazli Arama,7364,395,7123,21
+ADS-0049,2026-06-06,sosyal,meta_ads,M-201,Web Sitesi Lead,86257,1045,9467,56
+ADS-0050,2026-06-06,sosyal,meta_ads,M-202,Yeniden Pazarlama,20643,352,2715,21
+ADS-0051,2026-06-06,is_ortakligi,influencer,P-501,Icerik Ureticileri,18236,283,2807,14
+ADS-0052,2026-06-06,is_ortakligi,affiliate,P-502,Ortak Siteler,20360,384,3606,22
+ADS-0053,2026-06-06,sosyal,tiktok_ads,T-301,Web Sitesi Lead,58789,551,2868,17
+ADS-0054,2026-06-06,sosyal,youtube_ads,Y-401,Video Tanitim,47388,239,2175,9
+ADS-0055,2026-06-07,arama,google_ads,G-101,Marka Arama,8644,1241,6867,54
+ADS-0056,2026-06-07,arama,google_ads,G-102,Sinav Hazirlik Genel,20271,964,17448,63
+ADS-0057,2026-06-07,arama,google_ads,G-103,Ders Bazli Arama,12734,607,10964,38
+ADS-0058,2026-06-07,sosyal,meta_ads,M-201,Web Sitesi Lead,104174,1311,12028,70
+ADS-0059,2026-06-07,sosyal,meta_ads,M-202,Yeniden Pazarlama,23870,377,2945,27
+ADS-0060,2026-06-07,is_ortakligi,influencer,P-501,Icerik Ureticileri,25633,391,4040,19
+ADS-0061,2026-06-07,is_ortakligi,affiliate,P-502,Ortak Siteler,33943,642,5726,39
+ADS-0062,2026-06-07,sosyal,tiktok_ads,T-301,Web Sitesi Lead,80854,721,4127,28
+ADS-0063,2026-06-07,sosyal,youtube_ads,Y-401,Video Tanitim,57448,277,2470,10
+ADS-0064,2026-06-08,arama,google_ads,G-101,Marka Arama,5928,817,5187,40
+ADS-0065,2026-06-08,arama,google_ads,G-102,Sinav Hazirlik Genel,17537,777,14636,42
+ADS-0066,2026-06-08,arama,google_ads,G-103,Ders Bazli Arama,11415,526,9463,31
+ADS-0067,2026-06-08,sosyal,meta_ads,M-201,Web Sitesi Lead,107774,1231,10410,56
+ADS-0068,2026-06-08,sosyal,meta_ads,M-202,Yeniden Pazarlama,22928,401,3152,30
+ADS-0069,2026-06-08,is_ortakligi,influencer,P-501,Icerik Ureticileri,68685,1121,11938,50
+ADS-0070,2026-06-08,is_ortakligi,affiliate,P-502,Ortak Siteler,25437,504,4393,27
+ADS-0071,2026-06-08,sosyal,tiktok_ads,T-301,Web Sitesi Lead,70265,686,3916,23
+ADS-0072,2026-06-08,sosyal,youtube_ads,Y-401,Video Tanitim,60029,312,2637,9
+ADS-0073,2026-06-09,arama,google_ads,G-101,Marka Arama,6431,879,4816,32
+ADS-0074,2026-06-09,arama,google_ads,G-102,Sinav Hazirlik Genel,15690,776,16096,44
+ADS-0075,2026-06-09,arama,google_ads,G-103,Ders Bazli Arama,9424,505,9232,28
+ADS-0076,2026-06-09,sosyal,meta_ads,M-201,Web Sitesi Lead,99348,1225,9889,58
+ADS-0077,2026-06-09,sosyal,meta_ads,M-202,Yeniden Pazarlama,22371,380,2722,21
+ADS-0078,2026-06-09,is_ortakligi,influencer,P-501,Icerik Ureticileri,29856,424,3909,17
+ADS-0079,2026-06-09,is_ortakligi,affiliate,P-502,Ortak Siteler,26060,479,4237,22
+ADS-0080,2026-06-09,sosyal,tiktok_ads,T-301,Web Sitesi Lead,62005,572,3326,17
+ADS-0081,2026-06-09,sosyal,youtube_ads,Y-401,Video Tanitim,58941,279,2550,13
+ADS-0082,2026-06-10,arama,google_ads,G-101,Marka Arama,5191,731,4822,39
+ADS-0083,2026-06-10,arama,google_ads,G-102,Sinav Hazirlik Genel,18780,882,16946,53
+ADS-0084,2026-06-10,arama,google_ads,G-103,Ders Bazli Arama,11925,634,10174,27
+ADS-0085,2026-06-10,sosyal,meta_ads,M-201,Web Sitesi Lead,100074,1206,10795,70
+ADS-0086,2026-06-10,sosyal,meta_ads,M-202,Yeniden Pazarlama,24895,397,2999,27
+ADS-0087,2026-06-10,is_ortakligi,influencer,P-501,Icerik Ureticileri,22473,363,3284,15
+ADS-0088,2026-06-10,is_ortakligi,affiliate,P-502,Ortak Siteler,26282,543,4818,30
+ADS-0089,2026-06-10,sosyal,tiktok_ads,T-301,Web Sitesi Lead,60426,591,3358,21
+ADS-0090,2026-06-10,sosyal,youtube_ads,Y-401,Video Tanitim,55022,250,2377,11
+ADS-0091,2026-06-11,arama,google_ads,G-101,Marka Arama,6049,908,5964,39
+ADS-0092,2026-06-11,arama,google_ads,G-102,Sinav Hazirlik Genel,19110,825,14589,46
+ADS-0093,2026-06-11,arama,google_ads,G-103,Ders Bazli Arama,11529,554,9338,25
+ADS-0094,2026-06-11,sosyal,meta_ads,M-201,Web Sitesi Lead,124181,1423,12403,91
+ADS-0095,2026-06-11,sosyal,meta_ads,M-202,Yeniden Pazarlama,21387,358,2649,25
+ADS-0096,2026-06-11,is_ortakligi,influencer,P-501,Icerik Ureticileri,19390,315,3188,16
+ADS-0097,2026-06-11,is_ortakligi,affiliate,P-502,Ortak Siteler,25469,474,4161,30
+ADS-0098,2026-06-11,sosyal,tiktok_ads,T-301,Web Sitesi Lead,73787,670,3632,18
+ADS-0099,2026-06-11,sosyal,youtube_ads,Y-401,Video Tanitim,47068,245,2315,10
+ADS-0100,2026-06-12,arama,google_ads,G-101,Marka Arama,7067,1033,5593,40
+ADS-0101,2026-06-12,arama,google_ads,G-102,Sinav Hazirlik Genel,15882,726,15082,48
+ADS-0102,2026-06-12,arama,google_ads,G-103,Ders Bazli Arama,9074,429,7719,28
+ADS-0103,2026-06-12,sosyal,meta_ads,M-201,Web Sitesi Lead,129639,1489,11589,64
+ADS-0104,2026-06-12,sosyal,meta_ads,M-202,Yeniden Pazarlama,23883,409,2928,22
+ADS-0105,2026-06-12,is_ortakligi,influencer,P-501,Icerik Ureticileri,25494,349,3298,13
+ADS-0106,2026-06-12,is_ortakligi,affiliate,P-502,Ortak Siteler,28519,521,5084,26
+ADS-0107,2026-06-12,sosyal,tiktok_ads,T-301,Web Sitesi Lead,70364,685,3877,20
+ADS-0108,2026-06-12,sosyal,youtube_ads,Y-401,Video Tanitim,47687,233,2223,8
+ADS-0109,2026-06-13,arama,google_ads,G-101,Marka Arama,5921,835,5194,46
+ADS-0110,2026-06-13,arama,google_ads,G-102,Sinav Hazirlik Genel,17636,833,15953,56
+ADS-0111,2026-06-13,arama,google_ads,G-103,Ders Bazli Arama,11890,558,8578,31
+ADS-0112,2026-06-13,sosyal,meta_ads,M-201,Web Sitesi Lead,115239,1333,10812,68
+ADS-0113,2026-06-13,sosyal,meta_ads,M-202,Yeniden Pazarlama,20917,307,2452,24
+ADS-0114,2026-06-13,is_ortakligi,influencer,P-501,Icerik Ureticileri,15529,252,2688,11
+ADS-0115,2026-06-13,is_ortakligi,affiliate,P-502,Ortak Siteler,21662,398,3823,26
+ADS-0116,2026-06-13,sosyal,tiktok_ads,T-301,Web Sitesi Lead,75469,621,3638,23
+ADS-0117,2026-06-13,sosyal,youtube_ads,Y-401,Video Tanitim,39656,211,1961,9
+ADS-0118,2026-06-14,arama,google_ads,G-101,Marka Arama,7871,1133,6479,51
+ADS-0119,2026-06-14,arama,google_ads,G-102,Sinav Hazirlik Genel,23450,1073,18580,64
+ADS-0120,2026-06-14,arama,google_ads,G-103,Ders Bazli Arama,10756,577,9464,30
+ADS-0121,2026-06-14,sosyal,meta_ads,M-201,Web Sitesi Lead,133847,1490,12766,87
+ADS-0122,2026-06-14,sosyal,meta_ads,M-202,Yeniden Pazarlama,26350,400,3230,32
+ADS-0123,2026-06-14,is_ortakligi,influencer,P-501,Icerik Ureticileri,31172,459,4412,22
+ADS-0124,2026-06-14,is_ortakligi,affiliate,P-502,Ortak Siteler,28155,590,4879,34
+ADS-0125,2026-06-14,sosyal,tiktok_ads,T-301,Web Sitesi Lead,92677,802,4114,23
+ADS-0126,2026-06-14,sosyal,youtube_ads,Y-401,Video Tanitim,60256,301,2971,12
+ADS-0127,2026-06-15,arama,google_ads,G-101,Marka Arama,7179,992,5490,42
+ADS-0128,2026-06-15,arama,google_ads,G-102,Sinav Hazirlik Genel,17084,823,15645,59
+ADS-0129,2026-06-15,arama,google_ads,G-103,Ders Bazli Arama,10546,504,9362,33
+ADS-0130,2026-06-15,sosyal,meta_ads,M-201,Web Sitesi Lead,103967,1296,10426,60
+ADS-0131,2026-06-15,sosyal,meta_ads,M-202,Yeniden Pazarlama,26723,437,3253,24
+ADS-0132,2026-06-15,is_ortakligi,influencer,P-501,Icerik Ureticileri,21115,345,3202,13
+ADS-0133,2026-06-15,is_ortakligi,affiliate,P-502,Ortak Siteler,26996,546,5222,32
+ADS-0134,2026-06-15,sosyal,tiktok_ads,T-301,Web Sitesi Lead,64989,593,3426,24
+ADS-0135,2026-06-15,sosyal,youtube_ads,Y-401,Video Tanitim,55774,279,2281,10
+ADS-0136,2026-06-16,arama,google_ads,G-101,Marka Arama,6778,1035,6155,49
+ADS-0137,2026-06-16,arama,google_ads,G-102,Sinav Hazirlik Genel,18394,904,15999,44
+ADS-0138,2026-06-16,arama,google_ads,G-103,Ders Bazli Arama,11735,575,10053,33
+ADS-0139,2026-06-16,sosyal,meta_ads,M-201,Web Sitesi Lead,115390,1264,11190,78
+ADS-0140,2026-06-16,sosyal,meta_ads,M-202,Yeniden Pazarlama,27602,400,2929,21
+ADS-0141,2026-06-16,is_ortakligi,influencer,P-501,Icerik Ureticileri,23568,353,3388,13
+ADS-0142,2026-06-16,is_ortakligi,affiliate,P-502,Ortak Siteler,24301,492,4505,27
+ADS-0143,2026-06-16,sosyal,tiktok_ads,T-301,Web Sitesi Lead,73884,615,3240,17
+ADS-0144,2026-06-16,sosyal,youtube_ads,Y-401,Video Tanitim,47861,257,2354,10
+ADS-0145,2026-06-17,arama,google_ads,G-101,Marka Arama,6103,814,5250,44
+ADS-0146,2026-06-17,arama,google_ads,G-102,Sinav Hazirlik Genel,19397,818,14231,44
+ADS-0147,2026-06-17,arama,google_ads,G-103,Ders Bazli Arama,8558,431,8036,22
+ADS-0148,2026-06-17,sosyal,meta_ads,M-201,Web Sitesi Lead,94032,1138,9497,62
+ADS-0149,2026-06-17,sosyal,meta_ads,M-202,Yeniden Pazarlama,26966,404,3245,26
+ADS-0150,2026-06-17,is_ortakligi,influencer,P-501,Icerik Ureticileri,24750,400,3679,17
+ADS-0151,2026-06-17,is_ortakligi,affiliate,P-502,Ortak Siteler,26556,491,4265,31
+ADS-0152,2026-06-17,sosyal,tiktok_ads,T-301,Web Sitesi Lead,62396,584,3335,22
+ADS-0153,2026-06-17,sosyal,youtube_ads,Y-401,Video Tanitim,55665,275,2665,10
+ADS-0154,2026-06-18,arama,google_ads,G-101,Marka Arama,7015,919,5515,45
+ADS-0155,2026-06-18,arama,google_ads,G-102,Sinav Hazirlik Genel,16296,759,14694,45
+ADS-0156,2026-06-18,arama,google_ads,G-103,Ders Bazli Arama,9360,432,7988,22
+ADS-0157,2026-06-18,sosyal,meta_ads,M-201,Web Sitesi Lead,109947,1242,10383,61
+ADS-0158,2026-06-18,sosyal,meta_ads,M-202,Yeniden Pazarlama,27665,469,3313,30
+ADS-0159,2026-06-18,is_ortakligi,influencer,P-501,Icerik Ureticileri,23888,355,3294,17
+ADS-0160,2026-06-18,is_ortakligi,affiliate,P-502,Ortak Siteler,29137,602,5263,27
+ADS-0161,2026-06-18,sosyal,tiktok_ads,T-301,Web Sitesi Lead,62550,563,3370,21
+ADS-0162,2026-06-18,sosyal,youtube_ads,Y-401,Video Tanitim,54671,271,2448,11
+ADS-0163,2026-06-19,arama,google_ads,G-101,Marka Arama,6078,914,5937,40
+ADS-0164,2026-06-19,arama,google_ads,G-102,Sinav Hazirlik Genel,20323,845,15199,55
+ADS-0165,2026-06-19,arama,google_ads,G-103,Ders Bazli Arama,9148,428,7967,23
+ADS-0166,2026-06-19,sosyal,meta_ads,M-201,Web Sitesi Lead,99756,1294,10825,74
+ADS-0167,2026-06-19,sosyal,meta_ads,M-202,Yeniden Pazarlama,22594,389,2821,28
+ADS-0168,2026-06-19,is_ortakligi,influencer,P-501,Icerik Ureticileri,19963,314,3243,15
+ADS-0169,2026-06-19,is_ortakligi,affiliate,P-502,Ortak Siteler,20072,431,4074,25
+ADS-0170,2026-06-19,sosyal,tiktok_ads,T-301,Web Sitesi Lead,73258,604,3320,22
+ADS-0171,2026-06-19,sosyal,youtube_ads,Y-401,Video Tanitim,51324,252,2372,12
+ADS-0172,2026-06-20,arama,google_ads,G-101,Marka Arama,5963,858,4942,31
+ADS-0173,2026-06-20,arama,google_ads,G-102,Sinav Hazirlik Genel,16411,701,14357,42
+ADS-0174,2026-06-20,arama,google_ads,G-103,Ders Bazli Arama,9044,431,7996,29
+ADS-0175,2026-06-20,sosyal,meta_ads,M-201,Web Sitesi Lead,92147,1149,9934,53
+ADS-0176,2026-06-20,sosyal,meta_ads,M-202,Yeniden Pazarlama,19759,302,2355,20
+ADS-0177,2026-06-20,is_ortakligi,influencer,P-501,Icerik Ureticileri,19312,285,3102,16
+ADS-0178,2026-06-20,is_ortakligi,affiliate,P-502,Ortak Siteler,22310,488,4582,27
+ADS-0179,2026-06-20,sosyal,tiktok_ads,T-301,Web Sitesi Lead,62517,555,2773,15
+ADS-0180,2026-06-20,sosyal,youtube_ads,Y-401,Video Tanitim,46623,217,2013,8
+ADS-0181,2026-06-21,arama,google_ads,G-101,Marka Arama,8397,1094,6704,47
+ADS-0182,2026-06-21,arama,google_ads,G-102,Sinav Hazirlik Genel,18470,851,16484,47
+ADS-0183,2026-06-21,arama,google_ads,G-103,Ders Bazli Arama,12139,599,9388,33
+ADS-0184,2026-06-21,sosyal,meta_ads,M-201,Web Sitesi Lead,112127,1417,12902,92
+ADS-0185,2026-06-21,sosyal,meta_ads,M-202,Yeniden Pazarlama,24894,434,2938,27
+ADS-0186,2026-06-21,is_ortakligi,influencer,P-501,Icerik Ureticileri,27643,386,4046,20
+ADS-0187,2026-06-21,is_ortakligi,affiliate,P-502,Ortak Siteler,26795,520,4773,31
+ADS-0188,2026-06-21,sosyal,tiktok_ads,T-301,Web Sitesi Lead,90987,778,4125,25
+ADS-0189,2026-06-21,sosyal,youtube_ads,Y-401,Video Tanitim,49002,268,2396,10
+ADS-0190,2026-06-22,arama,google_ads,G-101,Marka Arama,6230,879,5553,38
+ADS-0191,2026-06-22,arama,google_ads,G-102,Sinav Hazirlik Genel,17157,785,14674,47
+ADS-0192,2026-06-22,arama,google_ads,G-103,Ders Bazli Arama,10761,518,9215,33
+ADS-0193,2026-06-22,sosyal,meta_ads,M-201,Web Sitesi Lead,121877,1318,10933,78
+ADS-0194,2026-06-22,sosyal,meta_ads,M-202,Yeniden Pazarlama,26700,446,3065,22
+ADS-0195,2026-06-22,is_ortakligi,influencer,P-501,Icerik Ureticileri,29716,410,4030,17
+ADS-0196,2026-06-22,is_ortakligi,affiliate,P-502,Ortak Siteler,24614,464,4242,26
+ADS-0197,2026-06-22,sosyal,tiktok_ads,T-301,Web Sitesi Lead,68861,677,3417,20
+ADS-0198,2026-06-22,sosyal,youtube_ads,Y-401,Video Tanitim,49878,259,2254,9
+ADS-0199,2026-06-23,arama,google_ads,G-101,Marka Arama,6439,907,5747,38
+ADS-0200,2026-06-23,arama,google_ads,G-102,Sinav Hazirlik Genel,15006,734,14009,44
+ADS-0201,2026-06-23,arama,google_ads,G-103,Ders Bazli Arama,10915,547,9498,34
+ADS-0202,2026-06-23,sosyal,meta_ads,M-201,Web Sitesi Lead,104455,1317,10862,61
+ADS-0203,2026-06-23,sosyal,meta_ads,M-202,Yeniden Pazarlama,27457,462,3455,32
+ADS-0204,2026-06-23,is_ortakligi,influencer,P-501,Icerik Ureticileri,27302,402,4015,20
+ADS-0205,2026-06-23,is_ortakligi,affiliate,P-502,Ortak Siteler,25083,474,4402,31
+ADS-0206,2026-06-23,sosyal,tiktok_ads,T-301,Web Sitesi Lead,77063,704,4132,24
+ADS-0207,2026-06-23,sosyal,youtube_ads,Y-401,Video Tanitim,50637,271,2513,12
+ADS-0208,2026-06-24,arama,google_ads,G-101,Marka Arama,6500,878,4744,41
+ADS-0209,2026-06-24,arama,google_ads,G-102,Sinav Hazirlik Genel,19661,923,16505,49
+ADS-0210,2026-06-24,arama,google_ads,G-103,Ders Bazli Arama,9731,494,8209,23
+ADS-0211,2026-06-24,sosyal,meta_ads,M-201,Web Sitesi Lead,85267,1116,10156,64
+ADS-0212,2026-06-24,sosyal,meta_ads,M-202,Yeniden Pazarlama,22652,373,2904,26
+ADS-0213,2026-06-24,is_ortakligi,influencer,P-501,Icerik Ureticileri,22356,304,3318,15
+ADS-0214,2026-06-24,is_ortakligi,affiliate,P-502,Ortak Siteler,24273,519,4301,23
+ADS-0215,2026-06-24,sosyal,tiktok_ads,T-301,Web Sitesi Lead,62328,617,3702,25
+ADS-0216,2026-06-24,sosyal,youtube_ads,Y-401,Video Tanitim,47021,252,2427,10
+ADS-0217,2026-06-25,arama,google_ads,G-101,Marka Arama,6092,926,5021,43
+ADS-0218,2026-06-25,arama,google_ads,G-102,Sinav Hazirlik Genel,18542,817,14713,43
+ADS-0219,2026-06-25,arama,google_ads,G-103,Ders Bazli Arama,11039,575,9289,27
+ADS-0220,2026-06-25,sosyal,meta_ads,M-201,Web Sitesi Lead,104017,1310,10958,63
+ADS-0221,2026-06-25,sosyal,meta_ads,M-202,Yeniden Pazarlama,24915,422,3159,23
+ADS-0222,2026-06-25,is_ortakligi,influencer,P-501,Icerik Ureticileri,25826,383,3726,19
+ADS-0223,2026-06-25,is_ortakligi,affiliate,P-502,Ortak Siteler,26840,565,4946,26
+ADS-0224,2026-06-25,sosyal,tiktok_ads,T-301,Web Sitesi Lead,78857,677,3849,27
+ADS-0225,2026-06-25,sosyal,youtube_ads,Y-401,Video Tanitim,59377,286,2515,12
+ADS-0226,2026-06-26,arama,google_ads,G-101,Marka Arama,5305,792,5115,36
+ADS-0227,2026-06-26,arama,google_ads,G-102,Sinav Hazirlik Genel,20880,902,17728,66
+ADS-0228,2026-06-26,arama,google_ads,G-103,Ders Bazli Arama,10063,546,8361,23
+ADS-0229,2026-06-26,sosyal,meta_ads,M-201,Web Sitesi Lead,116919,1432,12282,93
+ADS-0230,2026-06-26,sosyal,meta_ads,M-202,Yeniden Pazarlama,31438,475,3270,31
+ADS-0231,2026-06-26,is_ortakligi,influencer,P-501,Icerik Ureticileri,17677,284,3094,15
+ADS-0232,2026-06-26,is_ortakligi,affiliate,P-502,Ortak Siteler,21150,449,4104,26
+ADS-0233,2026-06-26,sosyal,tiktok_ads,T-301,Web Sitesi Lead,69124,654,3266,18
+ADS-0234,2026-06-26,sosyal,youtube_ads,Y-401,Video Tanitim,43541,229,2150,10
+ADS-0235,2026-06-27,arama,google_ads,G-101,Marka Arama,5728,731,4220,33
+ADS-0236,2026-06-27,arama,google_ads,G-102,Sinav Hazirlik Genel,17835,843,15421,49
+ADS-0237,2026-06-27,arama,google_ads,G-103,Ders Bazli Arama,8775,458,7853,27
+ADS-0238,2026-06-27,sosyal,meta_ads,M-201,Web Sitesi Lead,115745,1311,10522,69
+ADS-0239,2026-06-27,sosyal,meta_ads,M-202,Yeniden Pazarlama,23212,357,2781,27
+ADS-0240,2026-06-27,is_ortakligi,influencer,P-501,Icerik Ureticileri,21791,339,3114,13
+ADS-0241,2026-06-27,is_ortakligi,affiliate,P-502,Ortak Siteler,17079,374,3599,19
+ADS-0242,2026-06-27,sosyal,tiktok_ads,T-301,Web Sitesi Lead,69882,648,3541,22
+ADS-0243,2026-06-27,sosyal,youtube_ads,Y-401,Video Tanitim,47620,216,2091,8
+ADS-0244,2026-06-28,arama,google_ads,G-101,Marka Arama,5724,873,5632,41
+ADS-0245,2026-06-28,arama,google_ads,G-102,Sinav Hazirlik Genel,20235,903,15689,57
+ADS-0246,2026-06-28,arama,google_ads,G-103,Ders Bazli Arama,12107,626,11165,40
+ADS-0247,2026-06-28,sosyal,meta_ads,M-201,Web Sitesi Lead,123095,1338,11223,61
+ADS-0248,2026-06-28,sosyal,meta_ads,M-202,Yeniden Pazarlama,29973,477,3637,32
+ADS-0249,2026-06-28,is_ortakligi,influencer,P-501,Icerik Ureticileri,22515,370,3729,14
+ADS-0250,2026-06-28,is_ortakligi,affiliate,P-502,Ortak Siteler,29285,599,5731,32
+ADS-0251,2026-06-28,sosyal,tiktok_ads,T-301,Web Sitesi Lead,81171,684,4075,26
+ADS-0252,2026-06-28,sosyal,youtube_ads,Y-401,Video Tanitim,69770,358,2940,14
+ADS-0253,2026-06-29,arama,google_ads,G-101,Marka Arama,6282,877,4828,41
+ADS-0254,2026-06-29,arama,google_ads,G-102,Sinav Hazirlik Genel,14273,706,14753,49
+ADS-0255,2026-06-29,arama,google_ads,G-103,Ders Bazli Arama,12998,594,9820,30
+ADS-0256,2026-06-29,sosyal,meta_ads,M-201,Web Sitesi Lead,95495,1187,9758,58
+ADS-0257,2026-06-29,sosyal,meta_ads,M-202,Yeniden Pazarlama,28677,452,3413,25
+ADS-0258,2026-06-29,is_ortakligi,influencer,P-501,Icerik Ureticileri,25520,375,3648,19
+ADS-0259,2026-06-29,is_ortakligi,affiliate,P-502,Ortak Siteler,26181,474,4385,28
+ADS-0260,2026-06-29,sosyal,tiktok_ads,T-301,Web Sitesi Lead,77900,720,4029,26
+ADS-0261,2026-06-29,sosyal,youtube_ads,Y-401,Video Tanitim,42929,236,2304,9
+ADS-0262,2026-06-30,arama,google_ads,G-101,Marka Arama,6314,930,5097,38
+ADS-0263,2026-06-30,arama,google_ads,G-102,Sinav Hazirlik Genel,22608,959,16674,45
+ADS-0264,2026-06-30,arama,google_ads,G-103,Ders Bazli Arama,9358,452,7931,26
+ADS-0265,2026-06-30,sosyal,meta_ads,M-201,Web Sitesi Lead,118791,1330,11089,81
+ADS-0266,2026-06-30,sosyal,meta_ads,M-202,Yeniden Pazarlama,22835,353,2776,28
+ADS-0267,2026-06-30,is_ortakligi,influencer,P-501,Icerik Ureticileri,28270,392,3677,14
+ADS-0268,2026-06-30,is_ortakligi,affiliate,P-502,Ortak Siteler,21578,460,4499,28
+ADS-0269,2026-06-30,sosyal,tiktok_ads,T-301,Web Sitesi Lead,82040,678,3724,26
+ADS-0270,2026-06-30,sosyal,youtube_ads,Y-401,Video Tanitim,53101,262,2474,12
+ADS-0271,2026-07-01,arama,google_ads,G-101,Marka Arama,5926,816,5103,35
+ADS-0272,2026-07-01,arama,google_ads,G-102,Sinav Hazirlik Genel,21132,882,15837,46
+ADS-0273,2026-07-01,arama,google_ads,G-103,Ders Bazli Arama,9109,484,8297,28
+ADS-0274,2026-07-01,sosyal,meta_ads,M-201,Web Sitesi Lead,130910,1511,11778,83
+ADS-0275,2026-07-01,sosyal,meta_ads,M-202,Yeniden Pazarlama,21391,335,2751,23
+ADS-0276,2026-07-01,is_ortakligi,influencer,P-501,Icerik Ureticileri,18666,298,2835,12
+ADS-0277,2026-07-01,is_ortakligi,affiliate,P-502,Ortak Siteler,27335,501,4703,25
+ADS-0278,2026-07-01,sosyal,tiktok_ads,T-301,Web Sitesi Lead,63170,618,3335,19
+ADS-0279,2026-07-01,sosyal,youtube_ads,Y-401,Video Tanitim,51874,285,2343,8
+ADS-0280,2026-07-02,arama,google_ads,G-101,Marka Arama,7086,897,4970,38
+ADS-0281,2026-07-02,arama,google_ads,G-102,Sinav Hazirlik Genel,20166,970,16874,58
+ADS-0282,2026-07-02,arama,google_ads,G-103,Ders Bazli Arama,12161,642,10201,27
+ADS-0283,2026-07-02,sosyal,meta_ads,M-201,Web Sitesi Lead,107942,1352,12636,77
+ADS-0284,2026-07-02,sosyal,meta_ads,M-202,Yeniden Pazarlama,22280,345,2740,21
+ADS-0285,2026-07-02,is_ortakligi,influencer,P-501,Icerik Ureticileri,15559,240,2620,14
+ADS-0286,2026-07-02,is_ortakligi,affiliate,P-502,Ortak Siteler,23265,485,4059,27
+ADS-0287,2026-07-02,sosyal,tiktok_ads,T-301,Web Sitesi Lead,64290,576,3407,23
+ADS-0288,2026-07-02,sosyal,youtube_ads,Y-401,Video Tanitim,58875,269,2635,11
+ADS-0289,2026-07-03,arama,google_ads,G-101,Marka Arama,6710,996,5769,42
+ADS-0290,2026-07-03,arama,google_ads,G-102,Sinav Hazirlik Genel,20890,991,17329,58
+ADS-0291,2026-07-03,arama,google_ads,G-103,Ders Bazli Arama,9855,512,8646,28
+ADS-0292,2026-07-03,sosyal,meta_ads,M-201,Web Sitesi Lead,93389,1181,10093,54
+ADS-0293,2026-07-03,sosyal,meta_ads,M-202,Yeniden Pazarlama,22419,377,3072,21
+ADS-0294,2026-07-03,is_ortakligi,influencer,P-501,Icerik Ureticileri,17780,249,2483,12
+ADS-0295,2026-07-03,is_ortakligi,affiliate,P-502,Ortak Siteler,20660,433,3998,23
+ADS-0296,2026-07-03,sosyal,tiktok_ads,T-301,Web Sitesi Lead,69446,683,3529,23
+ADS-0297,2026-07-03,sosyal,youtube_ads,Y-401,Video Tanitim,48326,219,2141,10
+ADS-0298,2026-07-04,arama,google_ads,G-101,Marka Arama,4957,740,4547,38
+ADS-0299,2026-07-04,arama,google_ads,G-102,Sinav Hazirlik Genel,13787,668,13534,49
+ADS-0300,2026-07-04,arama,google_ads,G-103,Ders Bazli Arama,7380,392,6843,20
+ADS-0301,2026-07-04,sosyal,meta_ads,M-201,Web Sitesi Lead,102305,1123,10166,70
+ADS-0302,2026-07-04,sosyal,meta_ads,M-202,Yeniden Pazarlama,24206,388,2738,26
+ADS-0303,2026-07-04,is_ortakligi,influencer,P-501,Icerik Ureticileri,15063,211,2238,11
+ADS-0304,2026-07-04,is_ortakligi,affiliate,P-502,Ortak Siteler,23174,427,3703,25
+ADS-0305,2026-07-04,sosyal,tiktok_ads,T-301,Web Sitesi Lead,69527,644,3414,23
+ADS-0306,2026-07-04,sosyal,youtube_ads,Y-401,Video Tanitim,48966,258,2277,8
+ADS-0307,2026-07-05,arama,google_ads,G-101,Marka Arama,6990,898,5840,46
+ADS-0308,2026-07-05,arama,google_ads,G-102,Sinav Hazirlik Genel,25292,1101,18987,68
+ADS-0309,2026-07-05,arama,google_ads,G-103,Ders Bazli Arama,13741,725,11246,32
+ADS-0310,2026-07-05,sosyal,meta_ads,M-201,Web Sitesi Lead,117975,1456,13549,82
+ADS-0311,2026-07-05,sosyal,meta_ads,M-202,Yeniden Pazarlama,29426,428,3210,27
+ADS-0312,2026-07-05,is_ortakligi,influencer,P-501,Icerik Ureticileri,17374,260,2710,12
+ADS-0313,2026-07-05,is_ortakligi,affiliate,P-502,Ortak Siteler,33276,640,5191,29
+ADS-0314,2026-07-05,sosyal,tiktok_ads,T-301,Web Sitesi Lead,85219,704,4186,27
+ADS-0315,2026-07-05,sosyal,youtube_ads,Y-401,Video Tanitim,56404,309,2928,13
+ADS-0316,2026-07-06,arama,google_ads,G-101,Marka Arama,5519,733,4704,39
+ADS-0317,2026-07-06,arama,google_ads,G-102,Sinav Hazirlik Genel,19506,813,16263,49
+ADS-0318,2026-07-06,arama,google_ads,G-103,Ders Bazli Arama,12142,582,9811,31
+ADS-0319,2026-07-06,sosyal,meta_ads,M-201,Web Sitesi Lead,93225,1159,9753,69
+ADS-0320,2026-07-06,sosyal,meta_ads,M-202,Yeniden Pazarlama,29937,463,3218,31
+ADS-0321,2026-07-06,is_ortakligi,influencer,P-501,Icerik Ureticileri,18643,282,3052,14
+ADS-0322,2026-07-06,is_ortakligi,affiliate,P-502,Ortak Siteler,27255,520,4549,29
+ADS-0323,2026-07-06,sosyal,tiktok_ads,T-301,Web Sitesi Lead,69511,630,3517,19
+ADS-0324,2026-07-06,sosyal,youtube_ads,Y-401,Video Tanitim,47761,235,2176,8
+ADS-0325,2026-07-07,arama,google_ads,G-101,Marka Arama,7009,986,6024,40
+ADS-0326,2026-07-07,arama,google_ads,G-102,Sinav Hazirlik Genel,19066,800,14820,48
+ADS-0327,2026-07-07,arama,google_ads,G-103,Ders Bazli Arama,12853,604,9337,32
+ADS-0328,2026-07-07,sosyal,meta_ads,M-201,Web Sitesi Lead,92740,1197,9855,59
+ADS-0329,2026-07-07,sosyal,meta_ads,M-202,Yeniden Pazarlama,25028,397,2961,22
+ADS-0330,2026-07-07,is_ortakligi,influencer,P-501,Icerik Ureticileri,20327,278,2856,13
+ADS-0331,2026-07-07,is_ortakligi,affiliate,P-502,Ortak Siteler,32001,600,5004,26
+ADS-0332,2026-07-07,sosyal,tiktok_ads,T-301,Web Sitesi Lead,59984,587,3371,18
+ADS-0333,2026-07-07,sosyal,youtube_ads,Y-401,Video Tanitim,45878,224,2215,10
+ADS-0334,2026-07-08,arama,google_ads,G-101,Marka Arama,7024,946,5560,42
+ADS-0335,2026-07-08,arama,google_ads,G-102,Sinav Hazirlik Genel,16126,765,15493,43
+ADS-0336,2026-07-08,arama,google_ads,G-103,Ders Bazli Arama,11558,628,9691,29
+ADS-0337,2026-07-08,sosyal,meta_ads,M-201,Web Sitesi Lead,109197,1347,12089,63
+ADS-0338,2026-07-08,sosyal,meta_ads,M-202,Yeniden Pazarlama,26979,433,3316,26
+ADS-0339,2026-07-08,is_ortakligi,influencer,P-501,Icerik Ureticileri,18953,304,2756,12
+ADS-0340,2026-07-08,is_ortakligi,affiliate,P-502,Ortak Siteler,26213,530,4720,33
+ADS-0341,2026-07-08,sosyal,tiktok_ads,T-301,Web Sitesi Lead,82589,695,4139,26
+ADS-0342,2026-07-08,sosyal,youtube_ads,Y-401,Video Tanitim,44944,243,2346,10
+ADS-0343,2026-07-09,arama,google_ads,G-101,Marka Arama,6754,914,5307,43
+ADS-0344,2026-07-09,arama,google_ads,G-102,Sinav Hazirlik Genel,16623,698,14074,42
+ADS-0345,2026-07-09,arama,google_ads,G-103,Ders Bazli Arama,8599,472,8051,25
+ADS-0346,2026-07-09,sosyal,meta_ads,M-201,Web Sitesi Lead,103361,1356,10794,71
+ADS-0347,2026-07-09,sosyal,meta_ads,M-202,Yeniden Pazarlama,28114,460,3330,23
+ADS-0348,2026-07-09,is_ortakligi,influencer,P-501,Icerik Ureticileri,18382,285,3100,14
+ADS-0349,2026-07-09,is_ortakligi,affiliate,P-502,Ortak Siteler,31870,577,5099,33
+ADS-0350,2026-07-09,sosyal,tiktok_ads,T-301,Web Sitesi Lead,71170,599,3547,19
+ADS-0351,2026-07-09,sosyal,youtube_ads,Y-401,Video Tanitim,53061,275,2415,11
+ADS-0352,2026-07-10,arama,google_ads,G-101,Marka Arama,6251,877,4911,32
+ADS-0353,2026-07-10,arama,google_ads,G-102,Sinav Hazirlik Genel,16494,729,13686,51
+ADS-0354,2026-07-10,arama,google_ads,G-103,Ders Bazli Arama,10330,491,8426,29
+ADS-0355,2026-07-10,sosyal,meta_ads,M-201,Web Sitesi Lead,99571,1293,10846,75
+ADS-0356,2026-07-10,sosyal,meta_ads,M-202,Yeniden Pazarlama,28002,492,3440,28
+ADS-0357,2026-07-10,is_ortakligi,influencer,P-501,Icerik Ureticileri,19203,283,2980,14
+ADS-0358,2026-07-10,is_ortakligi,affiliate,P-502,Ortak Siteler,25582,470,4109,24
+ADS-0359,2026-07-10,sosyal,tiktok_ads,T-301,Web Sitesi Lead,60334,597,3559,20
+ADS-0360,2026-07-10,sosyal,youtube_ads,Y-401,Video Tanitim,52984,267,2482,9
+ADS-0361,2026-07-11,arama,google_ads,G-101,Marka Arama,6416,900,4983,36
+ADS-0362,2026-07-11,arama,google_ads,G-102,Sinav Hazirlik Genel,14541,620,12203,41
+ADS-0363,2026-07-11,arama,google_ads,G-103,Ders Bazli Arama,10275,482,8613,24
+ADS-0364,2026-07-11,sosyal,meta_ads,M-201,Web Sitesi Lead,116958,1298,10054,58
+ADS-0365,2026-07-11,sosyal,meta_ads,M-202,Yeniden Pazarlama,25785,396,3116,29
+ADS-0366,2026-07-11,is_ortakligi,influencer,P-501,Icerik Ureticileri,58051,824,8807,35
+ADS-0367,2026-07-11,is_ortakligi,affiliate,P-502,Ortak Siteler,23215,448,4111,28
+ADS-0368,2026-07-11,sosyal,tiktok_ads,T-301,Web Sitesi Lead,72511,652,3514,19
+ADS-0369,2026-07-11,sosyal,youtube_ads,Y-401,Video Tanitim,53839,261,2424,10
+ADS-0370,2026-07-12,arama,google_ads,G-101,Marka Arama,6032,819,5310,37
+ADS-0371,2026-07-12,arama,google_ads,G-102,Sinav Hazirlik Genel,24011,1034,19424,59
+ADS-0372,2026-07-12,arama,google_ads,G-103,Ders Bazli Arama,12138,641,10587,40
+ADS-0373,2026-07-12,sosyal,meta_ads,M-201,Web Sitesi Lead,145956,1634,12929,75
+ADS-0374,2026-07-12,sosyal,meta_ads,M-202,Yeniden Pazarlama,25395,433,3138,27
+ADS-0375,2026-07-12,is_ortakligi,influencer,P-501,Icerik Ureticileri,21142,286,2983,16
+ADS-0376,2026-07-12,is_ortakligi,affiliate,P-502,Ortak Siteler,26869,515,4526,22
+ADS-0377,2026-07-12,sosyal,tiktok_ads,T-301,Web Sitesi Lead,75062,738,4413,25
+ADS-0378,2026-07-12,sosyal,youtube_ads,Y-401,Video Tanitim,69284,349,2936,13
+ADS-0379,2026-07-13,arama,google_ads,G-101,Marka Arama,6245,930,5835,40
+ADS-0380,2026-07-13,arama,google_ads,G-102,Sinav Hazirlik Genel,16794,748,14916,49
+ADS-0381,2026-07-13,arama,google_ads,G-103,Ders Bazli Arama,9127,441,8054,22
+ADS-0382,2026-07-13,sosyal,meta_ads,M-201,Web Sitesi Lead,114858,1436,11776,61
+ADS-0383,2026-07-13,sosyal,meta_ads,M-202,Yeniden Pazarlama,23938,399,3011,25
+ADS-0384,2026-07-13,is_ortakligi,influencer,P-501,Icerik Ureticileri,18742,274,2739,13
+ADS-0385,2026-07-13,is_ortakligi,affiliate,P-502,Ortak Siteler,26392,484,4260,25
+ADS-0386,2026-07-13,sosyal,tiktok_ads,T-301,Web Sitesi Lead,66852,647,3859,20
+ADS-0387,2026-07-13,sosyal,youtube_ads,Y-401,Video Tanitim,49734,260,2349,9
+ADS-0388,2026-07-14,arama,google_ads,G-101,Marka Arama,5942,788,5023,36
+ADS-0389,2026-07-14,arama,google_ads,G-102,Sinav Hazirlik Genel,19961,864,16536,61
+ADS-0390,2026-07-14,arama,google_ads,G-103,Ders Bazli Arama,12387,603,9476,31
+ADS-0391,2026-07-14,sosyal,meta_ads,M-201,Web Sitesi Lead,117321,1532,12623,79
+ADS-0392,2026-07-14,sosyal,meta_ads,M-202,Yeniden Pazarlama,25984,442,3179,27
+ADS-0393,2026-07-14,is_ortakligi,influencer,P-501,Icerik Ureticileri,16451,255,2605,14
+ADS-0394,2026-07-14,is_ortakligi,affiliate,P-502,Ortak Siteler,24328,526,5112,34
+ADS-0395,2026-07-14,sosyal,tiktok_ads,T-301,Web Sitesi Lead,86381,788,3911,23
+ADS-0396,2026-07-14,sosyal,youtube_ads,Y-401,Video Tanitim,57955,261,2215,8
+ADS-0397,2026-07-15,arama,google_ads,G-101,Marka Arama,7276,957,5336,39
+ADS-0398,2026-07-15,arama,google_ads,G-102,Sinav Hazirlik Genel,17307,774,15619,46
+ADS-0399,2026-07-15,arama,google_ads,G-103,Ders Bazli Arama,9193,482,8831,29
+ADS-0400,2026-07-15,sosyal,meta_ads,M-201,Web Sitesi Lead,91892,1179,10812,76
+ADS-0401,2026-07-15,sosyal,meta_ads,M-202,Yeniden Pazarlama,24523,406,2966,27
+ADS-0402,2026-07-15,is_ortakligi,influencer,P-501,Icerik Ureticileri,19599,293,2995,16
+ADS-0403,2026-07-15,is_ortakligi,affiliate,P-502,Ortak Siteler,25680,521,5137,29
+ADS-0404,2026-07-15,sosyal,tiktok_ads,T-301,Web Sitesi Lead,76499,755,3825,26
+ADS-0405,2026-07-15,sosyal,youtube_ads,Y-401,Video Tanitim,70857,340,2769,12
+ADS-0406,2026-07-16,arama,google_ads,G-101,Marka Arama,5785,852,5216,34
+ADS-0407,2026-07-16,arama,google_ads,G-102,Sinav Hazirlik Genel,15955,699,14169,43
+ADS-0408,2026-07-16,arama,google_ads,G-103,Ders Bazli Arama,8615,421,7719,30
+ADS-0409,2026-07-16,sosyal,meta_ads,M-201,Web Sitesi Lead,120982,1491,12040,83
+ADS-0410,2026-07-16,sosyal,meta_ads,M-202,Yeniden Pazarlama,23175,377,3095,25
+ADS-0411,2026-07-16,is_ortakligi,influencer,P-501,Icerik Ureticileri,20784,281,2807,12
+ADS-0412,2026-07-16,is_ortakligi,affiliate,P-502,Ortak Siteler,28070,548,4603,30
+ADS-0413,2026-07-16,sosyal,tiktok_ads,T-301,Web Sitesi Lead,65180,644,3391,21
+ADS-0414,2026-07-16,sosyal,youtube_ads,Y-401,Video Tanitim,49758,251,2338,8
+ADS-0415,2026-07-17,arama,google_ads,G-101,Marka Arama,6491,850,5260,45
+ADS-0416,2026-07-17,arama,google_ads,G-102,Sinav Hazirlik Genel,14182,700,14498,51
+ADS-0417,2026-07-17,arama,google_ads,G-103,Ders Bazli Arama,8506,425,7905,26
+ADS-0418,2026-07-17,sosyal,meta_ads,M-201,Web Sitesi Lead,120086,1333,11446,76
+ADS-0419,2026-07-17,sosyal,meta_ads,M-202,Yeniden Pazarlama,22008,368,2921,27
+ADS-0420,2026-07-17,is_ortakligi,influencer,P-501,Icerik Ureticileri,76170,1031,10412,47
+ADS-0421,2026-07-17,is_ortakligi,affiliate,P-502,Ortak Siteler,25254,485,4046,28
+ADS-0422,2026-07-17,sosyal,tiktok_ads,T-301,Web Sitesi Lead,69084,621,3447,17
+ADS-0423,2026-07-17,sosyal,youtube_ads,Y-401,Video Tanitim,53162,283,2560,11
+ADS-0424,2026-07-18,arama,google_ads,G-101,Marka Arama,5764,806,5102,35
+ADS-0425,2026-07-18,arama,google_ads,G-102,Sinav Hazirlik Genel,16614,715,13488,48
+ADS-0426,2026-07-18,arama,google_ads,G-103,Ders Bazli Arama,7964,432,7346,23
+ADS-0427,2026-07-18,sosyal,meta_ads,M-201,Web Sitesi Lead,100908,1219,9950,71
+ADS-0428,2026-07-18,sosyal,meta_ads,M-202,Yeniden Pazarlama,22644,328,2556,23
+ADS-0429,2026-07-18,is_ortakligi,influencer,P-501,Icerik Ureticileri,15638,224,2253,11
+ADS-0430,2026-07-18,is_ortakligi,affiliate,P-502,Ortak Siteler,21914,400,3592,20
+ADS-0431,2026-07-18,sosyal,tiktok_ads,T-301,Web Sitesi Lead,57621,555,3318,20
+ADS-0432,2026-07-18,sosyal,youtube_ads,Y-401,Video Tanitim,48492,235,2011,10
+ADS-0433,2026-07-19,arama,google_ads,G-101,Marka Arama,7095,1045,6588,50
+ADS-0434,2026-07-19,arama,google_ads,G-102,Sinav Hazirlik Genel,20465,926,17175,58
+ADS-0435,2026-07-19,arama,google_ads,G-103,Ders Bazli Arama,12129,643,10977,35
+ADS-0436,2026-07-19,sosyal,meta_ads,M-201,Web Sitesi Lead,128071,1435,12201,79
+ADS-0437,2026-07-19,sosyal,meta_ads,M-202,Yeniden Pazarlama,23779,416,3104,28
+ADS-0438,2026-07-19,is_ortakligi,influencer,P-501,Icerik Ureticileri,21695,294,3217,13
+ADS-0439,2026-07-19,is_ortakligi,affiliate,P-502,Ortak Siteler,33224,654,5809,38
+ADS-0440,2026-07-19,sosyal,tiktok_ads,T-301,Web Sitesi Lead,83106,702,3836,23
+ADS-0441,2026-07-19,sosyal,youtube_ads,Y-401,Video Tanitim,53334,290,2493,10
+ADS-0442,2026-07-20,arama,google_ads,G-101,Marka Arama,6169,937,5562,47
+ADS-0443,2026-07-20,arama,google_ads,G-102,Sinav Hazirlik Genel,15799,756,15699,56
+ADS-0444,2026-07-20,arama,google_ads,G-103,Ders Bazli Arama,11160,511,9083,31
+ADS-0445,2026-07-20,sosyal,meta_ads,M-201,Web Sitesi Lead,113070,1263,11684,79
+ADS-0446,2026-07-20,sosyal,meta_ads,M-202,Yeniden Pazarlama,21974,371,2941,23
+ADS-0447,2026-07-20,is_ortakligi,influencer,P-501,Icerik Ureticileri,68161,1058,11244,45
+ADS-0448,2026-07-20,is_ortakligi,affiliate,P-502,Ortak Siteler,31353,574,5153,25
+ADS-0449,2026-07-20,sosyal,tiktok_ads,T-301,Web Sitesi Lead,98660,828,4202,22
+ADS-0450,2026-07-20,sosyal,youtube_ads,Y-401,Video Tanitim,51595,238,2240,10
+ADS-0451,2026-07-21,arama,google_ads,G-101,Marka Arama,5522,794,4824,38
+ADS-0452,2026-07-21,arama,google_ads,G-102,Sinav Hazirlik Genel,16768,700,14109,49
+ADS-0453,2026-07-21,arama,google_ads,G-103,Ders Bazli Arama,10315,549,9530,36
+ADS-0454,2026-07-21,sosyal,meta_ads,M-201,Web Sitesi Lead,94896,1189,10428,64
+ADS-0455,2026-07-21,sosyal,meta_ads,M-202,Yeniden Pazarlama,23760,397,3023,24
+ADS-0456,2026-07-21,is_ortakligi,influencer,P-501,Icerik Ureticileri,17006,276,2932,12
+ADS-0457,2026-07-21,is_ortakligi,affiliate,P-502,Ortak Siteler,29021,551,4717,26
+ADS-0458,2026-07-21,sosyal,tiktok_ads,T-301,Web Sitesi Lead,74973,642,3500,22
+ADS-0459,2026-07-21,sosyal,youtube_ads,Y-401,Video Tanitim,56513,278,2653,11
+ADS-0460,2026-07-22,arama,google_ads,G-101,Marka Arama,5166,776,4775,42
+ADS-0461,2026-07-22,arama,google_ads,G-102,Sinav Hazirlik Genel,18003,833,15044,51
+ADS-0462,2026-07-22,arama,google_ads,G-103,Ders Bazli Arama,10910,526,9030,27
+ADS-0463,2026-07-22,sosyal,meta_ads,M-201,Web Sitesi Lead,89845,1152,10000,53
+ADS-0464,2026-07-22,sosyal,meta_ads,M-202,Yeniden Pazarlama,28303,423,3226,27
+ADS-0465,2026-07-22,is_ortakligi,influencer,P-501,Icerik Ureticileri,20306,280,2580,14
+ADS-0466,2026-07-22,is_ortakligi,affiliate,P-502,Ortak Siteler,21448,437,4028,28
+ADS-0467,2026-07-22,sosyal,tiktok_ads,T-301,Web Sitesi Lead,71823,677,3491,21
+ADS-0468,2026-07-22,sosyal,youtube_ads,Y-401,Video Tanitim,49965,269,2554,9
+ADS-0469,2026-07-23,arama,google_ads,G-101,Marka Arama,6158,802,4935,43
+ADS-0470,2026-07-23,arama,google_ads,G-102,Sinav Hazirlik Genel,15761,717,14651,47
+ADS-0471,2026-07-23,arama,google_ads,G-103,Ders Bazli Arama,9940,513,7985,22
+ADS-0472,2026-07-23,sosyal,meta_ads,M-201,Web Sitesi Lead,108681,1389,11954,66
+ADS-0473,2026-07-23,sosyal,meta_ads,M-202,Yeniden Pazarlama,23011,377,2904,21
+ADS-0474,2026-07-23,is_ortakligi,influencer,P-501,Icerik Ureticileri,21668,305,2838,13
+ADS-0475,2026-07-23,is_ortakligi,affiliate,P-502,Ortak Siteler,33319,614,5191,31
+ADS-0476,2026-07-23,sosyal,tiktok_ads,T-301,Web Sitesi Lead,64131,585,3406,21
+ADS-0477,2026-07-23,sosyal,youtube_ads,Y-401,Video Tanitim,63322,298,2422,10
+ADS-0478,2026-07-24,arama,google_ads,G-101,Marka Arama,7436,1029,5639,37
+ADS-0479,2026-07-24,arama,google_ads,G-102,Sinav Hazirlik Genel,18062,869,15201,51
+ADS-0480,2026-07-24,arama,google_ads,G-103,Ders Bazli Arama,10112,516,8429,30
+ADS-0481,2026-07-24,sosyal,meta_ads,M-201,Web Sitesi Lead,133466,1456,11211,60
+ADS-0482,2026-07-24,sosyal,meta_ads,M-202,Yeniden Pazarlama,28912,430,3444,29
+ADS-0483,2026-07-24,is_ortakligi,influencer,P-501,Icerik Ureticileri,15678,250,2518,11
+ADS-0484,2026-07-24,is_ortakligi,affiliate,P-502,Ortak Siteler,23308,508,4394,25
+ADS-0485,2026-07-24,sosyal,tiktok_ads,T-301,Web Sitesi Lead,80681,679,3924,19
+ADS-0486,2026-07-24,sosyal,youtube_ads,Y-401,Video Tanitim,67055,304,2515,12
+ADS-0487,2026-07-25,arama,google_ads,G-101,Marka Arama,6537,874,5038,45
+ADS-0488,2026-07-25,arama,google_ads,G-102,Sinav Hazirlik Genel,14977,645,13106,40
+ADS-0489,2026-07-25,arama,google_ads,G-103,Ders Bazli Arama,8575,445,7446,23
+ADS-0490,2026-07-25,sosyal,meta_ads,M-201,Web Sitesi Lead,89706,1093,9556,65
+ADS-0491,2026-07-25,sosyal,meta_ads,M-202,Yeniden Pazarlama,22067,320,2488,17
+ADS-0492,2026-07-25,is_ortakligi,influencer,P-501,Icerik Ureticileri,18447,271,2580,10
+ADS-0493,2026-07-25,is_ortakligi,affiliate,P-502,Ortak Siteler,25829,529,4605,31
+ADS-0494,2026-07-25,sosyal,tiktok_ads,T-301,Web Sitesi Lead,54145,526,3098,17
+ADS-0495,2026-07-25,sosyal,youtube_ads,Y-401,Video Tanitim,45356,236,2165,10
+ADS-0496,2026-07-26,arama,google_ads,G-101,Marka Arama,7468,1047,5724,38
+ADS-0497,2026-07-26,arama,google_ads,G-102,Sinav Hazirlik Genel,20906,898,17950,54
+ADS-0498,2026-07-26,arama,google_ads,G-103,Ders Bazli Arama,11690,531,8765,31
+ADS-0499,2026-07-26,sosyal,meta_ads,M-201,Web Sitesi Lead,115421,1459,12777,65
+ADS-0500,2026-07-26,sosyal,meta_ads,M-202,Yeniden Pazarlama,27590,407,3330,27
+ADS-0501,2026-07-26,is_ortakligi,influencer,P-501,Icerik Ureticileri,21402,315,3072,13
+ADS-0502,2026-07-26,is_ortakligi,affiliate,P-502,Ortak Siteler,28833,557,5317,31
+ADS-0503,2026-07-26,sosyal,tiktok_ads,T-301,Web Sitesi Lead,75215,679,3980,25
+ADS-0504,2026-07-26,sosyal,youtube_ads,Y-401,Video Tanitim,65451,343,2807,11
+ADS-0505,2026-07-27,arama,google_ads,G-101,Marka Arama,7126,988,5706,37
+ADS-0506,2026-07-27,arama,google_ads,G-102,Sinav Hazirlik Genel,19629,821,16863,51
+ADS-0507,2026-07-27,arama,google_ads,G-103,Ders Bazli Arama,9892,480,8759,30
+ADS-0508,2026-07-27,sosyal,meta_ads,M-201,Web Sitesi Lead,101511,1252,10466,66
+ADS-0509,2026-07-27,sosyal,meta_ads,M-202,Yeniden Pazarlama,30577,471,3193,29
+ADS-0510,2026-07-27,is_ortakligi,influencer,P-501,Icerik Ureticileri,15786,260,2630,12
+ADS-0511,2026-07-27,is_ortakligi,affiliate,P-502,Ortak Siteler,26809,570,4962,31
+ADS-0512,2026-07-27,sosyal,tiktok_ads,T-301,Web Sitesi Lead,88665,825,4161,21
+ADS-0513,2026-07-27,sosyal,youtube_ads,Y-401,Video Tanitim,62099,294,2594,12
+ADS-0514,2026-07-28,arama,google_ads,G-101,Marka Arama,6658,994,5437,49
+ADS-0515,2026-07-28,arama,google_ads,G-102,Sinav Hazirlik Genel,17667,866,16243,46
+ADS-0516,2026-07-28,arama,google_ads,G-103,Ders Bazli Arama,10870,519,9698,35
+ADS-0517,2026-07-28,sosyal,meta_ads,M-201,Web Sitesi Lead,100039,1231,10461,61
+ADS-0518,2026-07-28,sosyal,meta_ads,M-202,Yeniden Pazarlama,25527,424,2961,22
+ADS-0519,2026-07-28,is_ortakligi,influencer,P-501,Icerik Ureticileri,16204,252,2385,12
+ADS-0520,2026-07-28,is_ortakligi,affiliate,P-502,Ortak Siteler,23245,509,4911,31
+ADS-0521,2026-07-28,sosyal,tiktok_ads,T-301,Web Sitesi Lead,93378,780,4018,26
+ADS-0522,2026-07-28,sosyal,youtube_ads,Y-401,Video Tanitim,50152,269,2285,11
+ADS-0523,2026-07-29,arama,google_ads,G-101,Marka Arama,6511,978,5370,48
+ADS-0524,2026-07-29,arama,google_ads,G-102,Sinav Hazirlik Genel,17145,764,13703,39
+ADS-0525,2026-07-29,arama,google_ads,G-103,Ders Bazli Arama,8719,475,8853,31
+ADS-0526,2026-07-29,sosyal,meta_ads,M-201,Web Sitesi Lead,103543,1356,11045,75
+ADS-0527,2026-07-29,sosyal,meta_ads,M-202,Yeniden Pazarlama,26955,455,3355,32
+ADS-0528,2026-07-29,is_ortakligi,influencer,P-501,Icerik Ureticileri,69982,1082,11573,54
+ADS-0529,2026-07-29,is_ortakligi,affiliate,P-502,Ortak Siteler,28004,540,4503,23
+ADS-0530,2026-07-29,sosyal,tiktok_ads,T-301,Web Sitesi Lead,76640,655,3475,17
+ADS-0531,2026-07-29,sosyal,youtube_ads,Y-401,Video Tanitim,56156,281,2305,10
+ADS-0532,2026-07-30,arama,google_ads,G-101,Marka Arama,5551,795,5112,41
+ADS-0533,2026-07-30,arama,google_ads,G-102,Sinav Hazirlik Genel,18409,750,13828,51
+ADS-0534,2026-07-30,arama,google_ads,G-103,Ders Bazli Arama,9985,513,7984,24
+ADS-0535,2026-07-30,sosyal,meta_ads,M-201,Web Sitesi Lead,118449,1508,12773,80
+ADS-0536,2026-07-30,sosyal,meta_ads,M-202,Yeniden Pazarlama,22335,384,3123,27
+ADS-0537,2026-07-30,is_ortakligi,influencer,P-501,Icerik Ureticileri,18569,293,3145,15
+ADS-0538,2026-07-30,is_ortakligi,affiliate,P-502,Ortak Siteler,22177,417,4086,25
+ADS-0539,2026-07-30,sosyal,tiktok_ads,T-301,Web Sitesi Lead,74379,634,3318,20
+ADS-0540,2026-07-30,sosyal,youtube_ads,Y-401,Video Tanitim,57941,308,2657,9
+ADS-0541,2026-07-31,arama,google_ads,G-101,Marka Arama,7002,973,5848,47
+ADS-0542,2026-07-31,arama,google_ads,G-102,Sinav Hazirlik Genel,21036,947,16379,52
+ADS-0543,2026-07-31,arama,google_ads,G-103,Ders Bazli Arama,11375,603,9977,27
+ADS-0544,2026-07-31,sosyal,meta_ads,M-201,Web Sitesi Lead,103875,1196,10541,67
+ADS-0545,2026-07-31,sosyal,meta_ads,M-202,Yeniden Pazarlama,27330,399,3137,22
+ADS-0546,2026-07-31,is_ortakligi,influencer,P-501,Icerik Ureticileri,19060,279,2560,13
+ADS-0547,2026-07-31,is_ortakligi,affiliate,P-502,Ortak Siteler,22143,484,4197,27
+ADS-0548,2026-07-31,sosyal,tiktok_ads,T-301,Web Sitesi Lead,68655,674,3894,26
+ADS-0549,2026-07-31,sosyal,youtube_ads,Y-401,Video Tanitim,60387,291,2740,11
+ADS-0550,2026-08-01,arama,google_ads,G-101,Marka Arama,6401,945,5545,48
+ADS-0551,2026-08-01,arama,google_ads,G-102,Sinav Hazirlik Genel,16207,722,15094,48
+ADS-0552,2026-08-01,arama,google_ads,G-103,Ders Bazli Arama,9323,469,7410,23
+ADS-0553,2026-08-01,sosyal,meta_ads,M-201,Web Sitesi Lead,122399,1366,11340,74
+ADS-0554,2026-08-01,sosyal,meta_ads,M-202,Yeniden Pazarlama,24822,378,2882,21
+ADS-0555,2026-08-01,is_ortakligi,influencer,P-501,Icerik Ureticileri,14486,233,2396,12
+ADS-0556,2026-08-01,is_ortakligi,affiliate,P-502,Ortak Siteler,19549,398,3753,19
+ADS-0557,2026-08-01,sosyal,tiktok_ads,T-301,Web Sitesi Lead,87029,753,3871,20
+ADS-0558,2026-08-01,sosyal,youtube_ads,Y-401,Video Tanitim,44781,224,2101,9
+ADS-0559,2026-08-02,arama,google_ads,G-101,Marka Arama,6871,962,5875,43
+ADS-0560,2026-08-02,arama,google_ads,G-102,Sinav Hazirlik Genel,22946,1098,20233,65
+ADS-0561,2026-08-02,arama,google_ads,G-103,Ders Bazli Arama,13748,708,10848,40
+ADS-0562,2026-08-02,sosyal,meta_ads,M-201,Web Sitesi Lead,101649,1307,12064,87
+ADS-0563,2026-08-02,sosyal,meta_ads,M-202,Yeniden Pazarlama,37388,541,4309,33
+ADS-0564,2026-08-02,is_ortakligi,influencer,P-501,Icerik Ureticileri,21621,338,3220,16
+ADS-0565,2026-08-02,is_ortakligi,affiliate,P-502,Ortak Siteler,36679,714,6000,34
+ADS-0566,2026-08-02,sosyal,tiktok_ads,T-301,Web Sitesi Lead,81280,677,3863,20
+ADS-0567,2026-08-02,sosyal,youtube_ads,Y-401,Video Tanitim,67164,356,3460,16
+ADS-0568,2026-08-03,arama,google_ads,G-101,Marka Arama,7972,1010,5875,42
+ADS-0569,2026-08-03,arama,google_ads,G-102,Sinav Hazirlik Genel,18930,936,17565,60
+ADS-0570,2026-08-03,arama,google_ads,G-103,Ders Bazli Arama,10072,526,8835,25
+ADS-0571,2026-08-03,sosyal,meta_ads,M-201,Web Sitesi Lead,110363,1434,12322,87
+ADS-0572,2026-08-03,sosyal,meta_ads,M-202,Yeniden Pazarlama,25336,438,3001,28
+ADS-0573,2026-08-03,is_ortakligi,influencer,P-501,Icerik Ureticileri,16462,237,2558,9
+ADS-0574,2026-08-03,is_ortakligi,affiliate,P-502,Ortak Siteler,26006,472,4379,29
+ADS-0575,2026-08-03,sosyal,tiktok_ads,T-301,Web Sitesi Lead,79528,780,4486,28
+ADS-0576,2026-08-03,sosyal,youtube_ads,Y-401,Video Tanitim,52146,267,2491,9
+ADS-0577,2026-08-04,arama,google_ads,G-101,Marka Arama,7309,1006,5557,41
+ADS-0578,2026-08-04,arama,google_ads,G-102,Sinav Hazirlik Genel,18319,781,15665,49
+ADS-0579,2026-08-04,arama,google_ads,G-103,Ders Bazli Arama,11588,539,9404,29
+ADS-0580,2026-08-04,sosyal,meta_ads,M-201,Web Sitesi Lead,119680,1413,12593,72
+ADS-0581,2026-08-04,sosyal,meta_ads,M-202,Yeniden Pazarlama,27410,406,3012,29
+ADS-0582,2026-08-04,is_ortakligi,influencer,P-501,Icerik Ureticileri,17599,278,2587,13
+ADS-0583,2026-08-04,is_ortakligi,affiliate,P-502,Ortak Siteler,24234,461,4464,24
+ADS-0584,2026-08-04,sosyal,tiktok_ads,T-301,Web Sitesi Lead,68712,605,3629,24
+ADS-0585,2026-08-04,sosyal,youtube_ads,Y-401,Video Tanitim,69809,367,3048,13
+ADS-0586,2026-08-05,arama,google_ads,G-101,Marka Arama,6716,868,5689,48
+ADS-0587,2026-08-05,arama,google_ads,G-102,Sinav Hazirlik Genel,18541,849,17139,62
+ADS-0588,2026-08-05,arama,google_ads,G-103,Ders Bazli Arama,10180,528,8819,26
+ADS-0589,2026-08-05,sosyal,meta_ads,M-201,Web Sitesi Lead,118230,1395,11437,64
+ADS-0590,2026-08-05,sosyal,meta_ads,M-202,Yeniden Pazarlama,22048,376,3048,28
+ADS-0591,2026-08-05,is_ortakligi,influencer,P-501,Icerik Ureticileri,16524,263,2836,13
+ADS-0592,2026-08-05,is_ortakligi,affiliate,P-502,Ortak Siteler,28800,524,4750,30
+ADS-0593,2026-08-05,sosyal,tiktok_ads,T-301,Web Sitesi Lead,72682,715,4321,28
+ADS-0594,2026-08-05,sosyal,youtube_ads,Y-401,Video Tanitim,53789,295,2485,9
+ADS-0595,2026-08-06,arama,google_ads,G-101,Marka Arama,6094,792,5169,41
+ADS-0596,2026-08-06,arama,google_ads,G-102,Sinav Hazirlik Genel,16973,796,14676,47
+ADS-0597,2026-08-06,arama,google_ads,G-103,Ders Bazli Arama,10727,492,8971,31
+ADS-0598,2026-08-06,sosyal,meta_ads,M-201,Web Sitesi Lead,113614,1301,11548,83
+ADS-0599,2026-08-06,sosyal,meta_ads,M-202,Yeniden Pazarlama,35153,511,3700,27
+ADS-0600,2026-08-06,is_ortakligi,influencer,P-501,Icerik Ureticileri,16601,254,2696,12
+ADS-0601,2026-08-06,is_ortakligi,affiliate,P-502,Ortak Siteler,24312,502,4968,31
+ADS-0602,2026-08-06,sosyal,tiktok_ads,T-301,Web Sitesi Lead,93203,856,4267,23
+ADS-0603,2026-08-06,sosyal,youtube_ads,Y-401,Video Tanitim,46718,248,2442,12
+ADS-0604,2026-08-07,arama,google_ads,G-101,Marka Arama,6710,931,5377,40
+ADS-0605,2026-08-07,arama,google_ads,G-102,Sinav Hazirlik Genel,18193,764,14905,40
+ADS-0606,2026-08-07,arama,google_ads,G-103,Ders Bazli Arama,12756,670,10475,31
+ADS-0607,2026-08-07,sosyal,meta_ads,M-201,Web Sitesi Lead,134419,1572,12236,73
+ADS-0608,2026-08-07,sosyal,meta_ads,M-202,Yeniden Pazarlama,26912,402,2992,29
+ADS-0609,2026-08-07,is_ortakligi,influencer,P-501,Icerik Ureticileri,18723,291,2999,11
+ADS-0610,2026-08-07,is_ortakligi,affiliate,P-502,Ortak Siteler,32358,585,5428,30
+ADS-0611,2026-08-07,sosyal,tiktok_ads,T-301,Web Sitesi Lead,64421,634,3778,18
+ADS-0612,2026-08-07,sosyal,youtube_ads,Y-401,Video Tanitim,61543,303,2522,10
+ADS-0613,2026-08-08,arama,google_ads,G-101,Marka Arama,6773,945,5336,43
+ADS-0614,2026-08-08,arama,google_ads,G-102,Sinav Hazirlik Genel,17469,740,13050,35
+ADS-0615,2026-08-08,arama,google_ads,G-103,Ders Bazli Arama,9541,466,8059,27
+ADS-0616,2026-08-08,sosyal,meta_ads,M-201,Web Sitesi Lead,89243,1157,9841,73
+ADS-0617,2026-08-08,sosyal,meta_ads,M-202,Yeniden Pazarlama,23489,400,3045,25
+ADS-0618,2026-08-08,is_ortakligi,influencer,P-501,Icerik Ureticileri,14419,223,2331,9
+ADS-0619,2026-08-08,is_ortakligi,affiliate,P-502,Ortak Siteler,23084,454,4238,27
+ADS-0620,2026-08-08,sosyal,tiktok_ads,T-301,Web Sitesi Lead,80171,731,3795,23
+ADS-0621,2026-08-08,sosyal,youtube_ads,Y-401,Video Tanitim,45386,224,2209,9
+ADS-0622,2026-08-09,arama,google_ads,G-101,Marka Arama,7326,1013,6052,42
+ADS-0623,2026-08-09,arama,google_ads,G-102,Sinav Hazirlik Genel,23956,983,17586,62
+ADS-0624,2026-08-09,arama,google_ads,G-103,Ders Bazli Arama,12275,591,10979,38
+ADS-0625,2026-08-09,sosyal,meta_ads,M-201,Web Sitesi Lead,146500,1865,14839,106
+ADS-0626,2026-08-09,sosyal,meta_ads,M-202,Yeniden Pazarlama,35117,509,3734,27
+ADS-0627,2026-08-09,is_ortakligi,influencer,P-501,Icerik Ureticileri,21921,313,3445,17
+ADS-0628,2026-08-09,is_ortakligi,affiliate,P-502,Ortak Siteler,29174,589,5178,29
+ADS-0629,2026-08-09,sosyal,tiktok_ads,T-301,Web Sitesi Lead,96850,809,4838,32
+ADS-0630,2026-08-09,sosyal,youtube_ads,Y-401,Video Tanitim,63972,328,3248,13
+ADS-0631,2026-08-10,arama,google_ads,G-101,Marka Arama,5907,797,4968,42
+ADS-0632,2026-08-10,arama,google_ads,G-102,Sinav Hazirlik Genel,19080,821,15133,45
+ADS-0633,2026-08-10,arama,google_ads,G-103,Ders Bazli Arama,12958,619,9771,26
+ADS-0634,2026-08-10,sosyal,meta_ads,M-201,Web Sitesi Lead,100995,1322,12321,67
+ADS-0635,2026-08-10,sosyal,meta_ads,M-202,Yeniden Pazarlama,33037,494,3838,30
+ADS-0636,2026-08-10,is_ortakligi,influencer,P-501,Icerik Ureticileri,22025,323,3178,13
+ADS-0637,2026-08-10,is_ortakligi,affiliate,P-502,Ortak Siteler,31001,577,5168,27
+ADS-0638,2026-08-10,sosyal,tiktok_ads,T-301,Web Sitesi Lead,72816,621,3581,23
+ADS-0639,2026-08-10,sosyal,youtube_ads,Y-401,Video Tanitim,63894,304,2919,12
+ADS-0640,2026-08-11,arama,google_ads,G-101,Marka Arama,6618,984,5670,42
+ADS-0641,2026-08-11,arama,google_ads,G-102,Sinav Hazirlik Genel,21054,914,17506,51
+ADS-0642,2026-08-11,arama,google_ads,G-103,Ders Bazli Arama,12130,613,9554,31
+ADS-0643,2026-08-11,sosyal,meta_ads,M-201,Web Sitesi Lead,127725,1522,11824,85
+ADS-0644,2026-08-11,sosyal,meta_ads,M-202,Yeniden Pazarlama,29669,445,3146,26
+ADS-0645,2026-08-11,is_ortakligi,influencer,P-501,Icerik Ureticileri,75844,1185,10749,55
+ADS-0646,2026-08-11,is_ortakligi,affiliate,P-502,Ortak Siteler,27386,562,5254,30
+ADS-0647,2026-08-11,sosyal,tiktok_ads,T-301,Web Sitesi Lead,79741,670,4041,27
+ADS-0648,2026-08-11,sosyal,youtube_ads,Y-401,Video Tanitim,55410,300,2925,11
+ADS-0649,2026-08-12,arama,google_ads,G-101,Marka Arama,6890,1032,5714,44
+ADS-0650,2026-08-12,arama,google_ads,G-102,Sinav Hazirlik Genel,19534,842,16657,54
+ADS-0651,2026-08-12,arama,google_ads,G-103,Ders Bazli Arama,10357,529,9173,26
+ADS-0652,2026-08-12,sosyal,meta_ads,M-201,Web Sitesi Lead,121379,1557,12656,76
+ADS-0653,2026-08-12,sosyal,meta_ads,M-202,Yeniden Pazarlama,25657,442,3169,27
+ADS-0654,2026-08-12,is_ortakligi,influencer,P-501,Icerik Ureticileri,19119,269,2729,13
+ADS-0655,2026-08-12,is_ortakligi,affiliate,P-502,Ortak Siteler,27220,562,4857,30
+ADS-0656,2026-08-12,sosyal,tiktok_ads,T-301,Web Sitesi Lead,87412,722,4276,28
+ADS-0657,2026-08-12,sosyal,youtube_ads,Y-401,Video Tanitim,63828,312,2568,10
+ADS-0658,2026-08-13,arama,google_ads,G-101,Marka Arama,6298,913,5642,35
+ADS-0659,2026-08-13,arama,google_ads,G-102,Sinav Hazirlik Genel,18581,896,16227,46
+ADS-0660,2026-08-13,arama,google_ads,G-103,Ders Bazli Arama,10828,562,10084,29
+ADS-0661,2026-08-13,sosyal,meta_ads,M-201,Web Sitesi Lead,134076,1626,13340,73
+ADS-0662,2026-08-13,sosyal,meta_ads,M-202,Yeniden Pazarlama,28874,473,3220,30
+ADS-0663,2026-08-13,is_ortakligi,influencer,P-501,Icerik Ureticileri,17505,248,2588,11
+ADS-0664,2026-08-13,is_ortakligi,affiliate,P-502,Ortak Siteler,28512,544,5052,27
+ADS-0665,2026-08-13,sosyal,tiktok_ads,T-301,Web Sitesi Lead,78375,725,4157,28
+ADS-0666,2026-08-13,sosyal,youtube_ads,Y-401,Video Tanitim,60711,293,2580,9
+ADS-0667,2026-08-14,arama,google_ads,G-101,Marka Arama,6812,1046,5854,47
+ADS-0668,2026-08-14,arama,google_ads,G-102,Sinav Hazirlik Genel,15360,716,14923,47
+ADS-0669,2026-08-14,arama,google_ads,G-103,Ders Bazli Arama,8937,461,8380,29
+ADS-0670,2026-08-14,sosyal,meta_ads,M-201,Web Sitesi Lead,148206,1672,12815,90
+ADS-0671,2026-08-14,sosyal,meta_ads,M-202,Yeniden Pazarlama,33693,517,3682,29
+ADS-0672,2026-08-14,is_ortakligi,influencer,P-501,Icerik Ureticileri,74174,1176,11841,50
+ADS-0673,2026-08-14,is_ortakligi,affiliate,P-502,Ortak Siteler,25986,482,4432,30
+ADS-0674,2026-08-14,sosyal,tiktok_ads,T-301,Web Sitesi Lead,83334,742,4395,25
+ADS-0675,2026-08-14,sosyal,youtube_ads,Y-401,Video Tanitim,59700,296,2546,12
+ADS-0676,2026-08-15,arama,google_ads,G-101,Marka Arama,6670,873,4971,39
+ADS-0677,2026-08-15,arama,google_ads,G-102,Sinav Hazirlik Genel,16475,810,14138,49
+ADS-0678,2026-08-15,arama,google_ads,G-103,Ders Bazli Arama,9148,459,7496,20
+ADS-0679,2026-08-15,sosyal,meta_ads,M-201,Web Sitesi Lead,94975,1095,9430,63
+ADS-0680,2026-08-15,sosyal,meta_ads,M-202,Yeniden Pazarlama,26482,428,3157,32
+ADS-0681,2026-08-15,is_ortakligi,influencer,P-501,Icerik Ureticileri,13793,214,2318,10
+ADS-0682,2026-08-15,is_ortakligi,affiliate,P-502,Ortak Siteler,25190,464,4450,25
+ADS-0683,2026-08-15,sosyal,tiktok_ads,T-301,Web Sitesi Lead,67141,574,3008,20
+ADS-0684,2026-08-15,sosyal,youtube_ads,Y-401,Video Tanitim,41426,219,2114,10
+ADS-0685,2026-08-16,arama,google_ads,G-101,Marka Arama,8872,1257,7030,49
+ADS-0686,2026-08-16,arama,google_ads,G-102,Sinav Hazirlik Genel,17327,845,16963,59
+ADS-0687,2026-08-16,arama,google_ads,G-103,Ders Bazli Arama,12977,681,11598,40
+ADS-0688,2026-08-16,sosyal,meta_ads,M-201,Web Sitesi Lead,139003,1656,14421,80
+ADS-0689,2026-08-16,sosyal,meta_ads,M-202,Yeniden Pazarlama,38770,593,4054,29
+ADS-0690,2026-08-16,is_ortakligi,influencer,P-501,Icerik Ureticileri,22013,353,3532,14
+ADS-0691,2026-08-16,is_ortakligi,affiliate,P-502,Ortak Siteler,27070,500,4701,26
+ADS-0692,2026-08-16,sosyal,tiktok_ads,T-301,Web Sitesi Lead,108269,927,4659,26
+ADS-0693,2026-08-16,sosyal,youtube_ads,Y-401,Video Tanitim,67894,341,3140,11
+ADS-0694,2026-08-17,arama,google_ads,G-101,Marka Arama,6348,841,5511,43
+ADS-0695,2026-08-17,arama,google_ads,G-102,Sinav Hazirlik Genel,17100,826,17237,56
+ADS-0696,2026-08-17,arama,google_ads,G-103,Ders Bazli Arama,12778,582,9485,34
+ADS-0697,2026-08-17,sosyal,meta_ads,M-201,Web Sitesi Lead,125166,1500,12982,83
+ADS-0698,2026-08-17,sosyal,meta_ads,M-202,Yeniden Pazarlama,30788,463,3223,27
+ADS-0699,2026-08-17,is_ortakligi,influencer,P-501,Icerik Ureticileri,16554,267,2847,12
+ADS-0700,2026-08-17,is_ortakligi,affiliate,P-502,Ortak Siteler,29851,550,4564,30
+ADS-0701,2026-08-17,sosyal,tiktok_ads,T-301,Web Sitesi Lead,107871,874,4432,22
+ADS-0702,2026-08-17,sosyal,youtube_ads,Y-401,Video Tanitim,69184,340,3010,12
+ADS-0703,2026-08-18,arama,google_ads,G-101,Marka Arama,7639,1002,5896,36
+ADS-0704,2026-08-18,arama,google_ads,G-102,Sinav Hazirlik Genel,20623,996,17506,48
+ADS-0705,2026-08-18,arama,google_ads,G-103,Ders Bazli Arama,8580,468,8584,32
+ADS-0706,2026-08-18,sosyal,meta_ads,M-201,Web Sitesi Lead,132487,1493,13380,83
+ADS-0707,2026-08-18,sosyal,meta_ads,M-202,Yeniden Pazarlama,24499,394,3179,27
+ADS-0708,2026-08-18,is_ortakligi,influencer,P-501,Icerik Ureticileri,23563,325,3047,14
+ADS-0709,2026-08-18,is_ortakligi,affiliate,P-502,Ortak Siteler,32874,618,5230,33
+ADS-0710,2026-08-18,sosyal,tiktok_ads,T-301,Web Sitesi Lead,79205,746,4009,22
+ADS-0711,2026-08-18,sosyal,youtube_ads,Y-401,Video Tanitim,58373,297,2482,11
+ADS-0712,2026-08-19,arama,google_ads,G-101,Marka Arama,6430,888,5475,47
+ADS-0713,2026-08-19,arama,google_ads,G-102,Sinav Hazirlik Genel,20425,958,17282,48
+ADS-0714,2026-08-19,arama,google_ads,G-103,Ders Bazli Arama,13463,621,10554,33
+ADS-0715,2026-08-19,sosyal,meta_ads,M-201,Web Sitesi Lead,92197,1164,10687,70
+ADS-0716,2026-08-19,sosyal,meta_ads,M-202,Yeniden Pazarlama,22927,389,2992,28
+ADS-0717,2026-08-19,is_ortakligi,influencer,P-501,Icerik Ureticileri,23816,340,3143,15
+ADS-0718,2026-08-19,is_ortakligi,affiliate,P-502,Ortak Siteler,25681,516,4421,25
+ADS-0719,2026-08-19,sosyal,tiktok_ads,T-301,Web Sitesi Lead,68715,666,4008,20
+ADS-0720,2026-08-19,sosyal,youtube_ads,Y-401,Video Tanitim,51290,279,2641,13
+ADS-0721,2026-08-20,arama,google_ads,G-101,Marka Arama,6739,965,5245,41
+ADS-0722,2026-08-20,arama,google_ads,G-102,Sinav Hazirlik Genel,19745,935,18931,67
+ADS-0723,2026-08-20,arama,google_ads,G-103,Ders Bazli Arama,10895,555,9436,26
+ADS-0724,2026-08-20,sosyal,meta_ads,M-201,Web Sitesi Lead,123621,1337,10784,72
+ADS-0725,2026-08-20,sosyal,meta_ads,M-202,Yeniden Pazarlama,22316,392,3113,24
+ADS-0726,2026-08-20,is_ortakligi,influencer,P-501,Icerik Ureticileri,66250,1046,11110,47
+ADS-0727,2026-08-20,is_ortakligi,affiliate,P-502,Ortak Siteler,29692,618,5234,36
+ADS-0728,2026-08-20,sosyal,tiktok_ads,T-301,Web Sitesi Lead,74587,655,3595,18
+ADS-0729,2026-08-20,sosyal,youtube_ads,Y-401,Video Tanitim,54517,276,2693,12
+ADS-0730,2026-08-21,arama,google_ads,G-101,Marka Arama,7308,1042,5871,41
+ADS-0731,2026-08-21,arama,google_ads,G-102,Sinav Hazirlik Genel,19085,857,16862,60
+ADS-0732,2026-08-21,arama,google_ads,G-103,Ders Bazli Arama,8818,483,8252,22
+ADS-0733,2026-08-21,sosyal,meta_ads,M-201,Web Sitesi Lead,126241,1434,11973,74
+ADS-0734,2026-08-21,sosyal,meta_ads,M-202,Yeniden Pazarlama,29712,462,3662,31
+ADS-0735,2026-08-21,is_ortakligi,influencer,P-501,Icerik Ureticileri,17182,267,2503,9
+ADS-0736,2026-08-21,is_ortakligi,affiliate,P-502,Ortak Siteler,31006,563,4859,34
+ADS-0737,2026-08-21,sosyal,tiktok_ads,T-301,Web Sitesi Lead,97434,807,4477,30
+ADS-0738,2026-08-21,sosyal,youtube_ads,Y-401,Video Tanitim,65398,313,2590,11
+ADS-0739,2026-08-22,arama,google_ads,G-101,Marka Arama,6244,910,5340,43
+ADS-0740,2026-08-22,arama,google_ads,G-102,Sinav Hazirlik Genel,17592,755,14571,44
+ADS-0741,2026-08-22,arama,google_ads,G-103,Ders Bazli Arama,9404,511,9525,29
+ADS-0742,2026-08-22,sosyal,meta_ads,M-201,Web Sitesi Lead,100351,1286,10593,63
+ADS-0743,2026-08-22,sosyal,meta_ads,M-202,Yeniden Pazarlama,25328,404,3059,29
+ADS-0744,2026-08-22,is_ortakligi,influencer,P-501,Icerik Ureticileri,19538,269,2603,12
+ADS-0745,2026-08-22,is_ortakligi,affiliate,P-502,Ortak Siteler,27190,512,4605,26
+ADS-0746,2026-08-22,sosyal,tiktok_ads,T-301,Web Sitesi Lead,72499,700,3836,25
+ADS-0747,2026-08-22,sosyal,youtube_ads,Y-401,Video Tanitim,57599,279,2528,12
+ADS-0748,2026-08-23,arama,google_ads,G-101,Marka Arama,8132,1196,6755,58
+ADS-0749,2026-08-23,arama,google_ads,G-102,Sinav Hazirlik Genel,20104,896,16726,60
+ADS-0750,2026-08-23,arama,google_ads,G-103,Ders Bazli Arama,11659,625,9849,34
+ADS-0751,2026-08-23,sosyal,meta_ads,M-201,Web Sitesi Lead,117716,1540,14077,79
+ADS-0752,2026-08-23,sosyal,meta_ads,M-202,Yeniden Pazarlama,26425,423,3437,26
+ADS-0753,2026-08-23,is_ortakligi,influencer,P-501,Icerik Ureticileri,23327,367,3562,17
+ADS-0754,2026-08-23,is_ortakligi,affiliate,P-502,Ortak Siteler,25566,494,4829,33
+ADS-0755,2026-08-23,sosyal,tiktok_ads,T-301,Web Sitesi Lead,83218,777,4402,30
+ADS-0756,2026-08-23,sosyal,youtube_ads,Y-401,Video Tanitim,73315,358,3165,15
+ADS-0757,2026-08-24,arama,google_ads,G-101,Marka Arama,6669,852,5429,39
+ADS-0758,2026-08-24,arama,google_ads,G-102,Sinav Hazirlik Genel,16666,807,15745,42
+ADS-0759,2026-08-24,arama,google_ads,G-103,Ders Bazli Arama,12044,586,10100,28
+ADS-0760,2026-08-24,sosyal,meta_ads,M-201,Web Sitesi Lead,121914,1509,11546,77
+ADS-0761,2026-08-24,sosyal,meta_ads,M-202,Yeniden Pazarlama,28046,420,3077,22
+ADS-0762,2026-08-24,is_ortakligi,influencer,P-501,Icerik Ureticileri,18091,287,2761,14
+ADS-0763,2026-08-24,is_ortakligi,affiliate,P-502,Ortak Siteler,30020,621,5030,29
+ADS-0764,2026-08-24,sosyal,tiktok_ads,T-301,Web Sitesi Lead,88307,727,3728,23
+ADS-0765,2026-08-24,sosyal,youtube_ads,Y-401,Video Tanitim,54806,280,2517,10
+ADS-0766,2026-08-25,arama,google_ads,G-101,Marka Arama,6701,1008,5569,34
+ADS-0767,2026-08-25,arama,google_ads,G-102,Sinav Hazirlik Genel,20780,938,16379,57
+ADS-0768,2026-08-25,arama,google_ads,G-103,Ders Bazli Arama,9273,488,8604,26
+ADS-0769,2026-08-25,sosyal,meta_ads,M-201,Web Sitesi Lead,114146,1432,13023,92
+ADS-0770,2026-08-25,sosyal,meta_ads,M-202,Yeniden Pazarlama,30793,465,3364,32
+ADS-0771,2026-08-25,is_ortakligi,influencer,P-501,Icerik Ureticileri,23177,331,3200,13
+ADS-0772,2026-08-25,is_ortakligi,affiliate,P-502,Ortak Siteler,24366,520,5056,27
+ADS-0773,2026-08-25,sosyal,tiktok_ads,T-301,Web Sitesi Lead,77397,668,3928,20
+ADS-0774,2026-08-25,sosyal,youtube_ads,Y-401,Video Tanitim,61147,292,2383,10
+ADS-0775,2026-08-26,arama,google_ads,G-101,Marka Arama,7600,1027,5779,39
+ADS-0776,2026-08-26,arama,google_ads,G-102,Sinav Hazirlik Genel,16351,800,14531,47
+ADS-0777,2026-08-26,arama,google_ads,G-103,Ders Bazli Arama,10227,539,9996,37
+ADS-0778,2026-08-26,sosyal,meta_ads,M-201,Web Sitesi Lead,137762,1663,13019,76
+ADS-0779,2026-08-26,sosyal,meta_ads,M-202,Yeniden Pazarlama,24214,409,3307,33
+ADS-0780,2026-08-26,is_ortakligi,influencer,P-501,Icerik Ureticileri,19684,316,3034,14
+ADS-0781,2026-08-26,is_ortakligi,affiliate,P-502,Ortak Siteler,27424,510,4742,33
+ADS-0782,2026-08-26,sosyal,tiktok_ads,T-301,Web Sitesi Lead,67054,658,3487,24
+ADS-0783,2026-08-26,sosyal,youtube_ads,Y-401,Video Tanitim,58332,298,2495,12
+ADS-0784,2026-08-27,arama,google_ads,G-101,Marka Arama,6517,869,5168,38
+ADS-0785,2026-08-27,arama,google_ads,G-102,Sinav Hazirlik Genel,17573,862,15951,60
+ADS-0786,2026-08-27,arama,google_ads,G-103,Ders Bazli Arama,12370,565,8677,24
+ADS-0787,2026-08-27,sosyal,meta_ads,M-201,Web Sitesi Lead,112930,1353,10897,71
+ADS-0788,2026-08-27,sosyal,meta_ads,M-202,Yeniden Pazarlama,28567,502,3430,26
+ADS-0789,2026-08-27,is_ortakligi,influencer,P-501,Icerik Ureticileri,17454,281,2790,13
+ADS-0790,2026-08-27,is_ortakligi,affiliate,P-502,Ortak Siteler,33272,667,5508,38
+ADS-0791,2026-08-27,sosyal,tiktok_ads,T-301,Web Sitesi Lead,86127,724,3644,23
+ADS-0792,2026-08-27,sosyal,youtube_ads,Y-401,Video Tanitim,61030,277,2588,11
+ADS-0793,2026-08-28,arama,google_ads,G-101,Marka Arama,6422,904,5818,43
+ADS-0794,2026-08-28,arama,google_ads,G-102,Sinav Hazirlik Genel,19273,781,14326,39
+ADS-0795,2026-08-28,arama,google_ads,G-103,Ders Bazli Arama,14626,664,10756,38
+ADS-0796,2026-08-28,sosyal,meta_ads,M-201,Web Sitesi Lead,126206,1665,12907,70
+ADS-0797,2026-08-28,sosyal,meta_ads,M-202,Yeniden Pazarlama,30201,509,3838,37
+ADS-0798,2026-08-28,is_ortakligi,influencer,P-501,Icerik Ureticileri,17694,289,2940,12
+ADS-0799,2026-08-28,is_ortakligi,affiliate,P-502,Ortak Siteler,27221,501,4714,27
+ADS-0800,2026-08-28,sosyal,tiktok_ads,T-301,Web Sitesi Lead,71781,676,3628,24
+ADS-0801,2026-08-28,sosyal,youtube_ads,Y-401,Video Tanitim,51744,250,2427,12
+ADS-0802,2026-08-29,arama,google_ads,G-101,Marka Arama,5907,843,5198,39
+ADS-0803,2026-08-29,arama,google_ads,G-102,Sinav Hazirlik Genel,13908,655,13127,47
+ADS-0804,2026-08-29,arama,google_ads,G-103,Ders Bazli Arama,9642,510,7908,28
+ADS-0805,2026-08-29,sosyal,meta_ads,M-201,Web Sitesi Lead,116118,1280,11339,83
+ADS-0806,2026-08-29,sosyal,meta_ads,M-202,Yeniden Pazarlama,19010,333,2744,23
+ADS-0807,2026-08-29,is_ortakligi,influencer,P-501,Icerik Ureticileri,18864,305,2789,11
+ADS-0808,2026-08-29,is_ortakligi,affiliate,P-502,Ortak Siteler,23039,436,3734,20
+ADS-0809,2026-08-29,sosyal,tiktok_ads,T-301,Web Sitesi Lead,64734,629,3492,23
+ADS-0810,2026-08-29,sosyal,youtube_ads,Y-401,Video Tanitim,59286,311,2651,11
+ADS-0811,2026-08-30,arama,google_ads,G-101,Marka Arama,7723,1100,6744,51
+ADS-0812,2026-08-30,arama,google_ads,G-102,Sinav Hazirlik Genel,22812,1018,20241,71
+ADS-0813,2026-08-30,arama,google_ads,G-103,Ders Bazli Arama,12830,658,11209,31
+ADS-0814,2026-08-30,sosyal,meta_ads,M-201,Web Sitesi Lead,103679,1343,12375,73
+ADS-0815,2026-08-30,sosyal,meta_ads,M-202,Yeniden Pazarlama,31633,522,3600,32
+ADS-0816,2026-08-30,is_ortakligi,influencer,P-501,Icerik Ureticileri,21053,339,3388,13
+ADS-0817,2026-08-30,is_ortakligi,affiliate,P-502,Ortak Siteler,26376,506,4999,32
+ADS-0818,2026-08-30,sosyal,tiktok_ads,T-301,Web Sitesi Lead,81904,751,3795,20
+ADS-0819,2026-08-30,sosyal,youtube_ads,Y-401,Video Tanitim,55401,299,2913,10
+ADS-0820,2026-08-31,arama,google_ads,G-101,Marka Arama,5632,843,4906,35
+ADS-0821,2026-08-31,arama,google_ads,G-102,Sinav Hazirlik Genel,21864,956,18763,56
+ADS-0822,2026-08-31,arama,google_ads,G-103,Ders Bazli Arama,10681,525,8923,34
+ADS-0823,2026-08-31,sosyal,meta_ads,M-201,Web Sitesi Lead,129066,1611,13744,89
+ADS-0824,2026-08-31,sosyal,meta_ads,M-202,Yeniden Pazarlama,26099,444,3173,29
+ADS-0825,2026-08-31,is_ortakligi,influencer,P-501,Icerik Ureticileri,74262,1069,10433,54
+ADS-0826,2026-08-31,is_ortakligi,affiliate,P-502,Ortak Siteler,28588,526,4700,24
+ADS-0827,2026-08-31,sosyal,tiktok_ads,T-301,Web Sitesi Lead,87190,782,4399,27
+ADS-0828,2026-08-31,sosyal,youtube_ads,Y-401,Video Tanitim,61684,328,2669,13
+ADS-0829,2026-09-01,arama,google_ads,G-101,Marka Arama,6864,992,5471,48
+ADS-0830,2026-09-01,arama,google_ads,G-102,Sinav Hazirlik Genel,20550,886,17250,54
+ADS-0831,2026-09-01,arama,google_ads,G-103,Ders Bazli Arama,11728,573,10611,32
+ADS-0832,2026-09-01,sosyal,meta_ads,M-201,Web Sitesi Lead,130961,1549,12685,69
+ADS-0833,2026-09-01,sosyal,meta_ads,M-202,Yeniden Pazarlama,27252,476,3339,29
+ADS-0834,2026-09-01,is_ortakligi,influencer,P-501,Icerik Ureticileri,20989,305,3258,13
+ADS-0835,2026-09-01,is_ortakligi,affiliate,P-502,Ortak Siteler,27283,579,5482,38
+ADS-0836,2026-09-01,sosyal,tiktok_ads,T-301,Web Sitesi Lead,85087,769,4325,24
+ADS-0837,2026-09-01,sosyal,youtube_ads,Y-401,Video Tanitim,57543,269,2509,9
+ADS-0838,2026-09-02,arama,google_ads,G-101,Marka Arama,6781,920,5243,35
+ADS-0839,2026-09-02,arama,google_ads,G-102,Sinav Hazirlik Genel,21138,984,18115,57
+ADS-0840,2026-09-02,arama,google_ads,G-103,Ders Bazli Arama,12754,610,10451,37
+ADS-0841,2026-09-02,sosyal,meta_ads,M-201,Web Sitesi Lead,156530,1783,13657,76
+ADS-0842,2026-09-02,sosyal,meta_ads,M-202,Yeniden Pazarlama,29129,472,3611,31
+ADS-0843,2026-09-02,is_ortakligi,influencer,P-501,Icerik Ureticileri,20111,272,2705,14
+ADS-0844,2026-09-02,is_ortakligi,affiliate,P-502,Ortak Siteler,26849,504,4478,25
+ADS-0845,2026-09-02,sosyal,tiktok_ads,T-301,Web Sitesi Lead,76509,702,4027,22
+ADS-0846,2026-09-02,sosyal,youtube_ads,Y-401,Video Tanitim,50402,262,2580,9
+ADS-0847,2026-09-03,arama,google_ads,G-101,Marka Arama,6668,912,5666,41
+ADS-0848,2026-09-03,arama,google_ads,G-102,Sinav Hazirlik Genel,15491,718,14964,54
+ADS-0849,2026-09-03,arama,google_ads,G-103,Ders Bazli Arama,10973,584,10753,32
+ADS-0850,2026-09-03,sosyal,meta_ads,M-201,Web Sitesi Lead,128503,1616,12974,90
+ADS-0851,2026-09-03,sosyal,meta_ads,M-202,Yeniden Pazarlama,28080,469,3180,29
+ADS-0852,2026-09-03,is_ortakligi,influencer,P-501,Icerik Ureticileri,17380,284,3077,12
+ADS-0853,2026-09-03,is_ortakligi,affiliate,P-502,Ortak Siteler,27788,540,5047,27
+ADS-0854,2026-09-03,sosyal,tiktok_ads,T-301,Web Sitesi Lead,83539,800,4790,27
+ADS-0855,2026-09-03,sosyal,youtube_ads,Y-401,Video Tanitim,54922,285,2541,11
+ADS-0856,2026-09-04,arama,google_ads,G-101,Marka Arama,7195,1019,6527,51
+ADS-0857,2026-09-04,arama,google_ads,G-102,Sinav Hazirlik Genel,16631,749,15532,43
+ADS-0858,2026-09-04,arama,google_ads,G-103,Ders Bazli Arama,11560,613,10167,29
+ADS-0859,2026-09-04,sosyal,meta_ads,M-201,Web Sitesi Lead,122657,1572,13191,73
+ADS-0860,2026-09-04,sosyal,meta_ads,M-202,Yeniden Pazarlama,29464,451,3491,30
+ADS-0861,2026-09-04,is_ortakligi,influencer,P-501,Icerik Ureticileri,23656,320,3185,15
+ADS-0862,2026-09-04,is_ortakligi,affiliate,P-502,Ortak Siteler,25840,558,4651,30
+ADS-0863,2026-09-04,sosyal,tiktok_ads,T-301,Web Sitesi Lead,81326,723,4089,26
+ADS-0864,2026-09-04,sosyal,youtube_ads,Y-401,Video Tanitim,78331,369,2999,11
+ADS-0865,2026-09-05,arama,google_ads,G-101,Marka Arama,5975,762,5019,42
+ADS-0866,2026-09-05,arama,google_ads,G-102,Sinav Hazirlik Genel,15829,687,13568,44
+ADS-0867,2026-09-05,arama,google_ads,G-103,Ders Bazli Arama,11884,540,9087,26
+ADS-0868,2026-09-05,sosyal,meta_ads,M-201,Web Sitesi Lead,104386,1311,10330,57
+ADS-0869,2026-09-05,sosyal,meta_ads,M-202,Yeniden Pazarlama,25509,404,2781,21
+ADS-0870,2026-09-05,is_ortakligi,influencer,P-501,Icerik Ureticileri,19195,276,2725,14
+ADS-0871,2026-09-05,is_ortakligi,affiliate,P-502,Ortak Siteler,27696,547,4907,29
+ADS-0872,2026-09-05,sosyal,tiktok_ads,T-301,Web Sitesi Lead,88232,819,4235,27
+ADS-0873,2026-09-05,sosyal,youtube_ads,Y-401,Video Tanitim,65694,317,2896,10
+ADS-0874,2026-09-06,arama,google_ads,G-101,Marka Arama,8934,1165,7192,58
+ADS-0875,2026-09-06,arama,google_ads,G-102,Sinav Hazirlik Genel,26586,1161,20368,69
+ADS-0876,2026-09-06,arama,google_ads,G-103,Ders Bazli Arama,14065,660,12109,33
+ADS-0877,2026-09-06,sosyal,meta_ads,M-201,Web Sitesi Lead,130302,1552,14190,97
+ADS-0878,2026-09-06,sosyal,meta_ads,M-202,Yeniden Pazarlama,26317,452,3725,28
+ADS-0879,2026-09-06,is_ortakligi,influencer,P-501,Icerik Ureticileri,27585,373,3527,15
+ADS-0880,2026-09-06,is_ortakligi,affiliate,P-502,Ortak Siteler,34587,719,6206,34
+ADS-0881,2026-09-06,sosyal,tiktok_ads,T-301,Web Sitesi Lead,94488,814,4750,32
+ADS-0882,2026-09-06,sosyal,youtube_ads,Y-401,Video Tanitim,77526,369,3398,16
+ADS-0883,2026-09-07,arama,google_ads,G-101,Marka Arama,5545,831,5336,36
+ADS-0884,2026-09-07,arama,google_ads,G-102,Sinav Hazirlik Genel,21080,962,18208,50
+ADS-0885,2026-09-07,arama,google_ads,G-103,Ders Bazli Arama,12206,665,11341,37
+ADS-0886,2026-09-07,sosyal,meta_ads,M-201,Web Sitesi Lead,148615,1714,14157,99
+ADS-0887,2026-09-07,sosyal,meta_ads,M-202,Yeniden Pazarlama,33769,576,4038,30
+ADS-0888,2026-09-07,is_ortakligi,influencer,P-501,Icerik Ureticileri,19884,293,2855,13
+ADS-0889,2026-09-07,is_ortakligi,affiliate,P-502,Ortak Siteler,35100,658,5557,32
+ADS-0890,2026-09-07,sosyal,tiktok_ads,T-301,Web Sitesi Lead,86827,797,3974,25
+ADS-0891,2026-09-07,sosyal,youtube_ads,Y-401,Video Tanitim,62063,294,2673,12
+ADS-0892,2026-09-08,arama,google_ads,G-101,Marka Arama,7822,1002,6454,47
+ADS-0893,2026-09-08,arama,google_ads,G-102,Sinav Hazirlik Genel,17556,777,15258,46
+ADS-0894,2026-09-08,arama,google_ads,G-103,Ders Bazli Arama,10923,596,9457,30
+ADS-0895,2026-09-08,sosyal,meta_ads,M-201,Web Sitesi Lead,137321,1541,13236,92
+ADS-0896,2026-09-08,sosyal,meta_ads,M-202,Yeniden Pazarlama,26855,455,3483,32
+ADS-0897,2026-09-08,is_ortakligi,influencer,P-501,Icerik Ureticileri,76545,1124,11375,61
+ADS-0898,2026-09-08,is_ortakligi,affiliate,P-502,Ortak Siteler,24893,521,4550,24
+ADS-0899,2026-09-08,sosyal,tiktok_ads,T-301,Web Sitesi Lead,98039,835,4608,30
+ADS-0900,2026-09-08,sosyal,youtube_ads,Y-401,Video Tanitim,59846,306,2742,12
+ADS-0901,2026-09-09,arama,google_ads,G-101,Marka Arama,6607,877,5254,38
+ADS-0902,2026-09-09,arama,google_ads,G-102,Sinav Hazirlik Genel,18430,886,17677,58
+ADS-0903,2026-09-09,arama,google_ads,G-103,Ders Bazli Arama,11825,533,9129,30
+ADS-0904,2026-09-09,sosyal,meta_ads,M-201,Web Sitesi Lead,132524,1699,14753,106
+ADS-0905,2026-09-09,sosyal,meta_ads,M-202,Yeniden Pazarlama,30036,450,3593,28
+ADS-0906,2026-09-09,is_ortakligi,influencer,P-501,Icerik Ureticileri,18267,287,2679,12
+ADS-0907,2026-09-09,is_ortakligi,affiliate,P-502,Ortak Siteler,29824,636,5471,38
+ADS-0908,2026-09-09,sosyal,tiktok_ads,T-301,Web Sitesi Lead,112187,916,4706,28
+ADS-0909,2026-09-09,sosyal,youtube_ads,Y-401,Video Tanitim,74418,372,3260,14
+ADS-0910,2026-09-10,arama,google_ads,G-101,Marka Arama,7904,1007,6612,41
+ADS-0911,2026-09-10,arama,google_ads,G-102,Sinav Hazirlik Genel,17870,860,15644,56
+ADS-0912,2026-09-10,arama,google_ads,G-103,Ders Bazli Arama,13152,680,10549,29
+ADS-0913,2026-09-10,sosyal,meta_ads,M-201,Web Sitesi Lead,116020,1292,11766,86
+ADS-0914,2026-09-10,sosyal,meta_ads,M-202,Yeniden Pazarlama,30302,462,3578,27
+ADS-0915,2026-09-10,is_ortakligi,influencer,P-501,Icerik Ureticileri,19679,288,2819,12
+ADS-0916,2026-09-10,is_ortakligi,affiliate,P-502,Ortak Siteler,23988,485,4731,24
+ADS-0917,2026-09-10,sosyal,tiktok_ads,T-301,Web Sitesi Lead,105302,853,4448,28
+ADS-0918,2026-09-10,sosyal,youtube_ads,Y-401,Video Tanitim,65760,342,2904,13
+ADS-0919,2026-09-11,arama,google_ads,G-101,Marka Arama,7715,1111,6294,51
+ADS-0920,2026-09-11,arama,google_ads,G-102,Sinav Hazirlik Genel,21060,952,19210,60
+ADS-0921,2026-09-11,arama,google_ads,G-103,Ders Bazli Arama,9525,511,9156,27
+ADS-0922,2026-09-11,sosyal,meta_ads,M-201,Web Sitesi Lead,140136,1602,13718,84
+ADS-0923,2026-09-11,sosyal,meta_ads,M-202,Yeniden Pazarlama,26070,404,3164,26
+ADS-0924,2026-09-11,is_ortakligi,influencer,P-501,Icerik Ureticileri,21399,316,3013,13
+ADS-0925,2026-09-11,is_ortakligi,affiliate,P-502,Ortak Siteler,35768,666,5476,28
+ADS-0926,2026-09-11,sosyal,tiktok_ads,T-301,Web Sitesi Lead,76711,759,3887,20
+ADS-0927,2026-09-11,sosyal,youtube_ads,Y-401,Video Tanitim,53041,284,2494,10
+ADS-0928,2026-09-12,arama,google_ads,G-101,Marka Arama,6162,817,4808,41
+ADS-0929,2026-09-12,arama,google_ads,G-102,Sinav Hazirlik Genel,20355,851,14635,44
+ADS-0930,2026-09-12,arama,google_ads,G-103,Ders Bazli Arama,10404,479,8025,23
+ADS-0931,2026-09-12,sosyal,meta_ads,M-201,Web Sitesi Lead,127646,1402,12834,81
+ADS-0932,2026-09-12,sosyal,meta_ads,M-202,Yeniden Pazarlama,29896,487,3618,34
+ADS-0933,2026-09-12,is_ortakligi,influencer,P-501,Icerik Ureticileri,15259,241,2287,12
+ADS-0934,2026-09-12,is_ortakligi,affiliate,P-502,Ortak Siteler,26819,511,4407,30
+ADS-0935,2026-09-12,sosyal,tiktok_ads,T-301,Web Sitesi Lead,65136,569,3302,18
+ADS-0936,2026-09-12,sosyal,youtube_ads,Y-401,Video Tanitim,69019,323,2781,9
+ADS-0937,2026-09-13,arama,google_ads,G-101,Marka Arama,7330,1088,6472,57
+ADS-0938,2026-09-13,arama,google_ads,G-102,Sinav Hazirlik Genel,22837,966,18971,70
+ADS-0939,2026-09-13,arama,google_ads,G-103,Ders Bazli Arama,12666,659,11284,34
+ADS-0940,2026-09-13,sosyal,meta_ads,M-201,Web Sitesi Lead,187833,2037,15846,91
+ADS-0941,2026-09-13,sosyal,meta_ads,M-202,Yeniden Pazarlama,34797,544,3859,29
+ADS-0942,2026-09-13,is_ortakligi,influencer,P-501,Icerik Ureticileri,17711,282,3056,15
+ADS-0943,2026-09-13,is_ortakligi,affiliate,P-502,Ortak Siteler,38549,694,6079,37
+ADS-0944,2026-09-13,sosyal,tiktok_ads,T-301,Web Sitesi Lead,103223,945,5086,29
+ADS-0945,2026-09-13,sosyal,youtube_ads,Y-401,Video Tanitim,71120,361,3010,12
+ADS-0946,2026-09-14,arama,google_ads,G-101,Marka Arama,6641,996,5914,39
+ADS-0947,2026-09-14,arama,google_ads,G-102,Sinav Hazirlik Genel,22099,927,18495,67
+ADS-0948,2026-09-14,arama,google_ads,G-103,Ders Bazli Arama,9857,520,9691,30
+ADS-0949,2026-09-14,sosyal,meta_ads,M-201,Web Sitesi Lead,150255,1634,13908,73
+ADS-0950,2026-09-14,sosyal,meta_ads,M-202,Yeniden Pazarlama,36817,554,3831,30
+ADS-0951,2026-09-14,is_ortakligi,influencer,P-501,Icerik Ureticileri,18671,268,2781,11
+ADS-0952,2026-09-14,is_ortakligi,affiliate,P-502,Ortak Siteler,24493,478,4424,28
+ADS-0953,2026-09-14,sosyal,tiktok_ads,T-301,Web Sitesi Lead,88050,830,4582,26
+ADS-0954,2026-09-14,sosyal,youtube_ads,Y-401,Video Tanitim,65437,301,2562,11
+ADS-0955,2026-09-15,arama,google_ads,G-101,Marka Arama,8104,1048,6224,54
+ADS-0956,2026-09-15,arama,google_ads,G-102,Sinav Hazirlik Genel,23389,1000,18185,63
+ADS-0957,2026-09-15,arama,google_ads,G-103,Ders Bazli Arama,10331,562,9835,28
+ADS-0958,2026-09-15,sosyal,meta_ads,M-201,Web Sitesi Lead,123935,1459,12605,67
+ADS-0959,2026-09-15,sosyal,meta_ads,M-202,Yeniden Pazarlama,28350,454,3646,35
+ADS-0960,2026-09-15,is_ortakligi,influencer,P-501,Icerik Ureticileri,18397,293,3073,14
+ADS-0961,2026-09-15,is_ortakligi,affiliate,P-502,Ortak Siteler,33029,597,5033,30
+ADS-0962,2026-09-15,sosyal,tiktok_ads,T-301,Web Sitesi Lead,99367,821,4128,25
+ADS-0963,2026-09-15,sosyal,youtube_ads,Y-401,Video Tanitim,74539,353,3032,12
+ADS-0964,2026-09-16,arama,google_ads,G-101,Marka Arama,7693,1110,6657,43
+ADS-0965,2026-09-16,arama,google_ads,G-102,Sinav Hazirlik Genel,16097,752,15261,44
+ADS-0966,2026-09-16,arama,google_ads,G-103,Ders Bazli Arama,12270,571,10195,36
+ADS-0967,2026-09-16,sosyal,meta_ads,M-201,Web Sitesi Lead,131020,1700,14714,99
+ADS-0968,2026-09-16,sosyal,meta_ads,M-202,Yeniden Pazarlama,36025,536,3958,37
+ADS-0969,2026-09-16,is_ortakligi,influencer,P-501,Icerik Ureticileri,18430,296,2908,14
+ADS-0970,2026-09-16,is_ortakligi,affiliate,P-502,Ortak Siteler,26914,568,5475,29
+ADS-0971,2026-09-16,sosyal,tiktok_ads,T-301,Web Sitesi Lead,82868,795,4185,27
+ADS-0972,2026-09-16,sosyal,youtube_ads,Y-401,Video Tanitim,72733,355,3151,15
+ADS-0973,2026-09-17,arama,google_ads,G-101,Marka Arama,7023,966,5333,39
+ADS-0974,2026-09-17,arama,google_ads,G-102,Sinav Hazirlik Genel,19415,918,16734,61
+ADS-0975,2026-09-17,arama,google_ads,G-103,Ders Bazli Arama,11052,534,8996,29
+ADS-0976,2026-09-17,sosyal,meta_ads,M-201,Web Sitesi Lead,127640,1545,13265,82
+ADS-0977,2026-09-17,sosyal,meta_ads,M-202,Yeniden Pazarlama,36112,575,3964,34
+ADS-0978,2026-09-17,is_ortakligi,influencer,P-501,Icerik Ureticileri,21087,303,2841,14
+ADS-0979,2026-09-17,is_ortakligi,affiliate,P-502,Ortak Siteler,28730,600,5119,28
+ADS-0980,2026-09-17,sosyal,tiktok_ads,T-301,Web Sitesi Lead,75631,660,3932,25
+ADS-0981,2026-09-17,sosyal,youtube_ads,Y-401,Video Tanitim,55870,305,2548,12
+ADS-0982,2026-09-18,arama,google_ads,G-101,Marka Arama,8563,1079,6550,41
+ADS-0983,2026-09-18,arama,google_ads,G-102,Sinav Hazirlik Genel,23293,1114,19192,71
+ADS-0984,2026-09-18,arama,google_ads,G-103,Ders Bazli Arama,14470,659,10272,39
+ADS-0985,2026-09-18,sosyal,meta_ads,M-201,Web Sitesi Lead,118997,1420,13270,77
+ADS-0986,2026-09-18,sosyal,meta_ads,M-202,Yeniden Pazarlama,30362,441,3384,29
+ADS-0987,2026-09-18,is_ortakligi,influencer,P-501,Icerik Ureticileri,21168,325,3339,16
+ADS-0988,2026-09-18,is_ortakligi,affiliate,P-502,Ortak Siteler,30860,622,5776,31
+ADS-0989,2026-09-18,sosyal,tiktok_ads,T-301,Web Sitesi Lead,87814,755,4538,24
+ADS-0990,2026-09-18,sosyal,youtube_ads,Y-401,Video Tanitim,72941,387,3240,15
+ADS-0991,2026-09-19,arama,google_ads,G-101,Marka Arama,6129,876,4826,33
+ADS-0992,2026-09-19,arama,google_ads,G-102,Sinav Hazirlik Genel,19540,944,16513,51
+ADS-0993,2026-09-19,arama,google_ads,G-103,Ders Bazli Arama,9035,457,8226,30
+ADS-0994,2026-09-19,sosyal,meta_ads,M-201,Web Sitesi Lead,98219,1147,10287,55
+ADS-0995,2026-09-19,sosyal,meta_ads,M-202,Yeniden Pazarlama,25421,407,3229,25
+ADS-0996,2026-09-19,is_ortakligi,influencer,P-501,Icerik Ureticileri,59994,922,8800,40
+ADS-0997,2026-09-19,is_ortakligi,affiliate,P-502,Ortak Siteler,25129,505,4444,29
+ADS-0998,2026-09-19,sosyal,tiktok_ads,T-301,Web Sitesi Lead,75147,635,3566,25
+ADS-0999,2026-09-19,sosyal,youtube_ads,Y-401,Video Tanitim,60005,300,2527,10
+ADS-1000,2026-09-20,arama,google_ads,G-101,Marka Arama,7931,1067,6554,46
+ADS-1001,2026-09-20,arama,google_ads,G-102,Sinav Hazirlik Genel,20462,988,19679,54
+ADS-1002,2026-09-20,arama,google_ads,G-103,Ders Bazli Arama,13136,621,10707,40
+ADS-1003,2026-09-20,sosyal,meta_ads,M-201,Web Sitesi Lead,124080,1570,12608,82
+ADS-1004,2026-09-20,sosyal,meta_ads,M-202,Yeniden Pazarlama,33369,532,3688,28
+ADS-1005,2026-09-20,is_ortakligi,influencer,P-501,Icerik Ureticileri,27659,375,3519,17
+ADS-1006,2026-09-20,is_ortakligi,affiliate,P-502,Ortak Siteler,32961,666,5989,43
+ADS-1007,2026-09-20,sosyal,tiktok_ads,T-301,Web Sitesi Lead,98196,897,5360,26
+ADS-1008,2026-09-20,sosyal,youtube_ads,Y-401,Video Tanitim,58698,314,3105,15
+ADS-1009,2026-09-21,arama,google_ads,G-101,Marka Arama,8582,1131,6798,55
+ADS-1010,2026-09-21,arama,google_ads,G-102,Sinav Hazirlik Genel,20329,926,18451,56
+ADS-1011,2026-09-21,arama,google_ads,G-103,Ders Bazli Arama,13441,657,10625,28
+ADS-1012,2026-09-21,sosyal,meta_ads,M-201,Web Sitesi Lead,131236,1509,13422,71
+ADS-1013,2026-09-21,sosyal,meta_ads,M-202,Yeniden Pazarlama,33311,544,3780,37
+ADS-1014,2026-09-21,is_ortakligi,influencer,P-501,Icerik Ureticileri,24164,365,3318,14
+ADS-1015,2026-09-21,is_ortakligi,affiliate,P-502,Ortak Siteler,27164,524,4821,35
+ADS-1016,2026-09-21,sosyal,tiktok_ads,T-301,Web Sitesi Lead,92043,813,4260,22
+ADS-1017,2026-09-21,sosyal,youtube_ads,Y-401,Video Tanitim,68000,355,3210,15
+ADS-1018,2026-09-22,arama,google_ads,G-101,Marka Arama,5950,908,5634,45
+ADS-1019,2026-09-22,arama,google_ads,G-102,Sinav Hazirlik Genel,19744,939,16907,57
+ADS-1020,2026-09-22,arama,google_ads,G-103,Ders Bazli Arama,10541,520,9066,31
+ADS-1021,2026-09-22,sosyal,meta_ads,M-201,Web Sitesi Lead,130146,1565,13205,85
+ADS-1022,2026-09-22,sosyal,meta_ads,M-202,Yeniden Pazarlama,25246,436,3487,25
+ADS-1023,2026-09-22,is_ortakligi,influencer,P-501,Icerik Ureticileri,20135,278,2606,11
+ADS-1024,2026-09-22,is_ortakligi,affiliate,P-502,Ortak Siteler,28359,523,4837,31
+ADS-1025,2026-09-22,sosyal,tiktok_ads,T-301,Web Sitesi Lead,100482,827,4189,22
+ADS-1026,2026-09-22,sosyal,youtube_ads,Y-401,Video Tanitim,59166,284,2704,10
+ADS-1027,2026-09-23,arama,google_ads,G-101,Marka Arama,7826,998,5826,48
+ADS-1028,2026-09-23,arama,google_ads,G-102,Sinav Hazirlik Genel,20632,889,17905,61
+ADS-1029,2026-09-23,arama,google_ads,G-103,Ders Bazli Arama,11405,590,9063,29
+ADS-1030,2026-09-23,sosyal,meta_ads,M-201,Web Sitesi Lead,147103,1766,14704,104
+ADS-1031,2026-09-23,sosyal,meta_ads,M-202,Yeniden Pazarlama,29009,478,3779,27
+ADS-1032,2026-09-23,is_ortakligi,influencer,P-501,Icerik Ureticileri,65322,1022,9751,45
+ADS-1033,2026-09-23,is_ortakligi,affiliate,P-502,Ortak Siteler,31916,583,5273,28
+ADS-1034,2026-09-23,sosyal,tiktok_ads,T-301,Web Sitesi Lead,78840,773,4079,28
+ADS-1035,2026-09-23,sosyal,youtube_ads,Y-401,Video Tanitim,70444,357,3253,12
+ADS-1036,2026-09-24,arama,google_ads,G-101,Marka Arama,8405,1166,6610,51
+ADS-1037,2026-09-24,arama,google_ads,G-102,Sinav Hazirlik Genel,20169,985,19334,56
+ADS-1038,2026-09-24,arama,google_ads,G-103,Ders Bazli Arama,10834,557,9537,35
+ADS-1039,2026-09-24,sosyal,meta_ads,M-201,Web Sitesi Lead,109699,1408,12354,71
+ADS-1040,2026-09-24,sosyal,meta_ads,M-202,Yeniden Pazarlama,33750,526,3964,35
+ADS-1041,2026-09-24,is_ortakligi,influencer,P-501,Icerik Ureticileri,22045,313,3267,17
+ADS-1042,2026-09-24,is_ortakligi,affiliate,P-502,Ortak Siteler,24947,462,4437,29
+ADS-1043,2026-09-24,sosyal,tiktok_ads,T-301,Web Sitesi Lead,79820,784,4573,27
+ADS-1044,2026-09-24,sosyal,youtube_ads,Y-401,Video Tanitim,66467,345,3039,13
+ADS-1045,2026-09-25,arama,google_ads,G-101,Marka Arama,7492,1074,6524,50
+ADS-1046,2026-09-25,arama,google_ads,G-102,Sinav Hazirlik Genel,16880,829,15390,52
+ADS-1047,2026-09-25,arama,google_ads,G-103,Ders Bazli Arama,9589,504,8774,29
+ADS-1048,2026-09-25,sosyal,meta_ads,M-201,Web Sitesi Lead,126205,1549,13977,85
+ADS-1049,2026-09-25,sosyal,meta_ads,M-202,Yeniden Pazarlama,33177,534,3641,28
+ADS-1050,2026-09-25,is_ortakligi,influencer,P-501,Icerik Ureticileri,18357,275,2562,11
+ADS-1051,2026-09-25,is_ortakligi,affiliate,P-502,Ortak Siteler,31422,591,5712,38
+ADS-1052,2026-09-25,sosyal,tiktok_ads,T-301,Web Sitesi Lead,82500,789,4664,23
+ADS-1053,2026-09-25,sosyal,youtube_ads,Y-401,Video Tanitim,73958,393,3223,11
+ADS-1054,2026-09-26,arama,google_ads,G-101,Marka Arama,6406,925,5518,49
+ADS-1055,2026-09-26,arama,google_ads,G-102,Sinav Hazirlik Genel,16738,725,15082,54
+ADS-1056,2026-09-26,arama,google_ads,G-103,Ders Bazli Arama,11017,573,9901,33
+ADS-1057,2026-09-26,sosyal,meta_ads,M-201,Web Sitesi Lead,134121,1614,12800,83
+ADS-1058,2026-09-26,sosyal,meta_ads,M-202,Yeniden Pazarlama,25579,434,3079,28
+ADS-1059,2026-09-26,is_ortakligi,influencer,P-501,Icerik Ureticileri,74196,1071,10371,45
+ADS-1060,2026-09-26,is_ortakligi,affiliate,P-502,Ortak Siteler,27290,502,4505,31
+ADS-1061,2026-09-26,sosyal,tiktok_ads,T-301,Web Sitesi Lead,71554,669,3737,20
+ADS-1062,2026-09-26,sosyal,youtube_ads,Y-401,Video Tanitim,55362,284,2543,11
+ADS-1063,2026-09-27,arama,google_ads,G-101,Marka Arama,9033,1167,7302,58
+ADS-1064,2026-09-27,arama,google_ads,G-102,Sinav Hazirlik Genel,24842,1009,19365,66
+ADS-1065,2026-09-27,arama,google_ads,G-103,Ders Bazli Arama,13743,746,11604,44
+ADS-1066,2026-09-27,sosyal,meta_ads,M-201,Web Sitesi Lead,148264,1665,13997,81
+ADS-1067,2026-09-27,sosyal,meta_ads,M-202,Yeniden Pazarlama,36492,570,4521,33
+ADS-1068,2026-09-27,is_ortakligi,influencer,P-501,Icerik Ureticileri,65600,1082,11470,48
+ADS-1069,2026-09-27,is_ortakligi,affiliate,P-502,Ortak Siteler,27219,581,5306,29
+ADS-1070,2026-09-27,sosyal,tiktok_ads,T-301,Web Sitesi Lead,96009,875,5262,27
+ADS-1071,2026-09-27,sosyal,youtube_ads,Y-401,Video Tanitim,68878,333,2966,12
+ADS-1072,2026-09-28,arama,google_ads,G-101,Marka Arama,6429,850,5367,38
+ADS-1073,2026-09-28,arama,google_ads,G-102,Sinav Hazirlik Genel,18010,830,14977,54
+ADS-1074,2026-09-28,arama,google_ads,G-103,Ders Bazli Arama,12673,670,10491,36
+ADS-1075,2026-09-28,sosyal,meta_ads,M-201,Web Sitesi Lead,111124,1376,12749,81
+ADS-1076,2026-09-28,sosyal,meta_ads,M-202,Yeniden Pazarlama,28439,477,3640,32
+ADS-1077,2026-09-28,is_ortakligi,influencer,P-501,Icerik Ureticileri,19528,310,3082,13
+ADS-1078,2026-09-28,is_ortakligi,affiliate,P-502,Ortak Siteler,28304,569,5286,30
+ADS-1079,2026-09-28,sosyal,tiktok_ads,T-301,Web Sitesi Lead,78935,747,4331,22
+ADS-1080,2026-09-28,sosyal,youtube_ads,Y-401,Video Tanitim,69560,352,3082,13
+ADS-1081,2026-09-29,arama,google_ads,G-101,Marka Arama,7324,1093,6350,48
+ADS-1082,2026-09-29,arama,google_ads,G-102,Sinav Hazirlik Genel,19822,958,19234,63
+ADS-1083,2026-09-29,arama,google_ads,G-103,Ders Bazli Arama,13365,613,10009,30
+ADS-1084,2026-09-29,sosyal,meta_ads,M-201,Web Sitesi Lead,116423,1463,13603,86
+ADS-1085,2026-09-29,sosyal,meta_ads,M-202,Yeniden Pazarlama,26459,440,3475,25
+ADS-1086,2026-09-29,is_ortakligi,influencer,P-501,Icerik Ureticileri,18028,289,2796,10
+ADS-1087,2026-09-29,is_ortakligi,affiliate,P-502,Ortak Siteler,26178,498,4660,34
+ADS-1088,2026-09-29,sosyal,tiktok_ads,T-301,Web Sitesi Lead,78199,698,4195,24
+ADS-1089,2026-09-29,sosyal,youtube_ads,Y-401,Video Tanitim,68730,327,3193,13
+ADS-1090,2026-09-30,arama,google_ads,G-101,Marka Arama,5992,804,5275,43
+ADS-1091,2026-09-30,arama,google_ads,G-102,Sinav Hazirlik Genel,19034,927,18771,53
+ADS-1092,2026-09-30,arama,google_ads,G-103,Ders Bazli Arama,11584,572,10240,38
+ADS-1093,2026-09-30,sosyal,meta_ads,M-201,Web Sitesi Lead,132749,1548,13115,77
+ADS-1094,2026-09-30,sosyal,meta_ads,M-202,Yeniden Pazarlama,39114,580,3997,32
+ADS-1095,2026-09-30,is_ortakligi,influencer,P-501,Icerik Ureticileri,18657,255,2775,14
+ADS-1096,2026-09-30,is_ortakligi,affiliate,P-502,Ortak Siteler,31532,644,5641,39
+ADS-1097,2026-09-30,sosyal,tiktok_ads,T-301,Web Sitesi Lead,88464,810,4420,31
+ADS-1098,2026-09-30,sosyal,youtube_ads,Y-401,Video Tanitim,70544,326,2654,10
+ADS-1099,2026-10-01,arama,google_ads,G-101,Marka Arama,6370,895,5472,42
+ADS-1100,2026-10-01,arama,google_ads,G-102,Sinav Hazirlik Genel,22206,1039,18319,48
+ADS-1101,2026-10-01,arama,google_ads,G-103,Ders Bazli Arama,9224,485,9058,33
+ADS-1102,2026-10-01,sosyal,meta_ads,M-201,Web Sitesi Lead,118655,1332,11972,75
+ADS-1103,2026-10-01,sosyal,meta_ads,M-202,Yeniden Pazarlama,26004,439,3309,24
+ADS-1104,2026-10-01,sosyal,meta_ads,M-203,Hizli Form,22136,314,2350,27
+ADS-1105,2026-10-01,is_ortakligi,influencer,P-501,Icerik Ureticileri,23395,370,3669,17
+ADS-1106,2026-10-01,is_ortakligi,affiliate,P-502,Ortak Siteler,35890,651,5936,33
+ADS-1107,2026-10-01,sosyal,tiktok_ads,T-301,Web Sitesi Lead,48603,443,2548,13
+ADS-1108,2026-10-01,sosyal,tiktok_ads,T-302,Hizli Form,23684,216,1146,13
+ADS-1109,2026-10-01,sosyal,youtube_ads,Y-401,Video Tanitim,63075,305,2797,11
+ADS-1110,2026-10-02,arama,google_ads,G-101,Marka Arama,7862,1057,6969,48
+ADS-1111,2026-10-02,arama,google_ads,G-102,Sinav Hazirlik Genel,21488,983,16871,50
+ADS-1112,2026-10-02,arama,google_ads,G-103,Ders Bazli Arama,13469,731,11356,41
+ADS-1113,2026-10-02,sosyal,meta_ads,M-201,Web Sitesi Lead,98281,1198,10093,57
+ADS-1114,2026-10-02,sosyal,meta_ads,M-202,Yeniden Pazarlama,25131,432,3006,19
+ADS-1115,2026-10-02,sosyal,meta_ads,M-203,Hizli Form,27540,330,2415,28
+ADS-1116,2026-10-02,is_ortakligi,influencer,P-501,Icerik Ureticileri,18619,274,2948,15
+ADS-1117,2026-10-02,is_ortakligi,affiliate,P-502,Ortak Siteler,27612,535,4641,29
+ADS-1118,2026-10-02,sosyal,tiktok_ads,T-301,Web Sitesi Lead,69708,624,3131,13
+ADS-1119,2026-10-02,sosyal,tiktok_ads,T-302,Hizli Form,17735,169,1014,12
+ADS-1120,2026-10-02,sosyal,youtube_ads,Y-401,Video Tanitim,67223,312,2592,13
+ADS-1121,2026-10-03,arama,google_ads,G-101,Marka Arama,6603,873,5027,36
+ADS-1122,2026-10-03,arama,google_ads,G-102,Sinav Hazirlik Genel,18879,772,15151,57
+ADS-1123,2026-10-03,arama,google_ads,G-103,Ders Bazli Arama,9838,528,9843,36
+ADS-1124,2026-10-03,sosyal,meta_ads,M-201,Web Sitesi Lead,86996,959,8855,41
+ADS-1125,2026-10-03,sosyal,meta_ads,M-202,Yeniden Pazarlama,21205,369,2942,27
+ADS-1126,2026-10-03,sosyal,meta_ads,M-203,Hizli Form,21743,298,2534,38
+ADS-1127,2026-10-03,is_ortakligi,influencer,P-501,Icerik Ureticileri,21559,315,3328,15
+ADS-1128,2026-10-03,is_ortakligi,affiliate,P-502,Ortak Siteler,29167,588,5160,33
+ADS-1129,2026-10-03,sosyal,tiktok_ads,T-301,Web Sitesi Lead,61395,503,2585,14
+ADS-1130,2026-10-03,sosyal,tiktok_ads,T-302,Hizli Form,22437,224,1215,20
+ADS-1131,2026-10-03,sosyal,youtube_ads,Y-401,Video Tanitim,45609,237,2098,10
+ADS-1132,2026-10-04,arama,google_ads,G-101,Marka Arama,8538,1081,6949,53
+ADS-1133,2026-10-04,arama,google_ads,G-102,Sinav Hazirlik Genel,26013,1120,19883,66
+ADS-1134,2026-10-04,arama,google_ads,G-103,Ders Bazli Arama,13078,631,10701,31
+ADS-1135,2026-10-04,sosyal,meta_ads,M-201,Web Sitesi Lead,130685,1527,12457,79
+ADS-1136,2026-10-04,sosyal,meta_ads,M-202,Yeniden Pazarlama,31636,469,3638,30
+ADS-1137,2026-10-04,sosyal,meta_ads,M-203,Hizli Form,31883,414,3232,48
+ADS-1138,2026-10-04,is_ortakligi,influencer,P-501,Icerik Ureticileri,26753,412,4088,16
+ADS-1139,2026-10-04,is_ortakligi,affiliate,P-502,Ortak Siteler,36290,697,5848,39
+ADS-1140,2026-10-04,sosyal,tiktok_ads,T-301,Web Sitesi Lead,56195,537,3243,19
+ADS-1141,2026-10-04,sosyal,tiktok_ads,T-302,Hizli Form,24950,255,1523,23
+ADS-1142,2026-10-04,sosyal,youtube_ads,Y-401,Video Tanitim,69857,345,3134,17
+ADS-1143,2026-10-05,arama,google_ads,G-101,Marka Arama,7432,1080,6898,57
+ADS-1144,2026-10-05,arama,google_ads,G-102,Sinav Hazirlik Genel,17715,816,16410,62
+ADS-1145,2026-10-05,arama,google_ads,G-103,Ders Bazli Arama,12682,602,10153,35
+ADS-1146,2026-10-05,sosyal,meta_ads,M-201,Web Sitesi Lead,119317,1308,10849,55
+ADS-1147,2026-10-05,sosyal,meta_ads,M-202,Yeniden Pazarlama,21928,348,2731,24
+ADS-1148,2026-10-05,sosyal,meta_ads,M-203,Hizli Form,28571,341,2815,35
+ADS-1149,2026-10-05,is_ortakligi,influencer,P-501,Icerik Ureticileri,20493,281,3017,14
+ADS-1150,2026-10-05,is_ortakligi,affiliate,P-502,Ortak Siteler,24365,478,4663,27
+ADS-1151,2026-10-05,sosyal,tiktok_ads,T-301,Web Sitesi Lead,69055,595,3353,19
+ADS-1152,2026-10-05,sosyal,tiktok_ads,T-302,Hizli Form,30348,303,1559,25
+ADS-1153,2026-10-05,sosyal,youtube_ads,Y-401,Video Tanitim,64748,294,2876,11
+ADS-1154,2026-10-06,arama,google_ads,G-101,Marka Arama,6770,958,5488,35
+ADS-1155,2026-10-06,arama,google_ads,G-102,Sinav Hazirlik Genel,20132,934,16156,50
+ADS-1156,2026-10-06,arama,google_ads,G-103,Ders Bazli Arama,12154,552,9210,25
+ADS-1157,2026-10-06,sosyal,meta_ads,M-201,Web Sitesi Lead,111871,1356,11357,65
+ADS-1158,2026-10-06,sosyal,meta_ads,M-202,Yeniden Pazarlama,22773,366,2860,23
+ADS-1159,2026-10-06,sosyal,meta_ads,M-203,Hizli Form,22489,315,2684,38
+ADS-1160,2026-10-06,is_ortakligi,influencer,P-501,Icerik Ureticileri,22968,333,3590,13
+ADS-1161,2026-10-06,is_ortakligi,affiliate,P-502,Ortak Siteler,35142,653,5873,32
+ADS-1162,2026-10-06,sosyal,tiktok_ads,T-301,Web Sitesi Lead,57380,517,2605,14
+ADS-1163,2026-10-06,sosyal,tiktok_ads,T-302,Hizli Form,26572,280,1428,23
+ADS-1164,2026-10-06,sosyal,youtube_ads,Y-401,Video Tanitim,54793,293,2426,12
+ADS-1165,2026-10-07,arama,google_ads,G-101,Marka Arama,7313,1111,6744,43
+ADS-1166,2026-10-07,arama,google_ads,G-102,Sinav Hazirlik Genel,24751,1089,18660,52
+ADS-1167,2026-10-07,arama,google_ads,G-103,Ders Bazli Arama,10389,507,9019,25
+ADS-1168,2026-10-07,sosyal,meta_ads,M-201,Web Sitesi Lead,120472,1340,10916,60
+ADS-1169,2026-10-07,sosyal,meta_ads,M-202,Yeniden Pazarlama,25484,443,2996,22
+ADS-1170,2026-10-07,sosyal,meta_ads,M-203,Hizli Form,29579,395,3418,51
+ADS-1171,2026-10-07,is_ortakligi,influencer,P-501,Icerik Ureticileri,24023,355,3215,17
+ADS-1172,2026-10-07,is_ortakligi,affiliate,P-502,Ortak Siteler,28889,557,4971,26
+ADS-1173,2026-10-07,sosyal,tiktok_ads,T-301,Web Sitesi Lead,60580,521,3066,15
+ADS-1174,2026-10-07,sosyal,tiktok_ads,T-302,Hizli Form,31983,329,1707,25
+ADS-1175,2026-10-07,sosyal,youtube_ads,Y-401,Video Tanitim,50780,268,2466,10
+ADS-1176,2026-10-08,arama,google_ads,G-101,Marka Arama,7682,976,5454,38
+ADS-1177,2026-10-08,arama,google_ads,G-102,Sinav Hazirlik Genel,18311,882,15986,43
+ADS-1178,2026-10-08,arama,google_ads,G-103,Ders Bazli Arama,12130,620,10150,35
+ADS-1179,2026-10-08,sosyal,meta_ads,M-201,Web Sitesi Lead,120608,1382,12201,66
+ADS-1180,2026-10-08,sosyal,meta_ads,M-202,Yeniden Pazarlama,23678,386,3003,24
+ADS-1181,2026-10-08,sosyal,meta_ads,M-203,Hizli Form,42296,511,3679,50
+ADS-1182,2026-10-08,is_ortakligi,influencer,P-501,Icerik Ureticileri,22769,372,3548,13
+ADS-1183,2026-10-08,is_ortakligi,affiliate,P-502,Ortak Siteler,35077,735,5959,39
+ADS-1184,2026-10-08,sosyal,tiktok_ads,T-301,Web Sitesi Lead,65654,565,2879,12
+ADS-1185,2026-10-08,sosyal,tiktok_ads,T-302,Hizli Form,28377,296,1762,27
+ADS-1186,2026-10-08,sosyal,youtube_ads,Y-401,Video Tanitim,70584,352,2864,12
+ADS-1187,2026-10-09,arama,google_ads,G-101,Marka Arama,8354,1085,6320,43
+ADS-1188,2026-10-09,arama,google_ads,G-102,Sinav Hazirlik Genel,18787,907,17778,63
+ADS-1189,2026-10-09,arama,google_ads,G-103,Ders Bazli Arama,11975,610,10877,35
+ADS-1190,2026-10-09,sosyal,meta_ads,M-201,Web Sitesi Lead,109792,1324,11319,53
+ADS-1191,2026-10-09,sosyal,meta_ads,M-202,Yeniden Pazarlama,30137,479,3298,29
+ADS-1192,2026-10-09,sosyal,meta_ads,M-203,Hizli Form,35088,459,3412,44
+ADS-1193,2026-10-09,is_ortakligi,influencer,P-501,Icerik Ureticileri,22728,361,3644,16
+ADS-1194,2026-10-09,is_ortakligi,affiliate,P-502,Ortak Siteler,24683,477,4706,25
+ADS-1195,2026-10-09,sosyal,tiktok_ads,T-301,Web Sitesi Lead,60796,494,2912,16
+ADS-1196,2026-10-09,sosyal,tiktok_ads,T-302,Hizli Form,34442,315,1597,20
+ADS-1197,2026-10-09,sosyal,youtube_ads,Y-401,Video Tanitim,72872,341,2768,11
+ADS-1198,2026-10-10,arama,google_ads,G-101,Marka Arama,7393,1052,6145,39
+ADS-1199,2026-10-10,arama,google_ads,G-102,Sinav Hazirlik Genel,17161,829,14229,40
+ADS-1200,2026-10-10,arama,google_ads,G-103,Ders Bazli Arama,10585,569,9726,28
+ADS-1201,2026-10-10,sosyal,meta_ads,M-201,Web Sitesi Lead,103106,1265,11178,65
+ADS-1202,2026-10-10,sosyal,meta_ads,M-202,Yeniden Pazarlama,28196,453,3091,26
+ADS-1203,2026-10-10,sosyal,meta_ads,M-203,Hizli Form,30221,399,3122,40
+ADS-1204,2026-10-10,is_ortakligi,influencer,P-501,Icerik Ureticileri,18191,250,2640,13
+ADS-1205,2026-10-10,is_ortakligi,affiliate,P-502,Ortak Siteler,23372,465,4358,24
+ADS-1206,2026-10-10,sosyal,tiktok_ads,T-301,Web Sitesi Lead,65721,553,2804,12
+ADS-1207,2026-10-10,sosyal,tiktok_ads,T-302,Hizli Form,27154,258,1437,23
+ADS-1208,2026-10-10,sosyal,youtube_ads,Y-401,Video Tanitim,55709,287,2367,10
+ADS-1209,2026-10-11,arama,google_ads,G-101,Marka Arama,8056,1198,6802,58
+ADS-1210,2026-10-11,arama,google_ads,G-102,Sinav Hazirlik Genel,24612,1048,20500,62
+ADS-1211,2026-10-11,arama,google_ads,G-103,Ders Bazli Arama,11791,592,10637,34
+ADS-1212,2026-10-11,sosyal,meta_ads,M-201,Web Sitesi Lead,124130,1558,12206,62
+ADS-1213,2026-10-11,sosyal,meta_ads,M-202,Yeniden Pazarlama,32013,493,3816,32
+ADS-1214,2026-10-11,sosyal,meta_ads,M-203,Hizli Form,43572,587,4408,62
+ADS-1215,2026-10-11,is_ortakligi,influencer,P-501,Icerik Ureticileri,24702,388,4178,16
+ADS-1216,2026-10-11,is_ortakligi,affiliate,P-502,Ortak Siteler,33248,724,6245,37
+ADS-1217,2026-10-11,sosyal,tiktok_ads,T-301,Web Sitesi Lead,72503,607,3399,16
+ADS-1218,2026-10-11,sosyal,tiktok_ads,T-302,Hizli Form,30853,333,1809,22
+ADS-1219,2026-10-11,sosyal,youtube_ads,Y-401,Video Tanitim,55734,274,2652,14
+ADS-1220,2026-10-12,arama,google_ads,G-101,Marka Arama,7923,1087,5991,42
+ADS-1221,2026-10-12,arama,google_ads,G-102,Sinav Hazirlik Genel,21546,1062,19697,69
+ADS-1222,2026-10-12,arama,google_ads,G-103,Ders Bazli Arama,11827,630,10610,30
+ADS-1223,2026-10-12,sosyal,meta_ads,M-201,Web Sitesi Lead,94994,1251,10905,62
+ADS-1224,2026-10-12,sosyal,meta_ads,M-202,Yeniden Pazarlama,27924,430,3274,24
+ADS-1225,2026-10-12,sosyal,meta_ads,M-203,Hizli Form,40583,535,4122,56
+ADS-1226,2026-10-12,is_ortakligi,influencer,P-501,Icerik Ureticileri,20935,342,3116,14
+ADS-1227,2026-10-12,is_ortakligi,affiliate,P-502,Ortak Siteler,26361,535,5278,37
+ADS-1228,2026-10-12,sosyal,tiktok_ads,T-301,Web Sitesi Lead,55578,531,2887,15
+ADS-1229,2026-10-12,sosyal,tiktok_ads,T-302,Hizli Form,37546,386,1975,30
+ADS-1230,2026-10-12,sosyal,youtube_ads,Y-401,Video Tanitim,54243,286,2729,12
+ADS-1231,2026-10-13,arama,google_ads,G-101,Marka Arama,6905,1012,6582,45
+ADS-1232,2026-10-13,arama,google_ads,G-102,Sinav Hazirlik Genel,21643,938,16401,59
+ADS-1233,2026-10-13,arama,google_ads,G-103,Ders Bazli Arama,11900,654,10101,28
+ADS-1234,2026-10-13,sosyal,meta_ads,M-201,Web Sitesi Lead,114994,1432,12129,71
+ADS-1235,2026-10-13,sosyal,meta_ads,M-202,Yeniden Pazarlama,25086,387,3129,20
+ADS-1236,2026-10-13,sosyal,meta_ads,M-203,Hizli Form,36984,462,4003,63
+ADS-1237,2026-10-13,is_ortakligi,influencer,P-501,Icerik Ureticileri,20106,325,3365,15
+ADS-1238,2026-10-13,is_ortakligi,affiliate,P-502,Ortak Siteler,34451,698,5839,38
+ADS-1239,2026-10-13,sosyal,tiktok_ads,T-301,Web Sitesi Lead,54693,512,2684,15
+ADS-1240,2026-10-13,sosyal,tiktok_ads,T-302,Hizli Form,30883,319,1906,31
+ADS-1241,2026-10-13,sosyal,youtube_ads,Y-401,Video Tanitim,58009,273,2553,10
+ADS-1242,2026-10-14,arama,google_ads,G-101,Marka Arama,7301,1082,6783,46
+ADS-1243,2026-10-14,arama,google_ads,G-102,Sinav Hazirlik Genel,17777,805,16424,45
+ADS-1244,2026-10-14,arama,google_ads,G-103,Ders Bazli Arama,10785,528,9009,30
+ADS-1245,2026-10-14,sosyal,meta_ads,M-201,Web Sitesi Lead,103440,1362,12584,72
+ADS-1246,2026-10-14,sosyal,meta_ads,M-202,Yeniden Pazarlama,30291,463,3258,25
+ADS-1247,2026-10-14,sosyal,meta_ads,M-203,Hizli Form,34684,445,3878,50
+ADS-1248,2026-10-14,is_ortakligi,influencer,P-501,Icerik Ureticileri,22608,330,3044,15
+ADS-1249,2026-10-14,is_ortakligi,affiliate,P-502,Ortak Siteler,27620,546,5314,26
+ADS-1250,2026-10-14,sosyal,tiktok_ads,T-301,Web Sitesi Lead,56506,539,2956,12
+ADS-1251,2026-10-14,sosyal,tiktok_ads,T-302,Hizli Form,40288,419,2195,32
+ADS-1252,2026-10-14,sosyal,youtube_ads,Y-401,Video Tanitim,58530,294,2724,13
+ADS-1253,2026-10-15,arama,google_ads,G-101,Marka Arama,6947,1036,5812,50
+ADS-1254,2026-10-15,arama,google_ads,G-102,Sinav Hazirlik Genel,23197,1044,18598,50
+ADS-1255,2026-10-15,arama,google_ads,G-103,Ders Bazli Arama,12694,642,11427,34
+ADS-1256,2026-10-15,sosyal,meta_ads,M-201,Web Sitesi Lead,115160,1412,11489,72
+ADS-1257,2026-10-15,sosyal,meta_ads,M-202,Yeniden Pazarlama,30547,483,3491,27
+ADS-1258,2026-10-15,sosyal,meta_ads,M-203,Hizli Form,36284,457,4007,51
+ADS-1259,2026-10-15,is_ortakligi,influencer,P-501,Icerik Ureticileri,22334,326,3338,17
+ADS-1260,2026-10-15,is_ortakligi,affiliate,P-502,Ortak Siteler,28003,586,5472,31
+ADS-1261,2026-10-15,sosyal,tiktok_ads,T-301,Web Sitesi Lead,58161,507,2991,15
+ADS-1262,2026-10-15,sosyal,tiktok_ads,T-302,Hizli Form,37441,380,2259,37
+ADS-1263,2026-10-15,sosyal,youtube_ads,Y-401,Video Tanitim,61419,334,2951,15
+ADS-1264,2026-10-16,arama,google_ads,G-101,Marka Arama,6121,870,5419,37
+ADS-1265,2026-10-16,arama,google_ads,G-102,Sinav Hazirlik Genel,19821,968,18232,67
+ADS-1266,2026-10-16,arama,google_ads,G-103,Ders Bazli Arama,13000,667,11371,38
+ADS-1267,2026-10-16,sosyal,meta_ads,M-201,Web Sitesi Lead,119311,1439,11786,55
+ADS-1268,2026-10-16,sosyal,meta_ads,M-202,Yeniden Pazarlama,30851,459,3178,22
+ADS-1269,2026-10-16,sosyal,meta_ads,M-203,Hizli Form,57503,674,4947,74
+ADS-1270,2026-10-16,is_ortakligi,influencer,P-501,Icerik Ureticileri,21415,325,3036,13
+ADS-1271,2026-10-16,is_ortakligi,affiliate,P-502,Ortak Siteler,27590,512,4978,29
+ADS-1272,2026-10-16,sosyal,tiktok_ads,T-301,Web Sitesi Lead,68890,576,2907,16
+ADS-1273,2026-10-16,sosyal,tiktok_ads,T-302,Hizli Form,38787,422,2328,38
+ADS-1274,2026-10-16,sosyal,youtube_ads,Y-401,Video Tanitim,63690,289,2660,11
+ADS-1275,2026-10-17,arama,google_ads,G-101,Marka Arama,5201,742,4815,33
+ADS-1276,2026-10-17,arama,google_ads,G-102,Sinav Hazirlik Genel,22866,977,16785,62
+ADS-1277,2026-10-17,arama,google_ads,G-103,Ders Bazli Arama,10728,514,7953,25
+ADS-1278,2026-10-17,sosyal,meta_ads,M-201,Web Sitesi Lead,82323,959,8955,44
+ADS-1279,2026-10-17,sosyal,meta_ads,M-202,Yeniden Pazarlama,25538,369,2640,20
+ADS-1280,2026-10-17,sosyal,meta_ads,M-203,Hizli Form,37723,481,4219,58
+ADS-1281,2026-10-17,is_ortakligi,influencer,P-501,Icerik Ureticileri,21628,338,3085,13
+ADS-1282,2026-10-17,is_ortakligi,affiliate,P-502,Ortak Siteler,30106,579,5261,28
+ADS-1283,2026-10-17,sosyal,tiktok_ads,T-301,Web Sitesi Lead,49657,416,2489,11
+ADS-1284,2026-10-17,sosyal,tiktok_ads,T-302,Hizli Form,37581,371,2036,31
+ADS-1285,2026-10-17,sosyal,youtube_ads,Y-401,Video Tanitim,64201,321,2704,13
+ADS-1286,2026-10-18,arama,google_ads,G-101,Marka Arama,7804,1143,6583,52
+ADS-1287,2026-10-18,arama,google_ads,G-102,Sinav Hazirlik Genel,22551,981,18746,68
+ADS-1288,2026-10-18,arama,google_ads,G-103,Ders Bazli Arama,15756,757,12601,39
+ADS-1289,2026-10-18,sosyal,meta_ads,M-201,Web Sitesi Lead,145757,1771,13940,82
+ADS-1290,2026-10-18,sosyal,meta_ads,M-202,Yeniden Pazarlama,30851,495,3803,34
+ADS-1291,2026-10-18,sosyal,meta_ads,M-203,Hizli Form,64902,809,5988,88
+ADS-1292,2026-10-18,is_ortakligi,influencer,P-501,Icerik Ureticileri,83314,1370,12889,59
+ADS-1293,2026-10-18,is_ortakligi,affiliate,P-502,Ortak Siteler,31783,679,5987,41
+ADS-1294,2026-10-18,sosyal,tiktok_ads,T-301,Web Sitesi Lead,55418,548,3011,12
+ADS-1295,2026-10-18,sosyal,tiktok_ads,T-302,Hizli Form,38440,406,2387,31
+ADS-1296,2026-10-18,sosyal,youtube_ads,Y-401,Video Tanitim,52270,268,2630,14
+ADS-1297,2026-10-19,arama,google_ads,G-101,Marka Arama,8955,1148,6994,49
+ADS-1298,2026-10-19,arama,google_ads,G-102,Sinav Hazirlik Genel,24241,1016,18888,67
+ADS-1299,2026-10-19,arama,google_ads,G-103,Ders Bazli Arama,12476,619,11206,36
+ADS-1300,2026-10-19,sosyal,meta_ads,M-201,Web Sitesi Lead,97674,1203,10267,48
+ADS-1301,2026-10-19,sosyal,meta_ads,M-202,Yeniden Pazarlama,28027,435,3070,21
+ADS-1302,2026-10-19,sosyal,meta_ads,M-203,Hizli Form,46850,615,4793,63
+ADS-1303,2026-10-19,is_ortakligi,influencer,P-501,Icerik Ureticileri,100862,1396,13231,49
+ADS-1304,2026-10-19,is_ortakligi,affiliate,P-502,Ortak Siteler,28960,532,4739,30
+ADS-1305,2026-10-19,sosyal,tiktok_ads,T-301,Web Sitesi Lead,61325,523,3034,14
+ADS-1306,2026-10-19,sosyal,tiktok_ads,T-302,Hizli Form,39186,395,2294,32
+ADS-1307,2026-10-19,sosyal,youtube_ads,Y-401,Video Tanitim,51363,249,2363,10
+ADS-1308,2026-10-20,arama,google_ads,G-101,Marka Arama,8700,1284,7022,55
+ADS-1309,2026-10-20,arama,google_ads,G-102,Sinav Hazirlik Genel,24252,1059,19501,51
+ADS-1310,2026-10-20,arama,google_ads,G-103,Ders Bazli Arama,11128,569,9521,32
+ADS-1311,2026-10-20,sosyal,meta_ads,M-201,Web Sitesi Lead,125359,1408,11952,75
+ADS-1312,2026-10-20,sosyal,meta_ads,M-202,Yeniden Pazarlama,31307,465,3359,24
+ADS-1313,2026-10-20,sosyal,meta_ads,M-203,Hizli Form,54551,738,5377,80
+ADS-1314,2026-10-20,is_ortakligi,influencer,P-501,Icerik Ureticileri,18692,305,3036,15
+ADS-1315,2026-10-20,is_ortakligi,affiliate,P-502,Ortak Siteler,30002,617,5057,28
+ADS-1316,2026-10-20,sosyal,tiktok_ads,T-301,Web Sitesi Lead,59907,554,3013,16
+ADS-1317,2026-10-20,sosyal,tiktok_ads,T-302,Hizli Form,48312,527,2609,43
+ADS-1318,2026-10-20,sosyal,youtube_ads,Y-401,Video Tanitim,76019,360,2915,15
+ADS-1319,2026-10-21,arama,google_ads,G-101,Marka Arama,6374,949,5518,42
+ADS-1320,2026-10-21,arama,google_ads,G-102,Sinav Hazirlik Genel,20481,873,16994,58
+ADS-1321,2026-10-21,arama,google_ads,G-103,Ders Bazli Arama,13115,658,10195,30
+ADS-1322,2026-10-21,sosyal,meta_ads,M-201,Web Sitesi Lead,101595,1270,11028,65
+ADS-1323,2026-10-21,sosyal,meta_ads,M-202,Yeniden Pazarlama,28811,441,3441,23
+ADS-1324,2026-10-21,sosyal,meta_ads,M-203,Hizli Form,50973,644,5485,75
+ADS-1325,2026-10-21,is_ortakligi,influencer,P-501,Icerik Ureticileri,20089,329,3341,17
+ADS-1326,2026-10-21,is_ortakligi,affiliate,P-502,Ortak Siteler,30071,568,5201,36
+ADS-1327,2026-10-21,sosyal,tiktok_ads,T-301,Web Sitesi Lead,66229,624,3234,16
+ADS-1328,2026-10-21,sosyal,tiktok_ads,T-302,Hizli Form,39843,397,2321,35
+ADS-1329,2026-10-21,sosyal,youtube_ads,Y-401,Video Tanitim,56260,283,2353,11
+ADS-1330,2026-10-22,arama,google_ads,G-101,Marka Arama,7458,1121,6612,49
+ADS-1331,2026-10-22,arama,google_ads,G-102,Sinav Hazirlik Genel,17173,773,16100,44
+ADS-1332,2026-10-22,arama,google_ads,G-103,Ders Bazli Arama,13434,716,11294,40
+ADS-1333,2026-10-22,sosyal,meta_ads,M-201,Web Sitesi Lead,106166,1147,10680,67
+ADS-1334,2026-10-22,sosyal,meta_ads,M-202,Yeniden Pazarlama,28507,417,2969,25
+ADS-1335,2026-10-22,sosyal,meta_ads,M-203,Hizli Form,48671,679,5828,71
+ADS-1336,2026-10-22,is_ortakligi,influencer,P-501,Icerik Ureticileri,21798,343,3232,13
+ADS-1337,2026-10-22,is_ortakligi,affiliate,P-502,Ortak Siteler,29406,562,5498,37
+ADS-1338,2026-10-22,sosyal,tiktok_ads,T-301,Web Sitesi Lead,55315,512,2731,13
+ADS-1339,2026-10-22,sosyal,tiktok_ads,T-302,Hizli Form,43882,477,2657,43
+ADS-1340,2026-10-22,sosyal,youtube_ads,Y-401,Video Tanitim,59853,291,2410,12
+ADS-1341,2026-10-23,arama,google_ads,G-101,Marka Arama,7359,974,6275,41
+ADS-1342,2026-10-23,arama,google_ads,G-102,Sinav Hazirlik Genel,21178,977,19712,62
+ADS-1343,2026-10-23,arama,google_ads,G-103,Ders Bazli Arama,10186,532,8962,28
+ADS-1344,2026-10-23,sosyal,meta_ads,M-201,Web Sitesi Lead,128200,1577,12130,63
+ADS-1345,2026-10-23,sosyal,meta_ads,M-202,Yeniden Pazarlama,28158,436,3344,29
+ADS-1346,2026-10-23,sosyal,meta_ads,M-203,Hizli Form,59886,810,6136,87
+ADS-1347,2026-10-23,is_ortakligi,influencer,P-501,Icerik Ureticileri,25278,368,3478,14
+ADS-1348,2026-10-23,is_ortakligi,affiliate,P-502,Ortak Siteler,30317,611,4975,32
+ADS-1349,2026-10-23,sosyal,tiktok_ads,T-301,Web Sitesi Lead,61381,510,2950,14
+ADS-1350,2026-10-23,sosyal,tiktok_ads,T-302,Hizli Form,51044,529,2826,37
+ADS-1351,2026-10-23,sosyal,youtube_ads,Y-401,Video Tanitim,61313,309,2930,16
+ADS-1352,2026-10-24,arama,google_ads,G-101,Marka Arama,5656,808,4997,40
+ADS-1353,2026-10-24,arama,google_ads,G-102,Sinav Hazirlik Genel,15439,749,15303,40
+ADS-1354,2026-10-24,arama,google_ads,G-103,Ders Bazli Arama,10116,534,8379,23
+ADS-1355,2026-10-24,sosyal,meta_ads,M-201,Web Sitesi Lead,97076,1246,9778,63
+ADS-1356,2026-10-24,sosyal,meta_ads,M-202,Yeniden Pazarlama,23893,354,2625,23
+ADS-1357,2026-10-24,sosyal,meta_ads,M-203,Hizli Form,50371,631,4944,56
+ADS-1358,2026-10-24,is_ortakligi,influencer,P-501,Icerik Ureticileri,20849,324,3090,15
+ADS-1359,2026-10-24,is_ortakligi,affiliate,P-502,Ortak Siteler,22140,458,4081,26
+ADS-1360,2026-10-24,sosyal,tiktok_ads,T-301,Web Sitesi Lead,55910,493,2530,13
+ADS-1361,2026-10-24,sosyal,tiktok_ads,T-302,Hizli Form,48127,494,2662,37
+ADS-1362,2026-10-24,sosyal,youtube_ads,Y-401,Video Tanitim,55594,293,2486,12
+ADS-1363,2026-10-25,arama,google_ads,G-101,Marka Arama,8771,1296,7017,59
+ADS-1364,2026-10-25,arama,google_ads,G-102,Sinav Hazirlik Genel,27842,1135,22923,65
+ADS-1365,2026-10-25,arama,google_ads,G-103,Ders Bazli Arama,12933,672,12433,35
+ADS-1366,2026-10-25,sosyal,meta_ads,M-201,Web Sitesi Lead,110020,1452,13083,61
+ADS-1367,2026-10-25,sosyal,meta_ads,M-202,Yeniden Pazarlama,28802,477,3559,27
+ADS-1368,2026-10-25,sosyal,meta_ads,M-203,Hizli Form,57280,727,5683,88
+ADS-1369,2026-10-25,is_ortakligi,influencer,P-501,Icerik Ureticileri,26296,360,3436,13
+ADS-1370,2026-10-25,is_ortakligi,affiliate,P-502,Ortak Siteler,39457,791,6534,34
+ADS-1371,2026-10-25,sosyal,tiktok_ads,T-301,Web Sitesi Lead,67033,633,3345,16
+ADS-1372,2026-10-25,sosyal,tiktok_ads,T-302,Hizli Form,49775,457,2747,45
+ADS-1373,2026-10-25,sosyal,youtube_ads,Y-401,Video Tanitim,67414,322,2987,13
+ADS-1374,2026-10-26,arama,google_ads,G-101,Marka Arama,7336,987,5782,38
+ADS-1375,2026-10-26,arama,google_ads,G-102,Sinav Hazirlik Genel,19595,843,16192,52
+ADS-1376,2026-10-26,arama,google_ads,G-103,Ders Bazli Arama,13778,677,10672,28
+ADS-1377,2026-10-26,sosyal,meta_ads,M-201,Web Sitesi Lead,103956,1206,10074,54
+ADS-1378,2026-10-26,sosyal,meta_ads,M-202,Yeniden Pazarlama,28685,418,2889,19
+ADS-1379,2026-10-26,sosyal,meta_ads,M-203,Hizli Form,54908,737,5951,82
+ADS-1380,2026-10-26,is_ortakligi,influencer,P-501,Icerik Ureticileri,95196,1424,13803,62
+ADS-1381,2026-10-26,is_ortakligi,affiliate,P-502,Ortak Siteler,29993,578,4888,26
+ADS-1382,2026-10-26,sosyal,tiktok_ads,T-301,Web Sitesi Lead,54203,491,2838,16
+ADS-1383,2026-10-26,sosyal,tiktok_ads,T-302,Hizli Form,42758,467,2586,40
+ADS-1384,2026-10-26,sosyal,youtube_ads,Y-401,Video Tanitim,63248,335,2833,15
+ADS-1385,2026-10-27,arama,google_ads,G-101,Marka Arama,8369,1181,6438,54
+ADS-1386,2026-10-27,arama,google_ads,G-102,Sinav Hazirlik Genel,22337,1085,19174,55
+ADS-1387,2026-10-27,arama,google_ads,G-103,Ders Bazli Arama,13678,640,10780,37
+ADS-1388,2026-10-27,sosyal,meta_ads,M-201,Web Sitesi Lead,95377,1176,10118,50
+ADS-1389,2026-10-27,sosyal,meta_ads,M-202,Yeniden Pazarlama,29921,448,3309,26
+ADS-1390,2026-10-27,sosyal,meta_ads,M-203,Hizli Form,60709,740,5887,79
+ADS-1391,2026-10-27,is_ortakligi,influencer,P-501,Icerik Ureticileri,26680,370,3718,16
+ADS-1392,2026-10-27,is_ortakligi,affiliate,P-502,Ortak Siteler,29715,647,5946,30
+ADS-1393,2026-10-27,sosyal,tiktok_ads,T-301,Web Sitesi Lead,66488,623,3343,18
+ADS-1394,2026-10-27,sosyal,tiktok_ads,T-302,Hizli Form,53129,527,2656,35
+ADS-1395,2026-10-27,sosyal,youtube_ads,Y-401,Video Tanitim,58333,319,2981,14
+ADS-1396,2026-10-28,arama,google_ads,G-101,Marka Arama,7239,1014,5660,40
+ADS-1397,2026-10-28,arama,google_ads,G-102,Sinav Hazirlik Genel,22136,914,17903,58
+ADS-1398,2026-10-28,arama,google_ads,G-103,Ders Bazli Arama,12297,641,11102,29
+ADS-1399,2026-10-28,sosyal,meta_ads,M-201,Web Sitesi Lead,119562,1349,10343,61
+ADS-1400,2026-10-28,sosyal,meta_ads,M-202,Yeniden Pazarlama,27367,446,3410,26
+ADS-1401,2026-10-28,sosyal,meta_ads,M-203,Hizli Form,56439,796,6224,86
+ADS-1402,2026-10-28,is_ortakligi,influencer,P-501,Icerik Ureticileri,23753,369,3849,19
+ADS-1403,2026-10-28,is_ortakligi,affiliate,P-502,Ortak Siteler,29057,565,5498,31
+ADS-1404,2026-10-28,sosyal,tiktok_ads,T-301,Web Sitesi Lead,65660,549,3004,14
+ADS-1405,2026-10-28,sosyal,tiktok_ads,T-302,Hizli Form,50507,520,3014,38
+ADS-1406,2026-10-28,sosyal,youtube_ads,Y-401,Video Tanitim,58165,272,2433,10
+ADS-1407,2026-10-29,arama,google_ads,G-101,Marka Arama,6914,881,4990,35
+ADS-1408,2026-10-29,arama,google_ads,G-102,Sinav Hazirlik Genel,14406,708,13138,38
+ADS-1409,2026-10-29,arama,google_ads,G-103,Ders Bazli Arama,9264,459,7344,21
+ADS-1410,2026-10-29,sosyal,meta_ads,M-201,Web Sitesi Lead,84827,1077,8752,51
+ADS-1411,2026-10-29,sosyal,meta_ads,M-202,Yeniden Pazarlama,19654,327,2616,18
+ADS-1412,2026-10-29,sosyal,meta_ads,M-203,Hizli Form,42393,513,4386,58
+ADS-1413,2026-10-29,is_ortakligi,influencer,P-501,Icerik Ureticileri,19198,276,2774,14
+ADS-1414,2026-10-29,is_ortakligi,affiliate,P-502,Ortak Siteler,21573,462,3865,20
+ADS-1415,2026-10-29,sosyal,tiktok_ads,T-301,Web Sitesi Lead,48760,396,2338,9
+ADS-1416,2026-10-29,sosyal,tiktok_ads,T-302,Hizli Form,46372,421,2165,26
+ADS-1417,2026-10-29,sosyal,youtube_ads,Y-401,Video Tanitim,48865,222,2069,11
+ADS-1418,2026-10-30,arama,google_ads,G-101,Marka Arama,7058,967,6072,48
+ADS-1419,2026-10-30,arama,google_ads,G-102,Sinav Hazirlik Genel,19380,894,17376,55
+ADS-1420,2026-10-30,arama,google_ads,G-103,Ders Bazli Arama,11672,606,9785,30
+ADS-1421,2026-10-30,sosyal,meta_ads,M-201,Web Sitesi Lead,106940,1285,10502,63
+ADS-1422,2026-10-30,sosyal,meta_ads,M-202,Yeniden Pazarlama,25520,393,3017,27
+ADS-1423,2026-10-30,sosyal,meta_ads,M-203,Hizli Form,59961,806,7087,97
+ADS-1424,2026-10-30,is_ortakligi,influencer,P-501,Icerik Ureticileri,22076,351,3598,18
+ADS-1425,2026-10-30,is_ortakligi,affiliate,P-502,Ortak Siteler,29552,576,5051,27
+ADS-1426,2026-10-30,sosyal,tiktok_ads,T-301,Web Sitesi Lead,49394,440,2629,15
+ADS-1427,2026-10-30,sosyal,tiktok_ads,T-302,Hizli Form,59689,560,3011,47
+ADS-1428,2026-10-30,sosyal,youtube_ads,Y-401,Video Tanitim,68129,326,3019,15
+ADS-1429,2026-10-31,arama,google_ads,G-101,Marka Arama,5748,820,4869,41
+ADS-1430,2026-10-31,arama,google_ads,G-102,Sinav Hazirlik Genel,21564,920,16522,57
+ADS-1431,2026-10-31,arama,google_ads,G-103,Ders Bazli Arama,8930,473,8689,29
+ADS-1432,2026-10-31,sosyal,meta_ads,M-201,Web Sitesi Lead,110683,1197,9813,57
+ADS-1433,2026-10-31,sosyal,meta_ads,M-202,Yeniden Pazarlama,23559,393,3132,26
+ADS-1434,2026-10-31,sosyal,meta_ads,M-203,Hizli Form,69322,824,6107,91
+ADS-1435,2026-10-31,is_ortakligi,influencer,P-501,Icerik Ureticileri,15948,254,2764,10
+ADS-1436,2026-10-31,is_ortakligi,affiliate,P-502,Ortak Siteler,28961,562,4840,25
+ADS-1437,2026-10-31,sosyal,tiktok_ads,T-301,Web Sitesi Lead,46078,453,2581,14
+ADS-1438,2026-10-31,sosyal,tiktok_ads,T-302,Hizli Form,42806,462,2638,36
+ADS-1439,2026-10-31,sosyal,youtube_ads,Y-401,Video Tanitim,48197,233,2066,10
+ADS-1440,2026-11-01,arama,google_ads,G-101,Marka Arama,8663,1260,7523,48
+ADS-1441,2026-11-01,arama,google_ads,G-102,Sinav Hazirlik Genel,23962,1177,22099,79
+ADS-1442,2026-11-01,arama,google_ads,G-103,Ders Bazli Arama,13034,714,11785,36
+ADS-1443,2026-11-01,sosyal,meta_ads,M-201,Web Sitesi Lead,91684,1167,9441,54
+ADS-1444,2026-11-01,sosyal,meta_ads,M-202,Yeniden Pazarlama,25949,444,3507,28
+ADS-1445,2026-11-01,sosyal,meta_ads,M-203,Hizli Form,118722,1460,10861,132
+ADS-1446,2026-11-01,is_ortakligi,influencer,P-501,Icerik Ureticileri,76698,1079,10941,49
+ADS-1447,2026-11-01,is_ortakligi,affiliate,P-502,Ortak Siteler,30013,621,6042,37
+ADS-1448,2026-11-01,sosyal,tiktok_ads,T-301,Web Sitesi Lead,46475,424,2407,13
+ADS-1449,2026-11-01,sosyal,tiktok_ads,T-302,Hizli Form,73411,752,4420,60
+ADS-1450,2026-11-01,sosyal,youtube_ads,Y-401,Video Tanitim,51756,269,2498,10
+ADS-1451,2026-11-02,arama,google_ads,G-101,Marka Arama,8415,1181,6545,45
+ADS-1452,2026-11-02,arama,google_ads,G-102,Sinav Hazirlik Genel,23528,1028,18277,51
+ADS-1453,2026-11-02,arama,google_ads,G-103,Ders Bazli Arama,13405,607,9954,35
+ADS-1454,2026-11-02,sosyal,meta_ads,M-201,Web Sitesi Lead,78860,885,7762,45
+ADS-1455,2026-11-02,sosyal,meta_ads,M-202,Yeniden Pazarlama,25566,433,3365,28
+ADS-1456,2026-11-02,sosyal,meta_ads,M-203,Hizli Form,101482,1256,9114,122
+ADS-1457,2026-11-02,is_ortakligi,influencer,P-501,Icerik Ureticileri,20506,332,3303,16
+ADS-1458,2026-11-02,is_ortakligi,affiliate,P-502,Ortak Siteler,25022,540,4777,29
+ADS-1459,2026-11-02,sosyal,tiktok_ads,T-301,Web Sitesi Lead,48255,413,2159,12
+ADS-1460,2026-11-02,sosyal,tiktok_ads,T-302,Hizli Form,74773,785,4130,54
+ADS-1461,2026-11-02,sosyal,youtube_ads,Y-401,Video Tanitim,53204,281,2725,12
+ADS-1462,2026-11-03,arama,google_ads,G-101,Marka Arama,5746,860,5240,39
+ADS-1463,2026-11-03,arama,google_ads,G-102,Sinav Hazirlik Genel,24276,1030,19103,68
+ADS-1464,2026-11-03,arama,google_ads,G-103,Ders Bazli Arama,12348,659,10183,26
+ADS-1465,2026-11-03,sosyal,meta_ads,M-201,Web Sitesi Lead,80301,1053,9577,54
+ADS-1466,2026-11-03,sosyal,meta_ads,M-202,Yeniden Pazarlama,27368,436,3155,23
+ADS-1467,2026-11-03,sosyal,meta_ads,M-203,Hizli Form,74408,955,7957,123
+ADS-1468,2026-11-03,is_ortakligi,influencer,P-501,Icerik Ureticileri,19499,318,2934,13
+ADS-1469,2026-11-03,is_ortakligi,affiliate,P-502,Ortak Siteler,26508,558,5222,26
+ADS-1470,2026-11-03,sosyal,tiktok_ads,T-301,Web Sitesi Lead,60958,549,2765,14
+ADS-1471,2026-11-03,sosyal,tiktok_ads,T-302,Hizli Form,78201,724,4113,48
+ADS-1472,2026-11-03,sosyal,youtube_ads,Y-401,Video Tanitim,58757,276,2440,13
+ADS-1473,2026-11-04,arama,google_ads,G-101,Marka Arama,8822,1126,6302,38
+ADS-1474,2026-11-04,arama,google_ads,G-102,Sinav Hazirlik Genel,22787,946,17003,47
+ADS-1475,2026-11-04,arama,google_ads,G-103,Ders Bazli Arama,11103,582,9594,28
+ADS-1476,2026-11-04,sosyal,meta_ads,M-201,Web Sitesi Lead,95411,1035,8771,47
+ADS-1477,2026-11-04,sosyal,meta_ads,M-202,Yeniden Pazarlama,27044,412,3237,23
+ADS-1478,2026-11-04,sosyal,meta_ads,M-203,Hizli Form,66687,941,8275,125
+ADS-1479,2026-11-04,is_ortakligi,influencer,P-501,Icerik Ureticileri,23678,321,3001,13
+ADS-1480,2026-11-04,is_ortakligi,affiliate,P-502,Ortak Siteler,28937,612,5553,36
+ADS-1481,2026-11-04,sosyal,tiktok_ads,T-301,Web Sitesi Lead,50372,468,2373,11
+ADS-1482,2026-11-04,sosyal,tiktok_ads,T-302,Hizli Form,91172,931,4815,76
+ADS-1483,2026-11-04,sosyal,youtube_ads,Y-401,Video Tanitim,61715,280,2424,10
+ADS-1484,2026-11-05,arama,google_ads,G-101,Marka Arama,6694,1008,5832,47
+ADS-1485,2026-11-05,arama,google_ads,G-102,Sinav Hazirlik Genel,21724,904,18836,55
+ADS-1486,2026-11-05,arama,google_ads,G-103,Ders Bazli Arama,13243,714,10995,38
+ADS-1487,2026-11-05,sosyal,meta_ads,M-201,Web Sitesi Lead,80989,891,8115,39
+ADS-1488,2026-11-05,sosyal,meta_ads,M-202,Yeniden Pazarlama,20944,357,2777,23
+ADS-1489,2026-11-05,sosyal,meta_ads,M-203,Hizli Form,95510,1206,8765,102
+ADS-1490,2026-11-05,is_ortakligi,influencer,P-501,Icerik Ureticileri,19879,283,2995,13
+ADS-1491,2026-11-05,is_ortakligi,affiliate,P-502,Ortak Siteler,28618,524,4861,30
+ADS-1492,2026-11-05,sosyal,tiktok_ads,T-301,Web Sitesi Lead,54936,463,2385,11
+ADS-1493,2026-11-05,sosyal,tiktok_ads,T-302,Hizli Form,103438,1017,5148,70
+ADS-1494,2026-11-05,sosyal,youtube_ads,Y-401,Video Tanitim,58755,307,2670,10
+ADS-1495,2026-11-06,arama,google_ads,G-101,Marka Arama,9282,1212,6742,55
+ADS-1496,2026-11-06,arama,google_ads,G-102,Sinav Hazirlik Genel,21115,881,15443,41
+ADS-1497,2026-11-06,arama,google_ads,G-103,Ders Bazli Arama,12029,553,9105,26
+ADS-1498,2026-11-06,sosyal,meta_ads,M-201,Web Sitesi Lead,85629,1103,9564,47
+ADS-1499,2026-11-06,sosyal,meta_ads,M-202,Yeniden Pazarlama,25406,382,3039,24
+ADS-1500,2026-11-06,sosyal,meta_ads,M-203,Hizli Form,89959,1166,9720,121
+ADS-1501,2026-11-06,is_ortakligi,influencer,P-501,Icerik Ureticileri,16519,267,2782,12
+ADS-1502,2026-11-06,is_ortakligi,affiliate,P-502,Ortak Siteler,28788,614,5008,28
+ADS-1503,2026-11-06,sosyal,tiktok_ads,T-301,Web Sitesi Lead,50303,415,2233,9
+ADS-1504,2026-11-06,sosyal,tiktok_ads,T-302,Hizli Form,77857,748,4520,62
+ADS-1505,2026-11-06,sosyal,youtube_ads,Y-401,Video Tanitim,52745,244,2305,12
+ADS-1506,2026-11-07,arama,google_ads,G-101,Marka Arama,7173,988,5657,38
+ADS-1507,2026-11-07,arama,google_ads,G-102,Sinav Hazirlik Genel,18189,852,17034,59
+ADS-1508,2026-11-07,arama,google_ads,G-103,Ders Bazli Arama,10458,508,8372,24
+ADS-1509,2026-11-07,sosyal,meta_ads,M-201,Web Sitesi Lead,74978,883,8103,48
+ADS-1510,2026-11-07,sosyal,meta_ads,M-202,Yeniden Pazarlama,22560,338,2495,20
+ADS-1511,2026-11-07,sosyal,meta_ads,M-203,Hizli Form,76911,1069,8540,115
+ADS-1512,2026-11-07,is_ortakligi,influencer,P-501,Icerik Ureticileri,16268,259,2565,12
+ADS-1513,2026-11-07,is_ortakligi,affiliate,P-502,Ortak Siteler,20736,429,3998,23
+ADS-1514,2026-11-07,sosyal,tiktok_ads,T-301,Web Sitesi Lead,47824,413,2441,11
+ADS-1515,2026-11-07,sosyal,tiktok_ads,T-302,Hizli Form,93687,852,4413,61
+ADS-1516,2026-11-07,sosyal,youtube_ads,Y-401,Video Tanitim,50168,240,2374,11
+ADS-1517,2026-11-08,arama,google_ads,G-101,Marka Arama,7068,961,6243,46
+ADS-1518,2026-11-08,arama,google_ads,G-102,Sinav Hazirlik Genel,23394,956,18376,66
+ADS-1519,2026-11-08,arama,google_ads,G-103,Ders Bazli Arama,13446,694,11446,33
+ADS-1520,2026-11-08,sosyal,meta_ads,M-201,Web Sitesi Lead,91292,1130,9344,48
+ADS-1521,2026-11-08,sosyal,meta_ads,M-202,Yeniden Pazarlama,26918,469,3785,31
+ADS-1522,2026-11-08,sosyal,meta_ads,M-203,Hizli Form,106060,1275,10945,127
+ADS-1523,2026-11-08,is_ortakligi,influencer,P-501,Icerik Ureticileri,24889,366,3739,15
+ADS-1524,2026-11-08,is_ortakligi,affiliate,P-502,Ortak Siteler,32187,684,5979,31
+ADS-1525,2026-11-08,sosyal,tiktok_ads,T-301,Web Sitesi Lead,60657,541,3030,14
+ADS-1526,2026-11-08,sosyal,tiktok_ads,T-302,Hizli Form,97660,1051,5225,84
+ADS-1527,2026-11-08,sosyal,youtube_ads,Y-401,Video Tanitim,63542,321,2657,13
+ADS-1528,2026-11-09,arama,google_ads,G-101,Marka Arama,7946,1119,6432,46
+ADS-1529,2026-11-09,arama,google_ads,G-102,Sinav Hazirlik Genel,25685,1067,19567,71
+ADS-1530,2026-11-09,arama,google_ads,G-103,Ders Bazli Arama,12743,656,10595,32
+ADS-1531,2026-11-09,sosyal,meta_ads,M-201,Web Sitesi Lead,94002,1228,9585,52
+ADS-1532,2026-11-09,sosyal,meta_ads,M-202,Yeniden Pazarlama,23614,357,2880,23
+ADS-1533,2026-11-09,sosyal,meta_ads,M-203,Hizli Form,95148,1328,9760,112
+ADS-1534,2026-11-09,is_ortakligi,influencer,P-501,Icerik Ureticileri,23064,371,3374,16
+ADS-1535,2026-11-09,is_ortakligi,affiliate,P-502,Ortak Siteler,25319,492,4716,25
+ADS-1536,2026-11-09,sosyal,tiktok_ads,T-301,Web Sitesi Lead,41419,382,2172,9
+ADS-1537,2026-11-09,sosyal,tiktok_ads,T-302,Hizli Form,83823,781,4175,55
+ADS-1538,2026-11-09,sosyal,youtube_ads,Y-401,Video Tanitim,52311,275,2486,13
+ADS-1539,2026-11-10,arama,google_ads,G-101,Marka Arama,7323,1028,6705,40
+ADS-1540,2026-11-10,arama,google_ads,G-102,Sinav Hazirlik Genel,19192,881,16009,47
+ADS-1541,2026-11-10,arama,google_ads,G-103,Ders Bazli Arama,9796,530,9181,23
+ADS-1542,2026-11-10,sosyal,meta_ads,M-201,Web Sitesi Lead,87633,976,8667,45
+ADS-1543,2026-11-10,sosyal,meta_ads,M-202,Yeniden Pazarlama,22992,399,3257,25
+ADS-1544,2026-11-10,sosyal,meta_ads,M-203,Hizli Form,108177,1313,9831,110
+ADS-1545,2026-11-10,is_ortakligi,influencer,P-501,Icerik Ureticileri,74336,1101,9962,45
+ADS-1546,2026-11-10,is_ortakligi,affiliate,P-502,Ortak Siteler,32793,691,5816,35
+ADS-1547,2026-11-10,sosyal,tiktok_ads,T-301,Web Sitesi Lead,52235,514,2696,14
+ADS-1548,2026-11-10,sosyal,tiktok_ads,T-302,Hizli Form,73501,793,4645,69
+ADS-1549,2026-11-10,sosyal,youtube_ads,Y-401,Video Tanitim,57864,262,2194,8
+ADS-1550,2026-11-11,arama,google_ads,G-101,Marka Arama,6993,917,5798,34
+ADS-1551,2026-11-11,arama,google_ads,G-102,Sinav Hazirlik Genel,18220,898,16428,45
+ADS-1552,2026-11-11,arama,google_ads,G-103,Ders Bazli Arama,12175,585,9081,28
+ADS-1553,2026-11-11,sosyal,meta_ads,M-201,Web Sitesi Lead,90665,1139,8931,56
+ADS-1554,2026-11-11,sosyal,meta_ads,M-202,Yeniden Pazarlama,21152,347,2678,19
+ADS-1555,2026-11-11,sosyal,meta_ads,M-203,Hizli Form,86387,1072,8592,99
+ADS-1556,2026-11-11,is_ortakligi,influencer,P-501,Icerik Ureticileri,74134,1192,11718,49
+ADS-1557,2026-11-11,is_ortakligi,affiliate,P-502,Ortak Siteler,29389,530,4960,27
+ADS-1558,2026-11-11,sosyal,tiktok_ads,T-301,Web Sitesi Lead,44566,376,2223,9
+ADS-1559,2026-11-11,sosyal,tiktok_ads,T-302,Hizli Form,109451,999,4982,57
+ADS-1560,2026-11-11,sosyal,youtube_ads,Y-401,Video Tanitim,49288,251,2394,11
+ADS-1561,2026-11-12,arama,google_ads,G-101,Marka Arama,8118,1194,6582,44
+ADS-1562,2026-11-12,arama,google_ads,G-102,Sinav Hazirlik Genel,18643,848,15924,49
+ADS-1563,2026-11-12,arama,google_ads,G-103,Ders Bazli Arama,12036,544,8947,31
+ADS-1564,2026-11-12,sosyal,meta_ads,M-201,Web Sitesi Lead,72681,876,8091,38
+ADS-1565,2026-11-12,sosyal,meta_ads,M-202,Yeniden Pazarlama,23234,407,3303,23
+ADS-1566,2026-11-12,sosyal,meta_ads,M-203,Hizli Form,71695,948,8177,124
+ADS-1567,2026-11-12,is_ortakligi,influencer,P-501,Icerik Ureticileri,22913,327,3149,12
+ADS-1568,2026-11-12,is_ortakligi,affiliate,P-502,Ortak Siteler,30076,654,5842,34
+ADS-1569,2026-11-12,sosyal,tiktok_ads,T-301,Web Sitesi Lead,54316,513,2646,13
+ADS-1570,2026-11-12,sosyal,tiktok_ads,T-302,Hizli Form,71714,734,3983,51
+ADS-1571,2026-11-12,sosyal,youtube_ads,Y-401,Video Tanitim,59156,312,2660,13
+ADS-1572,2026-11-13,arama,google_ads,G-101,Marka Arama,5850,880,5327,45
+ADS-1573,2026-11-13,arama,google_ads,G-102,Sinav Hazirlik Genel,18175,876,15948,54
+ADS-1574,2026-11-13,arama,google_ads,G-103,Ders Bazli Arama,11046,548,8991,25
+ADS-1575,2026-11-13,sosyal,meta_ads,M-201,Web Sitesi Lead,72481,948,8591,43
+ADS-1576,2026-11-13,sosyal,meta_ads,M-202,Yeniden Pazarlama,28118,468,3295,25
+ADS-1577,2026-11-13,sosyal,meta_ads,M-203,Hizli Form,69871,994,8082,121
+ADS-1578,2026-11-13,is_ortakligi,influencer,P-501,Icerik Ureticileri,20873,288,2660,11
+ADS-1579,2026-11-13,is_ortakligi,affiliate,P-502,Ortak Siteler,32987,623,5549,35
+ADS-1580,2026-11-13,sosyal,tiktok_ads,T-301,Web Sitesi Lead,42507,411,2306,12
+ADS-1581,2026-11-13,sosyal,tiktok_ads,T-302,Hizli Form,81815,773,3928,49
+ADS-1582,2026-11-13,sosyal,youtube_ads,Y-401,Video Tanitim,46292,254,2386,12
+ADS-1583,2026-11-14,arama,google_ads,G-101,Marka Arama,5758,836,5341,43
+ADS-1584,2026-11-14,arama,google_ads,G-102,Sinav Hazirlik Genel,18844,775,13808,39
+ADS-1585,2026-11-14,arama,google_ads,G-103,Ders Bazli Arama,10221,518,9449,31
+ADS-1586,2026-11-14,sosyal,meta_ads,M-201,Web Sitesi Lead,76374,871,8045,43
+ADS-1587,2026-11-14,sosyal,meta_ads,M-202,Yeniden Pazarlama,23273,365,2553,21
+ADS-1588,2026-11-14,sosyal,meta_ads,M-203,Hizli Form,72967,962,7735,112
+ADS-1589,2026-11-14,is_ortakligi,influencer,P-501,Icerik Ureticileri,20026,279,2602,11
+ADS-1590,2026-11-14,is_ortakligi,affiliate,P-502,Ortak Siteler,29386,562,4573,32
+ADS-1591,2026-11-14,sosyal,tiktok_ads,T-301,Web Sitesi Lead,50321,456,2312,11
+ADS-1592,2026-11-14,sosyal,tiktok_ads,T-302,Hizli Form,82019,794,4156,55
+ADS-1593,2026-11-14,sosyal,youtube_ads,Y-401,Video Tanitim,60308,275,2286,11
+ADS-1594,2026-11-15,arama,google_ads,G-101,Marka Arama,7011,1018,5866,42
+ADS-1595,2026-11-15,arama,google_ads,G-102,Sinav Hazirlik Genel,23090,1034,20989,67
+ADS-1596,2026-11-15,arama,google_ads,G-103,Ders Bazli Arama,14811,706,12969,39
+ADS-1597,2026-11-15,sosyal,meta_ads,M-201,Web Sitesi Lead,93832,1067,9763,61
+ADS-1598,2026-11-15,sosyal,meta_ads,M-202,Yeniden Pazarlama,33218,506,3740,29
+ADS-1599,2026-11-15,sosyal,meta_ads,M-203,Hizli Form,102103,1215,9561,147
+ADS-1600,2026-11-15,is_ortakligi,influencer,P-501,Icerik Ureticileri,28615,394,3751,19
+ADS-1601,2026-11-15,is_ortakligi,affiliate,P-502,Ortak Siteler,29746,578,5637,31
+ADS-1602,2026-11-15,sosyal,tiktok_ads,T-301,Web Sitesi Lead,69555,578,2867,13
+ADS-1603,2026-11-15,sosyal,tiktok_ads,T-302,Hizli Form,111290,1012,5407,68
+ADS-1604,2026-11-15,sosyal,youtube_ads,Y-401,Video Tanitim,55783,286,2509,11
+ADS-1605,2026-11-16,arama,google_ads,G-101,Marka Arama,6792,874,5440,42
+ADS-1606,2026-11-16,arama,google_ads,G-102,Sinav Hazirlik Genel,23175,976,19205,51
+ADS-1607,2026-11-16,arama,google_ads,G-103,Ders Bazli Arama,11006,560,9891,26
+ADS-1608,2026-11-16,sosyal,meta_ads,M-201,Web Sitesi Lead,94770,1207,9484,56
+ADS-1609,2026-11-16,sosyal,meta_ads,M-202,Yeniden Pazarlama,27091,422,2905,21
+ADS-1610,2026-11-16,sosyal,meta_ads,M-203,Hizli Form,90565,1219,10276,126
+ADS-1611,2026-11-16,is_ortakligi,influencer,P-501,Icerik Ureticileri,23706,349,3356,16
+ADS-1612,2026-11-16,is_ortakligi,affiliate,P-502,Ortak Siteler,33930,694,5735,37
+ADS-1613,2026-11-16,sosyal,tiktok_ads,T-301,Web Sitesi Lead,47663,427,2194,10
+ADS-1614,2026-11-16,sosyal,tiktok_ads,T-302,Hizli Form,91662,874,5168,65
+ADS-1615,2026-11-16,sosyal,youtube_ads,Y-401,Video Tanitim,66846,304,2659,12
+ADS-1616,2026-11-17,arama,google_ads,G-101,Marka Arama,6474,965,5882,49
+ADS-1617,2026-11-17,arama,google_ads,G-102,Sinav Hazirlik Genel,16717,751,15687,50
+ADS-1618,2026-11-17,arama,google_ads,G-103,Ders Bazli Arama,11809,576,10740,35
+ADS-1619,2026-11-17,sosyal,meta_ads,M-201,Web Sitesi Lead,80312,980,8043,41
+ADS-1620,2026-11-17,sosyal,meta_ads,M-202,Yeniden Pazarlama,28155,416,3396,20
+ADS-1621,2026-11-17,sosyal,meta_ads,M-203,Hizli Form,103590,1219,10504,159
+ADS-1622,2026-11-17,is_ortakligi,influencer,P-501,Icerik Ureticileri,75211,1154,10781,50
+ADS-1623,2026-11-17,is_ortakligi,affiliate,P-502,Ortak Siteler,28125,587,5073,29
+ADS-1624,2026-11-17,sosyal,tiktok_ads,T-301,Web Sitesi Lead,44392,429,2448,13
+ADS-1625,2026-11-17,sosyal,tiktok_ads,T-302,Hizli Form,94121,977,5001,80
+ADS-1626,2026-11-17,sosyal,youtube_ads,Y-401,Video Tanitim,56652,262,2428,12
+ADS-1627,2026-11-18,arama,google_ads,G-101,Marka Arama,8590,1207,6534,46
+ADS-1628,2026-11-18,arama,google_ads,G-102,Sinav Hazirlik Genel,24639,1095,19158,49
+ADS-1629,2026-11-18,arama,google_ads,G-103,Ders Bazli Arama,10941,555,9233,28
+ADS-1630,2026-11-18,sosyal,meta_ads,M-201,Web Sitesi Lead,72959,919,7642,44
+ADS-1631,2026-11-18,sosyal,meta_ads,M-202,Yeniden Pazarlama,22542,356,2790,17
+ADS-1632,2026-11-18,sosyal,meta_ads,M-203,Hizli Form,92727,1249,10356,144
+ADS-1633,2026-11-18,is_ortakligi,influencer,P-501,Icerik Ureticileri,86073,1169,11286,51
+ADS-1634,2026-11-18,is_ortakligi,affiliate,P-502,Ortak Siteler,25982,519,4424,24
+ADS-1635,2026-11-18,sosyal,tiktok_ads,T-301,Web Sitesi Lead,43666,401,2408,11
+ADS-1636,2026-11-18,sosyal,tiktok_ads,T-302,Hizli Form,85212,881,4859,64
+ADS-1637,2026-11-18,sosyal,youtube_ads,Y-401,Video Tanitim,50794,266,2294,11
+ADS-1638,2026-11-19,arama,google_ads,G-101,Marka Arama,8246,1151,6732,49
+ADS-1639,2026-11-19,arama,google_ads,G-102,Sinav Hazirlik Genel,23579,973,19072,53
+ADS-1640,2026-11-19,arama,google_ads,G-103,Ders Bazli Arama,12739,586,10577,28
+ADS-1641,2026-11-19,sosyal,meta_ads,M-201,Web Sitesi Lead,98097,1159,9335,50
+ADS-1642,2026-11-19,sosyal,meta_ads,M-202,Yeniden Pazarlama,20565,326,2652,20
+ADS-1643,2026-11-19,sosyal,meta_ads,M-203,Hizli Form,100643,1332,10428,152
+ADS-1644,2026-11-19,is_ortakligi,influencer,P-501,Icerik Ureticileri,20109,295,2690,13
+ADS-1645,2026-11-19,is_ortakligi,affiliate,P-502,Ortak Siteler,30435,582,5092,33
+ADS-1646,2026-11-19,sosyal,tiktok_ads,T-301,Web Sitesi Lead,52750,486,2665,11
+ADS-1647,2026-11-19,sosyal,tiktok_ads,T-302,Hizli Form,75277,817,4678,67
+ADS-1648,2026-11-19,sosyal,youtube_ads,Y-401,Video Tanitim,55080,302,2692,11
+ADS-1649,2026-11-20,arama,google_ads,G-101,Marka Arama,5914,896,5205,40
+ADS-1650,2026-11-20,arama,google_ads,G-102,Sinav Hazirlik Genel,19929,879,15511,43
+ADS-1651,2026-11-20,arama,google_ads,G-103,Ders Bazli Arama,10670,516,9071,29
+ADS-1652,2026-11-20,sosyal,meta_ads,M-201,Web Sitesi Lead,109800,1232,9730,47
+ADS-1653,2026-11-20,sosyal,meta_ads,M-202,Yeniden Pazarlama,28486,421,3266,25
+ADS-1654,2026-11-20,sosyal,meta_ads,M-203,Hizli Form,78264,1086,9475,116
+ADS-1655,2026-11-20,is_ortakligi,influencer,P-501,Icerik Ureticileri,23815,351,3388,16
+ADS-1656,2026-11-20,is_ortakligi,affiliate,P-502,Ortak Siteler,27703,577,5617,33
+ADS-1657,2026-11-20,sosyal,tiktok_ads,T-301,Web Sitesi Lead,44118,386,2324,10
+ADS-1658,2026-11-20,sosyal,tiktok_ads,T-302,Hizli Form,85836,851,4625,72
+ADS-1659,2026-11-20,sosyal,youtube_ads,Y-401,Video Tanitim,46274,254,2422,12
+ADS-1660,2026-11-21,arama,google_ads,G-101,Marka Arama,8179,1066,5885,39
+ADS-1661,2026-11-21,arama,google_ads,G-102,Sinav Hazirlik Genel,17385,720,13936,40
+ADS-1662,2026-11-21,arama,google_ads,G-103,Ders Bazli Arama,8851,466,7933,25
+ADS-1663,2026-11-21,sosyal,meta_ads,M-201,Web Sitesi Lead,72039,854,7940,39
+ADS-1664,2026-11-21,sosyal,meta_ads,M-202,Yeniden Pazarlama,20787,312,2441,19
+ADS-1665,2026-11-21,sosyal,meta_ads,M-203,Hizli Form,97895,1166,8679,108
+ADS-1666,2026-11-21,is_ortakligi,influencer,P-501,Icerik Ureticileri,18528,271,2611,11
+ADS-1667,2026-11-21,is_ortakligi,affiliate,P-502,Ortak Siteler,26724,502,4259,23
+ADS-1668,2026-11-21,sosyal,tiktok_ads,T-301,Web Sitesi Lead,42708,399,2272,12
+ADS-1669,2026-11-21,sosyal,tiktok_ads,T-302,Hizli Form,69617,642,3775,56
+ADS-1670,2026-11-21,sosyal,youtube_ads,Y-401,Video Tanitim,43193,233,2129,11
+ADS-1671,2026-11-22,arama,google_ads,G-101,Marka Arama,9560,1255,7111,44
+ADS-1672,2026-11-22,arama,google_ads,G-102,Sinav Hazirlik Genel,21217,1046,21560,77
+ADS-1673,2026-11-22,arama,google_ads,G-103,Ders Bazli Arama,14565,745,12262,40
+ADS-1674,2026-11-22,sosyal,meta_ads,M-201,Web Sitesi Lead,92184,1126,9097,46
+ADS-1675,2026-11-22,sosyal,meta_ads,M-202,Yeniden Pazarlama,22659,383,3083,19
+ADS-1676,2026-11-22,sosyal,meta_ads,M-203,Hizli Form,78794,1057,9014,137
+ADS-1677,2026-11-22,is_ortakligi,influencer,P-501,Icerik Ureticileri,20342,282,3002,14
+ADS-1678,2026-11-22,is_ortakligi,affiliate,P-502,Ortak Siteler,34773,681,6521,46
+ADS-1679,2026-11-22,sosyal,tiktok_ads,T-301,Web Sitesi Lead,52980,458,2465,13
+ADS-1680,2026-11-22,sosyal,tiktok_ads,T-302,Hizli Form,98228,1004,5085,61
+ADS-1681,2026-11-22,sosyal,youtube_ads,Y-401,Video Tanitim,59206,298,2748,10
+ADS-1682,2026-11-23,arama,google_ads,G-101,Marka Arama,7634,1093,7076,47
+ADS-1683,2026-11-23,arama,google_ads,G-102,Sinav Hazirlik Genel,28208,1390,24107,76
+ADS-1684,2026-11-23,arama,google_ads,G-103,Ders Bazli Arama,18193,898,14841,46
+ADS-1685,2026-11-23,sosyal,meta_ads,M-201,Web Sitesi Lead,135649,1587,13467,84
+ADS-1686,2026-11-23,sosyal,meta_ads,M-202,Yeniden Pazarlama,39046,624,4485,31
+ADS-1687,2026-11-23,sosyal,meta_ads,M-203,Hizli Form,103077,1462,11591,144
+ADS-1688,2026-11-23,is_ortakligi,influencer,P-501,Icerik Ureticileri,23736,374,3513,16
+ADS-1689,2026-11-23,is_ortakligi,affiliate,P-502,Ortak Siteler,30479,618,5972,34
+ADS-1690,2026-11-23,sosyal,tiktok_ads,T-301,Web Sitesi Lead,83816,681,3467,17
+ADS-1691,2026-11-23,sosyal,tiktok_ads,T-302,Hizli Form,96744,1054,6127,79
+ADS-1692,2026-11-23,sosyal,youtube_ads,Y-401,Video Tanitim,82675,401,3682,15
+ADS-1693,2026-11-24,arama,google_ads,G-101,Marka Arama,8656,1218,7795,66
+ADS-1694,2026-11-24,arama,google_ads,G-102,Sinav Hazirlik Genel,24970,1145,21053,76
+ADS-1695,2026-11-24,arama,google_ads,G-103,Ders Bazli Arama,16438,879,14939,45
+ADS-1696,2026-11-24,sosyal,meta_ads,M-201,Web Sitesi Lead,118949,1375,12733,70
+ADS-1697,2026-11-24,sosyal,meta_ads,M-202,Yeniden Pazarlama,37922,650,4514,34
+ADS-1698,2026-11-24,sosyal,meta_ads,M-203,Hizli Form,134783,1579,12866,202
+ADS-1699,2026-11-24,is_ortakligi,influencer,P-501,Icerik Ureticileri,29241,438,4459,20
+ADS-1700,2026-11-24,is_ortakligi,affiliate,P-502,Ortak Siteler,42856,866,7785,46
+ADS-1701,2026-11-24,sosyal,tiktok_ads,T-301,Web Sitesi Lead,87838,714,3621,16
+ADS-1702,2026-11-24,sosyal,tiktok_ads,T-302,Hizli Form,118561,1077,6308,94
+ADS-1703,2026-11-24,sosyal,youtube_ads,Y-401,Video Tanitim,79663,421,3628,17
+ADS-1704,2026-11-25,arama,google_ads,G-101,Marka Arama,10450,1478,8926,55
+ADS-1705,2026-11-25,arama,google_ads,G-102,Sinav Hazirlik Genel,24709,1028,21454,57
+ADS-1706,2026-11-25,arama,google_ads,G-103,Ders Bazli Arama,13183,704,12655,43
+ADS-1707,2026-11-25,sosyal,meta_ads,M-201,Web Sitesi Lead,113518,1412,11815,67
+ADS-1708,2026-11-25,sosyal,meta_ads,M-202,Yeniden Pazarlama,31164,548,4192,28
+ADS-1709,2026-11-25,sosyal,meta_ads,M-203,Hizli Form,100253,1344,11761,172
+ADS-1710,2026-11-25,is_ortakligi,influencer,P-501,Icerik Ureticileri,28454,417,4381,16
+ADS-1711,2026-11-25,is_ortakligi,affiliate,P-502,Ortak Siteler,36717,744,6908,43
+ADS-1712,2026-11-25,sosyal,tiktok_ads,T-301,Web Sitesi Lead,57328,553,3325,13
+ADS-1713,2026-11-25,sosyal,tiktok_ads,T-302,Hizli Form,122029,1252,6343,103
+ADS-1714,2026-11-25,sosyal,youtube_ads,Y-401,Video Tanitim,66313,343,3222,17
+ADS-1715,2026-11-26,arama,google_ads,G-101,Marka Arama,9583,1238,7807,62
+ADS-1716,2026-11-26,arama,google_ads,G-102,Sinav Hazirlik Genel,23433,1102,22356,62
+ADS-1717,2026-11-26,arama,google_ads,G-103,Ders Bazli Arama,17609,843,14433,44
+ADS-1718,2026-11-26,sosyal,meta_ads,M-201,Web Sitesi Lead,111613,1441,13384,73
+ADS-1719,2026-11-26,sosyal,meta_ads,M-202,Yeniden Pazarlama,37605,623,4473,27
+ADS-1720,2026-11-26,sosyal,meta_ads,M-203,Hizli Form,110404,1385,12082,141
+ADS-1721,2026-11-26,is_ortakligi,influencer,P-501,Icerik Ureticileri,28505,390,3596,16
+ADS-1722,2026-11-26,is_ortakligi,affiliate,P-502,Ortak Siteler,37758,765,7133,35
+ADS-1723,2026-11-26,sosyal,tiktok_ads,T-301,Web Sitesi Lead,68843,638,3304,13
+ADS-1724,2026-11-26,sosyal,tiktok_ads,T-302,Hizli Form,100998,1093,6459,101
+ADS-1725,2026-11-26,sosyal,youtube_ads,Y-401,Video Tanitim,61757,310,2910,14
+ADS-1726,2026-11-27,arama,google_ads,G-101,Marka Arama,10652,1365,8123,61
+ADS-1727,2026-11-27,arama,google_ads,G-102,Sinav Hazirlik Genel,24765,1162,21100,66
+ADS-1728,2026-11-27,arama,google_ads,G-103,Ders Bazli Arama,16211,891,13769,40
+ADS-1729,2026-11-27,sosyal,meta_ads,M-201,Web Sitesi Lead,111557,1302,12033,71
+ADS-1730,2026-11-27,sosyal,meta_ads,M-202,Yeniden Pazarlama,37499,589,4345,28
+ADS-1731,2026-11-27,sosyal,meta_ads,M-203,Hizli Form,105296,1433,11999,181
+ADS-1732,2026-11-27,is_ortakligi,influencer,P-501,Icerik Ureticileri,30364,447,4438,17
+ADS-1733,2026-11-27,is_ortakligi,affiliate,P-502,Ortak Siteler,49965,925,7603,49
+ADS-1734,2026-11-27,sosyal,tiktok_ads,T-301,Web Sitesi Lead,72937,648,3671,15
+ADS-1735,2026-11-27,sosyal,tiktok_ads,T-302,Hizli Form,136370,1307,6696,99
+ADS-1736,2026-11-27,sosyal,youtube_ads,Y-401,Video Tanitim,73117,353,3019,14
+ADS-1737,2026-11-28,arama,google_ads,G-101,Marka Arama,7692,1168,7453,55
+ADS-1738,2026-11-28,arama,google_ads,G-102,Sinav Hazirlik Genel,26678,1146,22126,74
+ADS-1739,2026-11-28,arama,google_ads,G-103,Ders Bazli Arama,14389,680,11339,34
+ADS-1740,2026-11-28,sosyal,meta_ads,M-201,Web Sitesi Lead,95605,1221,10829,50
+ADS-1741,2026-11-28,sosyal,meta_ads,M-202,Yeniden Pazarlama,32423,497,3465,25
+ADS-1742,2026-11-28,sosyal,meta_ads,M-203,Hizli Form,107665,1419,12391,175
+ADS-1743,2026-11-28,is_ortakligi,influencer,P-501,Icerik Ureticileri,24588,362,3611,16
+ADS-1744,2026-11-28,is_ortakligi,affiliate,P-502,Ortak Siteler,37766,719,5905,37
+ADS-1745,2026-11-28,sosyal,tiktok_ads,T-301,Web Sitesi Lead,53980,514,2896,12
+ADS-1746,2026-11-28,sosyal,tiktok_ads,T-302,Hizli Form,99083,992,5394,81
+ADS-1747,2026-11-28,sosyal,youtube_ads,Y-401,Video Tanitim,52228,278,2545,10
+ADS-1748,2026-11-29,arama,google_ads,G-101,Marka Arama,11921,1606,9598,79
+ADS-1749,2026-11-29,arama,google_ads,G-102,Sinav Hazirlik Genel,30976,1434,28816,85
+ADS-1750,2026-11-29,arama,google_ads,G-103,Ders Bazli Arama,18075,830,14787,52
+ADS-1751,2026-11-29,sosyal,meta_ads,M-201,Web Sitesi Lead,142451,1869,14361,70
+ADS-1752,2026-11-29,sosyal,meta_ads,M-202,Yeniden Pazarlama,33646,551,3938,33
+ADS-1753,2026-11-29,sosyal,meta_ads,M-203,Hizli Form,159049,1881,14176,209
+ADS-1754,2026-11-29,is_ortakligi,influencer,P-501,Icerik Ureticileri,32738,529,5009,22
+ADS-1755,2026-11-29,is_ortakligi,affiliate,P-502,Ortak Siteler,43200,817,7452,37
+ADS-1756,2026-11-29,sosyal,tiktok_ads,T-301,Web Sitesi Lead,84706,732,3776,18
+ADS-1757,2026-11-29,sosyal,tiktok_ads,T-302,Hizli Form,137956,1269,7302,112
+ADS-1758,2026-11-29,sosyal,youtube_ads,Y-401,Video Tanitim,101349,466,4075,19
+ADS-1759,2026-11-30,arama,google_ads,G-101,Marka Arama,6126,912,5322,40
+ADS-1760,2026-11-30,arama,google_ads,G-102,Sinav Hazirlik Genel,23022,1031,19197,61
+ADS-1761,2026-11-30,arama,google_ads,G-103,Ders Bazli Arama,13494,620,11257,35
+ADS-1762,2026-11-30,sosyal,meta_ads,M-201,Web Sitesi Lead,77928,999,8669,42
+ADS-1763,2026-11-30,sosyal,meta_ads,M-202,Yeniden Pazarlama,26118,407,3303,27
+ADS-1764,2026-11-30,sosyal,meta_ads,M-203,Hizli Form,91386,1146,9430,106
+ADS-1765,2026-11-30,is_ortakligi,influencer,P-501,Icerik Ureticileri,18913,310,2958,11
+ADS-1766,2026-11-30,is_ortakligi,affiliate,P-502,Ortak Siteler,27924,590,5333,32
+ADS-1767,2026-11-30,sosyal,tiktok_ads,T-301,Web Sitesi Lead,49145,440,2401,10
+ADS-1768,2026-11-30,sosyal,tiktok_ads,T-302,Hizli Form,83874,811,4592,71
+ADS-1769,2026-11-30,sosyal,youtube_ads,Y-401,Video Tanitim,55926,298,2791,14

@@ -1,0 +1,25 @@
+source_id,date,channel,outcome,note
+CAL-0001,2026-07-08,arama,satis,Veli iki farklı kurumla karşılaştırmış. Deneme sınavı analizini görünce karar verdi.
+CAL-0002,2026-07-19,sosyal,kayip,"Fiyatı yüksek buldu, kampanya olursa aranmak istiyor."
+CAL-0003,2026-08-05,is_ortakligi,satis,"Takip ettiği içerik üreticisinin önerisiyle gelmiş, paketi önceden incelemiş."
+CAL-0004,2026-08-21,sosyal,satis,Reklamdan siteye girip örnek dersi izlemiş. Taksit seçeneğiyle aldı.
+CAL-0005,2026-09-09,arama,kayip,Canlı ders saatleri okul programına uymuyor.
+CAL-0006,2026-09-15,arama,satis,"Geçen yıl ağabeyi kullanmış, doğrudan yıllık paketi istedi."
+CAL-0007,2026-09-24,sosyal,kayip,Örnek dersi beğenmiş ama aynı içeriği daha ucuza bulduğunu söyledi.
+CAL-0008,2026-10-06,sosyal,kayip,Formu doldurduğunu hatırlamıyor. Bilgilerinin otomatik geldiğini söyledi.
+CAL-0009,2026-10-09,arama,satis,"Matematik için arama yaparken bulmuş, aynı gün satın aldı."
+CAL-0010,2026-10-14,sosyal,kayip,"Üç kez arandı, ulaşılamadı."
+CAL-0011,2026-10-20,sosyal,satis,"Hızlı formu doldurmuş, iki saat içinde arandı. Memnun kaldı ve aylık paketle başladı."
+CAL-0012,2026-10-27,is_ortakligi,kayip,Kasım indirimini beklemek istiyor.
+CAL-0013,2026-11-03,sosyal,kayip,"Ücretsiz deneme kitabı verildiğini sanmış, satın alma niyeti yok."
+CAL-0014,2026-11-06,arama,kayip,"Bir gün sonra arandı, bu arada başka bir kurumdan almış."
+CAL-0015,2026-11-10,sosyal,kayip,"Öğrenci 7. sınıfta, paket üniversite sınavına yönelik."
+CAL-0016,2026-11-13,arama,satis,"Net artışını gösteren raporu istedi, inceledikten sonra aldı."
+CAL-0017,2026-11-16,sosyal,acik,"Velisiyle konuşup dönecek, ay sonunda tekrar aranacak."
+CAL-0018,2026-11-18,sosyal,kayip,İlk arama ertesi gün yapıldı. İlgisi kalmamış.
+CAL-0019,2026-11-20,is_ortakligi,satis,"İndirim koduyla geldi, süreç sorunsuz."
+CAL-0020,2026-11-23,sosyal,kayip,"Dün form doldurmuş, bugün arandı. Başka bir yerden bilgi almış."
+CAL-0021,2026-11-25,sosyal,acik,"İndirim haftası fiyatını istiyor, kararı aralık başında verecek."
+CAL-0022,2026-11-26,arama,acik,"Yıllık paketle ilgileniyor, taksit onayı bekliyor."
+CAL-0023,2026-11-27,sosyal,kayip,Numara kullanılmıyor.
+CAL-0024,2026-11-28,arama,satis,İndirim haftasında yıllık pakete geçti.
