@@ -1,0 +1,48 @@
+// The contract of POST /api/ask, used by the server and the browser.
+import type { UIMessage } from "ai";
+import { z } from "zod";
+import { MAX_ANSWER_LENGTH, MAX_HISTORY, MAX_QUESTION_LENGTH } from "../server/config.ts";
+
+const question = z.string().trim().min(1).max(MAX_QUESTION_LENGTH);
+
+export const askRequestSchema = z.object({
+  question,
+  questionId: z.string().max(50).optional(),
+  rerun: z.boolean().optional(),
+  history: z
+    .array(z.object({ question, answer: z.string().max(MAX_ANSWER_LENGTH) }))
+    .max(MAX_HISTORY)
+    .default([]),
+});
+
+/** `data-attempt`: the browser shows only what follows the latest one. */
+export const attemptSchema = z.object({
+  mode: z.enum(["live", "recorded", "rules"]),
+  model: z.string().nullable(),
+  recordedAt: z.string().optional(),
+});
+
+/** `data-step`: writing the same id again updates the step. */
+export const stepSchema = z.object({
+  id: z.string(),
+  agent: z.string(),
+  purpose: z.string(),
+  status: z.enum(["running", "done", "failed"]),
+});
+
+/** `data-evidence` */
+export const evidenceSchema = z.object({
+  id: z.string(),
+  agent: z.string(),
+  kind: z.enum(["query", "document"]),
+  sql: z.string().optional(),
+  document: z.string().optional(),
+  rowCount: z.number().int(),
+  notes: z.array(z.string()),
+});
+
+export type AskRequest = z.infer<typeof askRequestSchema>;
+export type Attempt = z.infer<typeof attemptSchema>;
+export type Step = z.infer<typeof stepSchema>;
+export type Evidence = z.infer<typeof evidenceSchema>;
+export type AskMessage = UIMessage<never, { attempt: Attempt; step: Step; evidence: Evidence }>;
