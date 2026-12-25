@@ -17,6 +17,18 @@ export type Run = {
   models: Models;
   budget: RunBudget;
   parts: Parts;
+  /** For the evals only: what each tool call got and returned. Never part of the user's stream. */
+  observe?: (call: ToolObservation) => void;
+};
+
+export type ToolObservation = {
+  agent: string;
+  tool: string;
+  input: unknown;
+  output?: unknown;
+  error?: string;
+  startedAt: number;
+  endedAt: number;
 };
 
 /** Writes data parts and remembers the latest of each, to repeat them under a new attempt. */
@@ -66,10 +78,14 @@ export function tracked(run: Run, agent: string, tools: ToolSet): ToolSet {
       parts.used.tools[name] = (parts.used.tools[name] ?? 0) + 1;
       if (name === "ask_expert" && input.expert) parts.used.experts.add(input.expert);
       parts.step({ ...step, status: "running" });
+      const call = { agent, tool: name, input, startedAt: Date.now() };
+      const observe = (result: { output?: Output; error?: string }) =>
+        run.observe?.({ ...call, ...result, endedAt: Date.now() });
       let output: Output;
       try {
         output = await execute(input, options);
       } catch (error) {
+        observe({ error: error instanceof Error ? error.message : String(error) });
         parts.step({ ...step, status: "failed" });
         throw error;
       }
@@ -88,6 +104,7 @@ export function tracked(run: Run, agent: string, tools: ToolSet): ToolSet {
           },
         });
       }
+      observe({ output, error: output.error });
       parts.step({ ...step, status: output.error ? "failed" : "done" });
       return output;
     };

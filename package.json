@@ -15,6 +15,7 @@
     "format": "biome check --write .",
     "typecheck": "cf workers types && tsc -p tsconfig.json && tsc -p src/server && tsc -p src/web",
     "test": "vitest run",
+    "eval": "node evals/eval.ts",
     "build": "cf build",
     "verify": "pnpm run \"/^(lint|typecheck|test)$/\" && pnpm run build"
   },
