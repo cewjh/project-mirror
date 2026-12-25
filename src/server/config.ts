@@ -6,3 +6,35 @@ export const DATA_VERSION = "2.0";
 export const MAX_QUESTION_LENGTH = 500;
 export const MAX_ANSWER_LENGTH = 10_000;
 export const MAX_HISTORY = 5;
+
+const FLASH_LITE = "gemini-3.5-flash-lite";
+
+export const MODEL_IDS = {
+  expert: FLASH_LITE,
+  orchestrator: { production: "gemini-helium", local: FLASH_LITE },
+} as const;
+
+export const THINKING_LEVEL: Record<string, "minimal" | "low" | "medium" | "high"> = {
+  [FLASH_LITE]: "low",
+  "gemini-helium": "low",
+};
+
+/** USD per 1M tokens. */
+export const PRICES: Record<string, { input: number; output: number }> = {
+  [FLASH_LITE]: { input: 0.3, output: 2.5 },
+  "gemini-helium": { input: 1.5, output: 7.5 },
+};
+
+/** Per question. Soft limits turn the tools off, hard limits stop the run. */
+export const RUN_LIMITS = {
+  softCalls: 32,
+  softMs: 4 * 60_000,
+  softStep: 11,
+  hardCalls: 40,
+  hardMs: 5 * 60_000,
+  agentSteps: 12,
+};
+export type RunLimits = typeof RUN_LIMITS;
+
+/** A Worker keeps at most 6 outside connections open. Lower it on the free key if needed. */
+export const TOOL_CONCURRENCY = 6;

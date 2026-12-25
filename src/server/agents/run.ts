@@ -1,0 +1,97 @@
+// What the agents of one question share, and the live parts their tool calls write.
+import type { ToolSet, UIMessageStreamWriter } from "ai";
+import type { AskMessage, Step } from "../../shared/ask.ts";
+import type { Chart } from "../../shared/chart.ts";
+import type { DatabaseName, Role } from "../access.ts";
+import type { Models } from "./models.ts";
+import type { RunBudget } from "./run-budget.ts";
+
+type DataPart = Extract<
+  Parameters<UIMessageStreamWriter<AskMessage>["write"]>[0],
+  { type: `data-${string}` }
+>;
+
+export type Run = {
+  role: Role;
+  databases: Record<DatabaseName, D1Database>;
+  models: Models;
+  budget: RunBudget;
+  parts: Parts;
+};
+
+/** Writes data parts and remembers the latest of each, to repeat them under a new attempt. */
+export function createParts(write: (part: DataPart) => void) {
+  const latest = new Map<string, DataPart>();
+  const used = { tools: {} as Record<string, number>, experts: new Set<string>() };
+  let open = true;
+  let count = 0;
+  return {
+    used,
+    nextId: () => `step-${++count}`,
+    write(part: DataPart) {
+      if (!open) return;
+      latest.set(`${part.type}:${part.id}`, part);
+      write(part);
+    },
+    replay() {
+      for (const part of latest.values()) write(part);
+    },
+    /** After a failed run, late tool calls must not reach the next attempt. */
+    close() {
+      open = false;
+    },
+    step(data: Step) {
+      this.write({ type: "data-step", id: data.id, data });
+    },
+    chart(data: Chart) {
+      const id = `chart-${++count}`;
+      this.write({ type: "data-chart", id, data });
+    },
+  };
+}
+
+export type Parts = ReturnType<typeof createParts>;
+
+type Input = { purpose: string; sql?: string; name?: string; expert?: string };
+type Output = { error?: string; rows?: unknown[]; notes?: string[] };
+
+/** Adds the live step, and the evidence of a query or document, to every call of these tools. */
+export function tracked(run: Run, agent: string, tools: ToolSet): ToolSet {
+  const entries = Object.entries(tools).map(([name, definition]) => {
+    const execute = definition.execute as (input: Input, options: unknown) => Promise<Output>;
+    const wrapped = async (input: Input, options: unknown) => {
+      const { parts } = run;
+      const id = parts.nextId();
+      const step = { id, agent, purpose: input.purpose };
+      parts.used.tools[name] = (parts.used.tools[name] ?? 0) + 1;
+      if (name === "ask_expert" && input.expert) parts.used.experts.add(input.expert);
+      parts.step({ ...step, status: "running" });
+      let output: Output;
+      try {
+        output = await execute(input, options);
+      } catch (error) {
+        parts.step({ ...step, status: "failed" });
+        throw error;
+      }
+      if (!output.error && (name === "run_query" || name === "read_document")) {
+        const query = name === "run_query";
+        parts.write({
+          type: "data-evidence",
+          id,
+          data: {
+            id,
+            agent,
+            kind: query ? "query" : "document",
+            ...(query ? { sql: input.sql } : { document: input.name }),
+            rowCount: query ? (output.rows?.length ?? 0) : 1,
+            notes: output.notes ?? [],
+          },
+        });
+      }
+      parts.step({ ...step, status: output.error ? "failed" : "done" });
+      return output;
+    };
+    return [name, { ...definition, execute: wrapped }];
+  });
+  return Object.fromEntries(entries) as ToolSet;
+}

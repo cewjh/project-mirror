@@ -1,0 +1,120 @@
+import type { ModelMessage, ToolSet } from "ai";
+import { expertsFor } from "../access.ts";
+import { createAskExpertTool } from "../tools/ask-expert.ts";
+import { createReadDocumentTool } from "../tools/read-document.ts";
+import { createShowChartTool } from "../tools/show-chart.ts";
+import { createAgent, createExpert } from "./experts.ts";
+import { orchestratorPrompt } from "./prompts.ts";
+import { type Run, tracked } from "./run.ts";
+
+export function createOrchestrator(run: Run) {
+  const ask = createAskExpertTool(expertsFor(run.role), async (expert, question) => {
+    const agent = createExpert(run, expert);
+    const { text } = await agent.generate({ prompt: question, abortSignal: run.budget.signal });
+    return text;
+  });
+  const tools: ToolSet = {
+    ask_expert: ask,
+    show_chart: createShowChartTool((block) => run.parts.chart(block)),
+  };
+  const document = createReadDocumentTool(run.role, "orchestrator");
+  if (document) tools.read_document = document;
+  const instructions = orchestratorPrompt(run.role);
+  return createAgent(
+    run,
+    run.models.orchestrator,
+    instructions,
+    tracked(run, "orchestrator", tools),
+  );
+}
+
+export type AnswerText = {
+  start(id: string): void;
+  delta(id: string, text: string): void;
+  end(id: string): void;
+  /** Writes a new attempt and repeats the data parts, so the browser drops the text so far. */
+  restart(): void;
+};
+
+/** A step's text is held back this long, so a short remark before a tool call is never sent. */
+export const HOLDBACK_CHARACTERS = 200;
+
+/**
+ * Runs the orchestrator and writes its answer while it arrives. Only the final text is the answer:
+ * if a tool call follows text that was already sent, the attempt restarts before the next text.
+ * False when the model failed or gave no answer.
+ */
+export async function streamAnswer(
+  run: Run,
+  messages: ModelMessage[],
+  answer: AnswerText,
+): Promise<boolean> {
+  const result = await createOrchestrator(run).stream({
+    messages,
+    abortSignal: run.budget.signal,
+  });
+
+  let texts = 0;
+  let sent = ""; // text of this attempt that the browser shows
+  let text = ""; // text of the current step
+  let openId: string | null = null;
+  let tools: string[] = []; // tool calls of the current step
+  let beforeChart = ""; // text of a step that only drew charts
+  let finished = false;
+
+  const send = (delta: string) => {
+    if (!openId) {
+      if (sent) {
+        answer.restart();
+        sent = "";
+      }
+      openId = `answer-${++texts}`;
+      answer.start(openId);
+    }
+    answer.delta(openId, delta);
+    sent += delta;
+  };
+  const close = () => {
+    if (openId) answer.end(openId);
+    openId = null;
+  };
+
+  for await (const part of result.stream) {
+    if (part.type === "error" || part.type === "abort") {
+      close();
+      return false;
+    }
+    if (part.type === "start-step") {
+      text = "";
+      tools = [];
+      finished = false;
+    } else if (part.type === "text-delta") {
+      text += part.text;
+      if (openId) send(part.text);
+      else if (tools.length === 0 && text.trim().length >= HOLDBACK_CHARACTERS) send(text);
+    } else if (part.type === "tool-input-start") {
+      tools.push(part.toolName);
+    } else if (part.type === "tool-call") {
+      tools.push(part.toolName);
+    } else if (part.type === "finish-step") {
+      if (tools.length === 0) {
+        if (text.trim() && !openId) send(text);
+        finished = text.trim() !== "" && !["error", "content-filter"].includes(part.finishReason);
+      } else {
+        // A model may write the answer and then draw: kept in case nothing else follows.
+        const onlyCharts = tools.every((name) => name === "show_chart");
+        beforeChart = onlyCharts && text.trim() ? text : "";
+      }
+      close();
+    }
+  }
+
+  if (finished) return true;
+  if (!beforeChart) return false;
+  // The last step was empty after a chart: the text before the chart is the answer.
+  if (sent !== beforeChart) {
+    send(beforeChart);
+    close();
+  }
+  return true;
+}
