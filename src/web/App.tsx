@@ -48,6 +48,7 @@ export function App() {
     }
     // Reads who the cookie names now; a lost session leads to the login screen.
     await reload();
+    changes.current++;
     setSwitchingTo("");
   }
 
