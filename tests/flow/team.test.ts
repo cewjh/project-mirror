@@ -55,7 +55,7 @@ test("a question runs the tool loop on real data and streams the answer", async 
   ]);
   expect(ofType(chunks, "data-evidence")).toEqual([
     expect.objectContaining({
-      data: expect.objectContaining({ agent: "sales", sql: SALES, rowCount: 1 }),
+      data: expect.objectContaining({ agent: "sales", sql: SALES, rows: [[1198]] }),
     }),
   ]);
   const roles = models.orchestrator.doStreamCalls[0]?.prompt.map((message) => message.role);

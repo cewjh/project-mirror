@@ -1,8 +1,9 @@
 // What the agents of one question share, and the live parts their tool calls write.
 import type { ToolSet, UIMessageStreamWriter } from "ai";
-import type { AskMessage, Step } from "../../shared/ask.ts";
+import type { AskMessage, Evidence, Step } from "../../shared/ask.ts";
 import type { Chart } from "../../shared/chart.ts";
 import type { DatabaseName, Role } from "../access.ts";
+import { notesForReader } from "../data/freshness-notes.ts";
 import type { Models } from "./models.ts";
 import type { RunBudget } from "./run-budget.ts";
 
@@ -65,7 +66,9 @@ export function createParts(write: (part: DataPart) => void, prefix = "") {
 export type Parts = ReturnType<typeof createParts>;
 
 type Input = { purpose: string; sql?: string; name?: string; expert?: string };
-type Output = { error?: string; rows?: unknown[]; notes?: string[] };
+type Output = Partial<Pick<Evidence, "columns" | "rows" | "truncated" | "text" | "notes">> & {
+  error?: string;
+};
 
 /** Adds the live step, and the evidence of a query or document, to every call of these tools. */
 export function tracked(run: Run, agent: string, tools: ToolSet): ToolSet {
@@ -90,19 +93,13 @@ export function tracked(run: Run, agent: string, tools: ToolSet): ToolSet {
         throw error;
       }
       if (!output.error && (name === "run_query" || name === "read_document")) {
-        const query = name === "run_query";
-        parts.write({
-          type: "data-evidence",
-          id,
-          data: {
-            id,
-            agent,
-            kind: query ? "query" : "document",
-            ...(query ? { sql: input.sql } : { document: input.name }),
-            rowCount: query ? (output.rows?.length ?? 0) : 1,
-            notes: output.notes ?? [],
-          },
-        });
+        const { columns, rows, truncated, text, notes = [] } = output;
+        const content =
+          name === "run_query"
+            ? { kind: "query" as const, sql: input.sql, columns, rows, truncated }
+            : { kind: "document" as const, document: input.name, text };
+        const data = { id, agent, ...content, notes: notesForReader(notes) };
+        parts.write({ type: "data-evidence", id, data });
       }
       observe({ output, error: output.error });
       parts.step({ ...step, status: output.error ? "failed" : "done" });

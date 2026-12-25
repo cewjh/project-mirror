@@ -672,41 +672,67 @@ tbody th {
   display: block;
 }
 
-/* Evidence */
+/* Evidence: reference material, so it stays smaller than the answer. */
 .ev {
-  margin-top: 12px;
-  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  font-size: 13px;
+  line-height: 1.5;
 }
-.ev details {
-  border-bottom: 1px solid var(--line);
+.ev .fold {
+  font-size: 13px;
+  padding: 2px 0;
 }
-.ev summary {
-  display: grid;
-  grid-template-columns: 176px minmax(0, 1fr) 12px;
-  gap: 16px;
-  padding: 13px 0;
-  align-items: baseline;
+.ev .fold::before {
+  flex: none;
+  width: 5px;
+  height: 5px;
 }
-.ev summary:hover {
-  color: var(--action);
+.ev-group {
+  margin-top: 10px;
 }
-.ev summary b {
-  font-weight: 500;
+.ev h3 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
 }
-.ev summary::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-right: 1.5px solid var(--muted);
-  border-bottom: 1.5px solid var(--muted);
-  transform: rotate(45deg) translateY(-3px);
-  transition: transform 0.15s;
+.ev-body {
+  padding: 4px 0 10px 13px;
 }
-.ev details[open] > summary::after {
-  transform: rotate(-135deg);
+.ev p {
+  margin: 4px 0;
+  font-size: 13px;
 }
-.body {
-  padding: 0 0 20px 192px;
+.ev table {
+  width: auto;
+  font-size: 13px;
+}
+.ev th,
+.ev td {
+  padding: 4px 16px 4px 0;
+}
+.ev thead th {
+  font-size: 12px;
+}
+.ev .scroll,
+.ev .doc {
+  max-height: 260px;
+  overflow: auto;
+  margin: 4px 0;
+}
+.ev .doc :is(h1, h2, h3) {
+  margin: 8px 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+}
+.ev .doc :is(ul, ol) {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.ev pre {
+  margin: 4px 0;
+  padding: 8px 10px;
+  font-size: 12px;
 }
 
 /* Follow-up box */
@@ -751,25 +777,6 @@ tbody th {
   th,
   td {
     padding-right: 10px;
-  }
-  .ev summary {
-    grid-template-columns: minmax(0, 1fr) 12px;
-    gap: 0 16px;
-  }
-  .ev summary b {
-    grid-column: 1;
-  }
-  .ev summary span {
-    grid-column: 1;
-    color: var(--muted);
-    font-size: 15px;
-  }
-  .ev summary::after {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .body {
-    padding-left: 0;
   }
   .bars {
     grid-template-columns: minmax(0, 1fr) auto;

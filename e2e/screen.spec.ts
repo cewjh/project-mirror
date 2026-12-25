@@ -27,7 +27,12 @@ test("rule-based report, evidence, and user switch without a model key", async (
   await expect(page.getByRole("heading", { name: "Ocak" })).toHaveCount(0);
   await page.getByText(/uzman, \d+ adım/).click();
   await expect(page.locator(".steps").getByText("Finans uzmanı")).toBeVisible();
-  await page.locator(".ev summary").first().click();
+  await expect(page.locator(".ev summary:visible")).toHaveCount(1);
+  await page.getByText(/^Kaynaklar: \d+ sorgu/).click();
+  await page.locator(".ev details > summary:visible").first().click();
+  await expect(page.locator(".ev td").first()).toBeVisible();
+  await expect(page.locator(".ev pre").first()).toBeHidden();
+  await page.getByText("Sorguyu göster").first().click();
   await expect(page.locator(".ev pre").first()).toContainText("SELECT");
 
   await page.getByLabel("Kullanıcı").focus();
@@ -104,6 +109,12 @@ test("live answer: latest attempt, six charts, history", async ({ page }) => {
   await expect(page.locator(".chart .tip")).toContainText("12.006");
   await page.getByText("Tablo olarak göster").first().click();
   await expect(page.getByRole("cell", { name: "12.006" })).toBeVisible();
+
+  await page.getByText("Kaynaklar: 1 sorgu, 1 belge").click();
+  await page.locator(".ev").getByText("Harcama ve lead sayısını aylara göre topluyor").click();
+  await expect(page.locator(".ev").getByRole("cell", { name: "2.405.625" })).toBeVisible();
+  await page.locator(".ev").getByText("Strateji").first().click();
+  await expect(page.getByText("Asgari nakit rezervi 5 milyon TL.")).toBeVisible();
 
   await askFree(page, "Peki %15 artırsak?");
   await expect(page.getByRole("heading", { level: 1, name: "Peki %15 artırsak?" })).toBeVisible();

@@ -1,7 +1,10 @@
 export const MAX_ROWS = 200;
 
+/** The source tables hold only text and numbers. */
+type Cell = string | number | null;
+
 export type QueryResult =
-  { columns: string[]; rows: unknown[][]; truncated: boolean } | { error: string };
+  { columns: string[]; rows: Cell[][]; truncated: boolean } | { error: string };
 
 /**
  * Runs SQL written by an agent. Read-only because the text becomes a sub-query of one SELECT:
@@ -16,7 +19,7 @@ export async function queryDb(db: D1Database, sql: string): Promise<QueryResult>
   try {
     const [columns, ...rows] = await db
       .prepare(`SELECT * FROM (\n${statement}\n) LIMIT ${MAX_ROWS + 1}`)
-      .raw({ columnNames: true });
+      .raw<Cell[]>({ columnNames: true });
     return { columns, rows: rows.slice(0, MAX_ROWS), truncated: rows.length > MAX_ROWS };
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) };
