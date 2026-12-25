@@ -1,0 +1,22 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # TBD: pin the runtime setup when the application scaffold is added.
+      - name: Verify
+        if: hashFiles('package.json') != ''
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm run verify
