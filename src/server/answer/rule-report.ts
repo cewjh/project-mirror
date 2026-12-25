@@ -2,7 +2,7 @@
 // It states facts and checks only. The user-facing text is Turkish.
 import type { UIMessageStreamWriter } from "ai";
 import type { AskMessage } from "../../shared/ask.ts";
-import { type DatabaseName, databasesFor, type Expert, type Role } from "../access.ts";
+import { type DatabaseName, databasesFor, dataOf, type Expert, type Role } from "../access.ts";
 import { NEXT_MONTH, TODAY } from "../config.ts";
 import { notesForSql } from "../data/freshness-notes.ts";
 import { queryDb } from "../data/query-db.ts";
@@ -82,7 +82,7 @@ function createRunner(databases: Databases, writer: Writer) {
       writer.write({ type: "data-step", id, data: { ...step, status: "failed" } });
       throw new Error(result.error);
     }
-    const notes = notesForSql(sql, result.rows.flat());
+    const notes = notesForSql(sql, dataOf(agent).tables, result.rows.flat());
     const rowCount = result.rows.length;
     const evidence = { id, agent, kind: "query" as const, sql, rowCount, notes };
     writer.write({ type: "data-evidence", id, data: evidence });

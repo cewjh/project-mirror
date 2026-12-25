@@ -61,11 +61,21 @@ const ALL_COLUMNS = /(\bselect(\s+(distinct|all))?|,)\s*\*|\.\s*\*/i;
 
 const names = (sql: string, word: string) => new RegExp(`\\b${word}\\b`, "i").test(sql);
 
-/** `cells` are result values: a metric such as forecast_collections_try can arrive as a value. */
-export function notesForSql(sql: string, cells: unknown[] = []): string[] {
+/**
+ * `readable` are the tables this reader may query: a note about any other table is never returned,
+ * even if the SQL names it. `cells` are result values, because a metric such as
+ * forecast_collections_try can arrive as a value.
+ */
+export function notesForSql(
+  sql: string,
+  readable: readonly TableName[],
+  cells: unknown[] = [],
+): string[] {
   const star = ALL_COLUMNS.test(sql);
   const applies = ({ tables = [], column }: Note) => {
-    const usesTable = tables.some((table) => names(sql, table));
+    const visible = tables.filter((table) => readable.includes(table));
+    if (visible.length === 0) return false;
+    const usesTable = visible.some((table) => names(sql, table));
     if (!column) return usesTable;
     return names(sql, column) || cells.includes(column) || (star && usesTable);
   };

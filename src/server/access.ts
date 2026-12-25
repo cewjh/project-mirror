@@ -61,6 +61,13 @@ export function databasesFor(role: Role, reader: Reader): DatabaseName[] {
   return [...new Set(used.map((expert) => EXPERT_DATA[expert].database))];
 }
 
+/** The tables a reader may query for this role. */
+export function tablesFor(role: Role, reader: Reader): TableName[] {
+  const experts = expertsFor(role);
+  const used = reader === "single_agent" ? experts : experts.filter((expert) => expert === reader);
+  return used.flatMap((expert) => [...EXPERT_DATA[expert].tables]);
+}
+
 export function documentsFor(role: Role, reader: Reader): DocumentName[] {
   const knownReader =
     reader === "orchestrator" || reader === "single_agent" || expertsFor(role).includes(reader);
