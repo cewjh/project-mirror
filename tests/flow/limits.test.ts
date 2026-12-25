@@ -18,6 +18,8 @@ vi.spyOn(console, "log").mockImplementation(() => {});
 function counters() {
   const db = appDatabase();
   const APP_DB = asD1(db);
+  // The tests spend around this budget, whatever production allows.
+  db.prepare("UPDATE settings SET value = 1 WHERE key = 'gemini_daily_budget_usd'").run();
   return {
     limiter: (session = "session-1") => createLimiter(APP_DB, session),
     set: (key: string, value: number) =>
