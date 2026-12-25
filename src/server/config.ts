@@ -32,9 +32,6 @@ export const PRICES: Record<string, { input: number; output: number }> = {
 /** Workers AI counts neurons: 1,000 of them cost 0.011 USD. */
 export const USD_PER_NEURON = 0.000011;
 
-/** A run older than this is left over from a crash and no longer counts as active. */
-export const STALE_RUN_MS = 6 * 60_000;
-
 /** Wrong access codes per day and caller. Others are not affected. */
 export const LOGIN_FAILURES_PER_DAY = 10;
 
@@ -48,6 +45,9 @@ export const RUN_LIMITS = {
   agentSteps: 12,
 };
 export type RunLimits = typeof RUN_LIMITS;
+
+/** A run older than two full attempts (Gemini, then the fallback) is left over from a crash. */
+export const STALE_RUN_MS = 2 * RUN_LIMITS.hardMs + 60_000;
 
 /** A free Gemini key allows 15 calls per minute and model, so local runs wait instead of failing. */
 export const LOCAL_CALLS_PER_MINUTE = 14;

@@ -2,6 +2,7 @@ import { expect, test, vi } from "vitest";
 import { TOOLS_OFF } from "../../src/server/agents/run-budget.ts";
 import { RUN_LIMITS } from "../../src/server/config.ts";
 import app from "../../src/server/index.ts";
+import { visibleParts } from "../../src/shared/ask.ts";
 import { APP_DB, sessionOf } from "../helpers/app.ts";
 import {
   askExpert,
@@ -13,7 +14,7 @@ import {
   systemOf,
   toolNames,
 } from "../helpers/model.ts";
-import { textOf } from "../helpers/stream.ts";
+import { messageParts, textOf } from "../helpers/stream.ts";
 import { attempts, ofType, run, shown } from "../helpers/team.ts";
 
 vi.spyOn(console, "log").mockImplementation(() => {});
@@ -174,6 +175,9 @@ test("a failure after partial text starts a new attempt with the rule report", a
   expect(textOf(chunks)).toContain("Uzun bir ara not.");
   expect(textOf(shown(chunks))).toContain("Kural tabanlı rapor");
   expect(textOf(shown(chunks))).not.toContain("Uzun bir ara not.");
+  const parts = JSON.stringify(visibleParts(await messageParts(chunks)));
+  expect(parts).toContain("Kural tabanlı rapor");
+  expect(parts).not.toContain("Uzun bir ara not.");
 });
 
 test("an empty answer is a failure", async () => {
@@ -195,7 +199,7 @@ test("a short remark before a tool call is never sent", async () => {
   expect(textOf(chunks)).toBe(FINAL);
 });
 
-test("a long text before a tool call is dropped by a new attempt that keeps the steps", async () => {
+test("the browser drops a long text before a tool call and keeps the steps", async () => {
   const models = mockModels(
     (options) =>
       resultsOf(options).length === 0
@@ -204,10 +208,14 @@ test("a long text before a tool call is dropped by a new attempt that keeps the 
     salesExpert,
   );
   const chunks = await run("finance", {}, { models: models.settings });
-  expect(attempts(chunks)).toEqual(["live", "live"]);
-  expect(textOf(shown(chunks))).toBe(LONG.replaceAll("ara not", "sonuç"));
-  expect(ofType(shown(chunks), "data-step").map((c) => c.data?.status)).toEqual(["done", "done"]);
-  expect(ofType(shown(chunks), "data-evidence")).toHaveLength(1);
+  expect(attempts(chunks)).toEqual(["live"]);
+  const parts = visibleParts(await messageParts(chunks));
+  expect(parts.filter((part) => part.type === "text").map((part) => part.text)).toEqual([
+    LONG.replaceAll("ara not", "sonuç"),
+  ]);
+  const steps = parts.filter((part) => part.type === "data-step");
+  expect(steps.map((part) => part.data.status)).toEqual(["done", "done"]);
+  expect(parts.filter((part) => part.type === "data-evidence")).toHaveLength(1);
 });
 
 const block = { type: "bar", title: "Satış", bars: [{ label: "Kasım", value: 1198 }] };

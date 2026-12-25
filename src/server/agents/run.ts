@@ -32,29 +32,21 @@ export type ToolObservation = {
 };
 
 /**
- * Writes data parts and remembers the latest of each, to repeat them under a new attempt. The
- * browser updates a part with a known id in place, so `prefix` keeps a later run's ids apart.
+ * Writes the data parts of one run. The browser updates a part with a known id in place, so
+ * `prefix` keeps a later run's ids apart.
  */
 export function createParts(write: (part: DataPart) => void, prefix = "") {
-  const latest = new Map<string, DataPart>();
   const used = { tools: {} as Record<string, number>, experts: new Set<string>() };
   let open = true;
   let count = 0;
-  const send = (part: DataPart) => {
-    const id = `${prefix}${part.id}`;
-    const data = "id" in part.data ? { ...part.data, id } : part.data;
-    write({ ...part, id, data } as DataPart);
-  };
   return {
     used,
     nextId: () => `step-${++count}`,
     write(part: DataPart) {
       if (!open) return;
-      latest.set(`${part.type}:${part.id}`, part);
-      send(part);
-    },
-    replay() {
-      for (const part of latest.values()) send(part);
+      const id = `${prefix}${part.id}`;
+      const data = "id" in part.data ? { ...part.data, id } : part.data;
+      write({ ...part, id, data } as DataPart);
     },
     /** After a failed run, late tool calls must not reach the next attempt. */
     close() {

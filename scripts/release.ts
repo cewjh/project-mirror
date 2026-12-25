@@ -18,21 +18,21 @@ export type Io = {
   /** `shown` leaves the terminal to the command, so that it can ask the owner to confirm. */
   run(command: string[], output: "captured" | "shown" | "both"): Promise<Result>;
   fetch(url: string): Promise<{ status: number }>;
-  /** Null when there is no secrets file. */
-  secretNames(): string[] | null;
+  /** Whether each name in the secrets file has a value; null when there is no such file. */
+  secretNames(): Record<string, boolean> | null;
   writeSeeds(): void;
   log(line: string): void;
 };
 type Result = { ok: boolean; output: string };
 
-/** The names that have a value in a dotenv file. Values are never returned. */
-export function namesIn(dotenv: string): string[] {
+/** The names in a dotenv file and whether each has a value. Values are never returned. */
+export function namesIn(dotenv: string): Record<string, boolean> {
   const lines = dotenv.matchAll(
     /^[ \t]*(?:export[ \t]+)?([A-Z_][A-Z0-9_]*)[ \t]*=[ \t]*(.*?)\s*$/gm,
   );
-  return [...lines]
-    .filter(([, , value]) => !/^(""|'')?$/.test(value ?? ""))
-    .map(([, name]) => name ?? "");
+  return Object.fromEntries(
+    [...lines].map(([, name, value]) => [name, !/^(""|''|)\s*(#.*)?$/.test(value ?? "")]),
+  );
 }
 
 const howToSetSecrets = (missing: string[]) =>
@@ -62,7 +62,14 @@ export async function release({ dryRun }: { dryRun: boolean }, io: Io): Promise<
   const found: { name: string; uuid: string }[] = dryRun ? [] : JSON.parse(listed);
 
   const inFile = io.secretNames();
-  let missing = SECRETS.filter((name) => !inFile?.includes(name));
+  // The whole file is uploaded, so an empty line could erase a value that Cloudflare already has.
+  const empty = Object.keys(inFile ?? {}).filter((name) => !inFile?.[name]);
+  if (empty.length > 0) {
+    throw new Error(
+      `${SECRETS_FILE} has no value for ${empty.join(", ")}. Fill or delete the line.`,
+    );
+  }
+  let missing = SECRETS.filter((name) => !inFile?.[name]);
   if (missing.length > 0) {
     // Fails when the Worker does not exist yet, which leaves all of them missing.
     const deployed = await exec(
@@ -77,7 +84,9 @@ export async function release({ dryRun }: { dryRun: boolean }, io: Io): Promise<
     }
   }
   if (dryRun) {
-    io.log(`${SECRETS_FILE}: ${inFile ? `has ${inFile.join(", ") || "no values"}` : "not found"}`);
+    io.log(
+      `${SECRETS_FILE}: ${inFile ? `has ${Object.keys(inFile).join(", ") || "no values"}` : "not found"}`,
+    );
     if (missing.length > 0)
       io.log(`Unless the Worker already has them: ${howToSetSecrets(missing)}`);
   } else if (missing.length > 0) {

@@ -65,8 +65,10 @@ test(`eval ${config}`, async () => {
     write(
       "\nStopped: the daily quota of the Gemini key is used up. Run the same command tomorrow; finished runs are kept.",
     );
-    return;
   }
+  // A run that was not saved is no pass.
+  const missing = queue.filter((job) => !existsSync(job.file)).map((job) => job.file);
+  expect(missing).toEqual([]);
   // A dry run has a scripted model, so its gates say nothing.
   if (!dryRun) expect(failedGates).toEqual([]);
 });

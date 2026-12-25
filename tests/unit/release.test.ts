@@ -4,7 +4,11 @@ import { type Io, namesIn, release } from "../../scripts/release.ts";
 const names = ["project-mirror-company", "project-mirror-finance", "project-mirror-app"];
 const urlLine = "  https://project-mirror.example.workers.dev";
 
-function fake({ secretNames = null as string[] | null, existing = names, status = 200 } = {}) {
+function fake({
+  secretNames = null as Record<string, boolean> | null,
+  existing = names,
+  status = 200,
+} = {}) {
   const commands: string[] = [];
   const lines: string[] = [];
   let seeds = 0;
@@ -31,7 +35,7 @@ function fake({ secretNames = null as string[] | null, existing = names, status 
   return { io, commands, lines, seeds: () => seeds };
 }
 
-const secrets = ["GEMINI_API_KEY", "ACCESS_CODE", "SESSION_SECRET"];
+const secrets = { GEMINI_API_KEY: true, ACCESS_CODE: true, SESSION_SECRET: true };
 
 test("a dry run runs no command and writes no file", async () => {
   const { io, commands, lines, seeds } = fake();
@@ -78,8 +82,20 @@ test("a wrong answer of the released page fails the release", async () => {
   vi.useRealTimers();
 });
 
-test("only the names of secrets with a value are read from the file", () => {
+test("an empty line in the secrets file stops the release before anything is uploaded", async () => {
+  const { io, commands } = fake({ secretNames: { ...secrets, ACCESS_CODE: false } });
+  await expect(release({ dryRun: false }, io)).rejects.toThrow("no value for ACCESS_CODE");
+  expect(commands).toEqual(["cf d1 list --name project-mirror"]);
+});
+
+test("only the names of the secrets file are read, and whether they have a value", () => {
   const file =
-    '# comment\nGEMINI_API_KEY=abc\nexport ACCESS_CODE="x y"\nSESSION_SECRET=\nOTHER=""\n';
-  expect(namesIn(file)).toEqual(["GEMINI_API_KEY", "ACCESS_CODE"]);
+    '# comment\nGEMINI_API_KEY=abc\nexport ACCESS_CODE="x y"\nSESSION_SECRET=\nOTHER=""\nNOTE= # fill in\n';
+  expect(namesIn(file)).toEqual({
+    GEMINI_API_KEY: true,
+    ACCESS_CODE: true,
+    SESSION_SECRET: false,
+    OTHER: false,
+    NOTE: false,
+  });
 });

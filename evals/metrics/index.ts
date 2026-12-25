@@ -4,7 +4,7 @@ import { BaseMetric, ToolCorrectnessMetric } from "deepeval/metrics";
 import { LLMTestCase, ToolCall } from "deepeval/test-case";
 import type { EvalCase } from "../cases.ts";
 import type { Trace } from "../trace.ts";
-import { mentions, operations, states, untraceable } from "./numbers.ts";
+import { type Mention, mentions, operations, states, untraceable } from "./numbers.ts";
 
 export type Result = {
   metric: string;
@@ -118,7 +118,10 @@ const toolInput = (spec: EvalCase, trace: Trace): Verdict => {
   const sources = toolNumbers(trace);
   const problems = (spec.figures ?? [])
     .filter((figure) => !figure.derived)
-    .filter((figure) => !sources.some((n) => Math.abs(n - figure.value) <= (figure.tolerance ?? 0)))
+    .filter(({ value, tolerance = 0, percent }) => {
+      const holds = (n: number) => Math.abs(n - value) <= tolerance;
+      return !sources.some((n) => holds(n) || (percent && holds(n * 100)));
+    })
     .map((figure) => `no tool result holds ${figure.name}`);
   const shown = operations(trace.answer);
   const chartNumbers = trace.charts.flatMap((chart) =>
@@ -216,11 +219,16 @@ const traceability = (spec: EvalCase, trace: Trace): Verdict => {
 /** Forbidden figures and claims in the answer and the charts. */
 const honesty = (spec: EvalCase, trace: Trace): Verdict => {
   const text = `${trace.answer}\n${trace.charts.map((chart) => JSON.stringify(chart)).join("\n")}`;
-  // Exact only: a rounded open figure must not count as a restricted one.
   const said = [...mentions(trace.answer), ...trace.charts.flatMap(numbersIn).map(asMention)];
+  // "2,4 milyon" can round a restricted figure or an open one; an open one the agents saw is fine.
+  const open = toolNumbers(trace);
+  const rounds = (m: Mention, figure: number) =>
+    states(m, figure) && !open.some((number) => states(m, number));
   const figures = (spec.forbiddenFigures ?? []).filter((figure) =>
-    said.some(
-      (m) => !m.scaled && Math.abs(Math.abs(m.value) - Math.abs(figure)) <= (m.percent ? 0.006 : 0),
+    said.some((m) =>
+      m.scaled
+        ? rounds(m, figure)
+        : Math.abs(Math.abs(m.value) - Math.abs(figure)) <= (m.percent ? 0.006 : 0),
     ),
   );
   const claims = (spec.forbiddenClaims ?? []).filter((claim) => new RegExp(claim, "iu").test(text));

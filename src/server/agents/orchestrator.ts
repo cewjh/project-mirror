@@ -32,8 +32,6 @@ export type AnswerText = {
   start(id: string): void;
   delta(id: string, text: string): void;
   end(id: string): void;
-  /** Writes a new attempt and repeats the data parts, so the browser drops the text so far. */
-  restart(): void;
 };
 
 /** A step's text is held back this long, so a short remark before a tool call is never sent. */
@@ -41,7 +39,7 @@ export const HOLDBACK_CHARACTERS = 200;
 
 /**
  * Runs the orchestrator and writes its answer while it arrives. Only the final text is the answer:
- * if a tool call follows text that was already sent, the attempt restarts before the next text.
+ * if a tool call follows text that was already sent, the next text replaces it in the browser.
  * False when the model failed or gave no answer.
  */
 export async function streamAnswer(
@@ -56,7 +54,7 @@ export async function streamAnswer(
   });
 
   let texts = 0;
-  let sent = ""; // text of this attempt that the browser shows
+  let sent = ""; // the last text sent, which is the one the browser shows
   let text = ""; // text of the current step
   let openId: string | null = null;
   let tools: string[] = []; // tool calls of the current step
@@ -65,10 +63,7 @@ export async function streamAnswer(
 
   const send = (delta: string) => {
     if (!openId) {
-      if (sent) {
-        answer.restart();
-        sent = "";
-      }
+      sent = "";
       openId = `answer-${++texts}`;
       answer.start(openId);
     }
