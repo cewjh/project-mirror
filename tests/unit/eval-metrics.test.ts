@@ -58,6 +58,23 @@ test.each(["2.405.625 / 1.198 = 2.080 TL", "7.937.450 + 5.686.000 - 8.214.300 = 
   },
 );
 
+// "a × b - c = d - c = e", as in a real answer.
+const steps = (step: string, result: string) =>
+  `Katkı: \`4.786.863 × 0,60 - 2.405.625 = ${step} - 2.405.625 = ${result} TL\``;
+
+test.each([
+  ["right", "2.872.117,8", "466.492,8", [true, true]],
+  ["wrong in the step", "2.782.117,8", "466.492,8", [false, false]],
+  ["wrong in the result", "2.872.117,8", "446.492,8", [true, false]],
+])("a calculation with an intermediate step: %s", (_, step, result, expected) => {
+  expect(operations(steps(step, result)).map((operation) => operation.correct)).toEqual(expected);
+});
+
+test("the first number of an intermediate step does not count as calculated", () => {
+  const [first] = operations(steps("2.872.117,8", "466.492,8"));
+  expect(first?.shown.value).toBeCloseTo(466492.8);
+});
+
 test("prose with an equals sign is not an operation", () => {
   expect(operations("Katkı = net gelir × marj - harcama\nCPL = 160 TL")).toEqual([]);
 });

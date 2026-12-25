@@ -122,6 +122,23 @@ function evaluate(tokens: Token[]): number {
 
 export type Operation = { text: string; computed: number; shown: Mention; correct: boolean };
 
+/** Kinds of tokens a calculation consists of. */
+const PARTS: Token["kind"][] = ["number", "op", "paren", "unit"];
+
+/**
+ * An intermediate step: in "a × b − c = d − c = e" the first result is "d − c", not "d".
+ * Null when a single number, or no expression, follows the equals sign.
+ */
+function stepAfter(tokens: Token[], equals: number): { value: number; unit: number } | null {
+  let end = equals + 1;
+  while (PARTS.includes(tokens[end]?.kind as Token["kind"])) end++;
+  const step = tokens.slice(equals + 1, end).filter((t) => t.kind !== "unit");
+  const numbers = step.filter((t) => t.kind === "number").flatMap((t) => mentions(t.text));
+  const value = evaluate(step);
+  if (numbers.length < 2 || !Number.isFinite(value)) return null;
+  return { value, unit: Math.max(...numbers.map((m) => (m.percent ? m.unit / 100 : m.unit))) };
+}
+
 /** Every "a × b − c = d" of the text, recomputed. */
 export function operations(text: string): Operation[] {
   return text.split("\n").flatMap((line) => {
@@ -129,7 +146,7 @@ export function operations(text: string): Operation[] {
     return tokens.flatMap((token, index) => {
       if (token.kind !== "equals") return [];
       let start = index;
-      while (["number", "op", "paren", "unit"].includes(tokens[start - 1]?.kind ?? "")) start--;
+      while (PARTS.includes(tokens[start - 1]?.kind as Token["kind"])) start--;
       const left = tokens.slice(start, index).filter((t) => t.kind !== "unit");
       // A bracket opened by the sentence, not by the calculation.
       const open = () => left.filter((t) => t.text === "(").length;
@@ -141,11 +158,18 @@ export function operations(text: string): Operation[] {
       const [shown] = result?.kind === "number" ? mentions(result.text) : [];
       const computed = evaluate(left);
       if (!shown || !Number.isFinite(computed)) return [];
-      const value = sign * shown.value;
+      const first = sign * shown.value;
       // A whole last digit, because an answer may cut off instead of rounding.
-      const slack = Math.max(shown.unit, Math.abs(value) * (token.text === "≈" ? 0.01 : 0.0005));
+      const slack = (value: number, unit: number) =>
+        Math.max(unit, Math.abs(value) * (token.text === "≈" ? 0.01 : 0.0005)) + 1e-9;
       const candidates = shown.percent ? [computed * 100, computed] : [computed];
-      const correct = candidates.some((c) => Math.abs(c - value) <= slack + 1e-9);
+      const matches = candidates.some((c) => Math.abs(c - first) <= slack(first, shown.unit));
+      const step = matches ? null : stepAfter(tokens, index);
+      const correct =
+        matches ||
+        (step !== null && Math.abs(computed - step.value) <= slack(step.value, step.unit));
+      // The first number of a step is not the result, so it does not count as calculated.
+      const value = correct && step ? step.value : first;
       const expression = [...left.map((t) => t.text), token.text, result?.text].join(" ");
       return [{ text: expression, computed, shown: { ...shown, value }, correct }];
     });
