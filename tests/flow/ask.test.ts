@@ -2,11 +2,15 @@ import { expect, test } from "vitest";
 import { answerQuestion } from "../../src/server/answer/answer-question.ts";
 import { findRecorded } from "../../src/server/answer/recorded.ts";
 import { DATA_VERSION } from "../../src/server/config.ts";
-import { askRequestSchema } from "../../src/shared/ask.ts";
+import type { Limiter } from "../../src/server/limits.ts";
+import { askRequestSchema, visibleParts } from "../../src/shared/ask.ts";
+import { chartSchema } from "../../src/shared/chart.ts";
 import { APP_DB, post, sessionOf } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
 import { loadDatabases } from "../helpers/databases.ts";
-import { chunksOf, textOf } from "../helpers/stream.ts";
+import { mockModels } from "../helpers/model.ts";
+import { chunksOf, messageParts, textOf } from "../helpers/stream.ts";
+import { attempts, ofType, run } from "../helpers/team.ts";
 
 const loaded = loadDatabases();
 const databases = { company: asD1(loaded.company), finance: asD1(loaded.finance) };
@@ -16,9 +20,6 @@ async function ask(userId: string, body: object) {
   const cookie = await sessionOf(userId, env);
   return post("/api/ask", { question: "Soru", ...body }, env, { cookie });
 }
-
-const report = async (userId: string, questionId: string) =>
-  textOf(await chunksOf(await ask(userId, { questionId })));
 
 test("the stream starts with the attempt and keeps steps, evidence, and text in order", async () => {
   const response = await ask("yonetim", { questionId: "november-sales" });
@@ -52,20 +53,108 @@ test("the stream starts with the attempt and keeps steps, evidence, and text in 
 });
 
 test.each(["yonetim", "finans"])("%s sees the December figures of the plan", async (userId) => {
-  const text = await report(userId, "budget-30");
+  const chunks = await chunksOf(await ask(userId, { questionId: "budget-30" }));
+  const text = textOf(chunks);
   for (const figure of [
-    "5.409.150 TL | en az 5.000.000 TL | Sağlanıyor",
-    "4.689.150 TL | en az 5.000.000 TL | Sağlanmıyor",
-    "yaklaşık 14.996 | en fazla 15.800 (OPS-01) | Sağlanıyor",
-    "yaklaşık 19.495 | en fazla 15.800 (OPS-01) | Sağlanmıyor",
-    "%9,86 | en az %10 | Sağlanmıyor",
-    "-%5,18 | en az %10 | Sağlanmıyor",
-    "%9,75 | en az %10 | Sağlanmıyor",
-    "%70,6 | en az %90 | Sağlanmıyor",
-    "%95,1",
+    "= 5.409.150 TL",
+    "= 4.689.150 TL",
+    "14.996 lead",
+    "19.495 lead",
+    "15.800 (OPS-01)",
+    "= %9,86",
+    "= -%5,18",
+    "= %9,75",
+    "%70,6'ya düştü, hedef %90 (OPS-02)",
+    "= %95,1",
   ]) {
     expect(text).toContain(figure);
   }
+  // The limits and whether they are met, as the table says them.
+  const [table] = chunks.filter((chunk) => chunk.type === "data-chart");
+  expect(table.data.columns).toContain("Ay sonu nakit (en az 5 milyon TL)");
+  expect(table.data.columns).toContain("Reklam sonrası kalan pay (en az %10)");
+  expect(table.data.rows.slice(0, 2)).toEqual([
+    ["Sabit bütçe", "%9,86, sağlanmıyor", "5,41 milyon TL, sağlanıyor", "%95"],
+    ["%30 artış", "-%5,18, sağlanmıyor", "4,69 milyon TL, sağlanmıyor", "%123, kapasite aşılıyor"],
+  ]);
+});
+
+const budget = { questionId: "budget-30" };
+
+test.each([
+  ["top_management", 6, 23, 9, 5],
+  ["finance", 6, 22, 9, 4],
+  ["department_employee", 5, 19, 8, 3],
+] as const)("the simulation for %s runs like a live answer", async (role, experts, ...counts) => {
+  const chunks = await run(role, budget, { recordings: {} });
+  expect(attempts(chunks)).toEqual(["simulation"]);
+  const steps = new Map(ofType(chunks, "data-step").map((chunk) => [chunk.id, chunk.data]));
+  const evidence = ofType(chunks, "data-evidence").map(
+    (chunk) => (chunk.data as { kind: string }).kind,
+  );
+  const of = (kind: string) => evidence.filter((each) => each === kind).length;
+  expect([steps.size, of("query"), of("document")]).toEqual(counts);
+  expect([...steps.values()].map((step) => step?.status)).toEqual(Array(steps.size).fill("done"));
+
+  // Every expert is asked before the first one has answered.
+  const asked = new Set(
+    ofType(chunks, "data-step")
+      .filter((chunk) => /uzmanına .* soruyor/.test((chunk.data as { purpose: string }).purpose))
+      .map((chunk) => chunk.id),
+  );
+  expect(asked.size).toBe(experts);
+  const states = ofType(chunks, "data-step")
+    .filter((chunk) => asked.has(chunk.id))
+    .map((chunk) => chunk.data?.status);
+  expect(states.slice(0, experts)).toEqual(Array(experts).fill("running"));
+
+  const charts = ofType(chunks, "data-chart").map((chunk) => chartSchema.parse(chunk.data));
+  expect(charts.map((chart) => chart.type)).toEqual(["table", "conflict", "chain"]);
+  const [headline = "", second] = textOf(chunks).split("\n\n");
+  expect(headline.length).toBeLessThanOrEqual(200);
+  expect(headline).toContain("bütçeyi %30 artırmayın");
+  expect(second).toContain("Bu cevapta yapay zekâ kullanılmadı.");
+});
+
+test("after a failed live attempt the browser shows only the simulation", async () => {
+  const models = mockModels(
+    () => ({ text: "Uzun bir ara not. ".repeat(20), error: true }),
+    () => ({ text: "x" }),
+  );
+  const chunks = await run("finance", budget, { models: models.settings, recordings: {} });
+  expect(attempts(chunks)).toEqual(["live", "simulation"]);
+  const parts = JSON.stringify(visibleParts(await messageParts(chunks)));
+  expect(parts).toContain("yapay zekâ kullanılmadı");
+  expect(parts).not.toContain("Uzun bir ara not.");
+});
+
+test("at the daily limit the note names the simulation", async () => {
+  const limiter: Limiter = {
+    budgets: async () => ({ gemini: true, gemma: true }),
+    reserve: async () => ({ refused: "daily" }),
+  };
+  const models = mockModels(
+    () => ({ text: "x" }),
+    () => ({ text: "x" }),
+  );
+  const chunks = await run("finance", budget, {
+    models: models.settings,
+    limiter,
+    recordings: {},
+  });
+  const note = ofType(chunks, "text-delta").find((chunk) => chunk.id === "note");
+  expect(note?.delta).toContain("Kural tabanlı simülasyon gösteriliyor.");
+  const parts = JSON.stringify(visibleParts(await messageParts(chunks)));
+  expect(parts).toContain("Kural tabanlı simülasyon gösteriliyor.");
+});
+
+test("a recording of the budget question still wins", async () => {
+  const recorded = { ...recording, questionId: "budget-30" };
+  const chunks = await run("finance", budget, {
+    recordings: { "x/budget-30.finance.json": recorded },
+  });
+  expect(attempts(chunks)).toEqual(["recorded"]);
+  expect(textOf(chunks)).toBe("Test metni");
 });
 
 test("free text without a model is explained, not an error", async () => {

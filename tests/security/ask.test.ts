@@ -43,17 +43,33 @@ test.each(["budget-30", "leads-vs-sales", "december-capacity", "november-sales"]
     const response = await ask({ questionId });
     const chunks = await chunksOf(response);
     expect(chunks.filter((chunk) => chunk.type === "error")).toEqual([]);
-    const text = textOf(chunks);
-    expect(text).toContain("Kural tabanlı rapor");
+    const simulated = questionId === "budget-30";
+    expect(textOf(chunks)).toContain(simulated ? "yapay zekâ kullanılmadı" : "Kural tabanlı rapor");
+    const charts = chunks.filter((chunk) => chunk.type === "data-chart");
+    // Everything written for the reader: the answer and the charts.
+    const text = textOf(chunks) + JSON.stringify(charts.map((chunk) => chunk.data));
     for (const figure of financeFigures()) expect(text).not.toContain(figure);
+    // What only finance data gives in the simulation: the break-even sales, the extra sales
+    // needed, and the form budget at the approval limit.
+    if (simulated) {
+      for (const figure of ["yaklaşık 203", "203,5", "360", "363,7", "480"]) {
+        expect(text).not.toContain(figure);
+      }
+      const agents = chunks.filter((chunk) => chunk.type === "data-step");
+      expect(agents.map((chunk) => chunk.data.agent)).not.toContain("finance");
+    }
     expect(text).not.toMatch(/nakit|rezerv|katkı marjı|sonrası katkı/i);
     expect(JSON.stringify(chunks)).not.toMatch(/finance_facts|cash_ledger/);
     // The evidence carries raw rows, so the unformatted figures must be absent too.
     const evidence = chunks.filter((chunk) => chunk.type === "data-evidence");
     expect(evidence.length).toBeGreaterThan(0);
-    const cells = evidence.flatMap((chunk) => chunk.data.rows.flat().map(String));
+    const cells = evidence.flatMap((chunk) => (chunk.data.rows ?? []).flat().map(String));
+    // A document has no rows: its text must hold no finance figure, raw or formatted.
+    const documents = evidence.map((chunk) => chunk.data.text ?? "").join("\n");
     for (const figure of financeFigures()) {
-      expect(cells).not.toContain(figure.replaceAll(".", "").replace(",", "."));
+      const raw = figure.replaceAll(".", "").replace(",", ".");
+      expect(cells).not.toContain(raw);
+      expect(documents).not.toContain(figure);
     }
   },
 );

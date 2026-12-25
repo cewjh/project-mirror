@@ -74,7 +74,11 @@ export function Chat({ session, onUnauthorized, onHome }: Props) {
     requests.current.set(id, request);
     const history = buildHistory(
       keep
-        .filter((turn) => turn.state === "done" && !turn.unanswered)
+        // History goes to the model, which must never see the simulation.
+        .filter(
+          (turn) =>
+            turn.state === "done" && !turn.unanswered && turn.view.attempt?.mode !== "simulation",
+        )
         .map((turn) => ({ question: turn.request.question, answer: turn.view.text })),
     );
     void sendMessage(

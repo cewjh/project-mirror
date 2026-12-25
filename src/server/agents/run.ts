@@ -78,7 +78,11 @@ type Output = Partial<Pick<Evidence, "columns" | "rows" | "truncated" | "text" |
 };
 
 /** Adds the live step, and the evidence of a query or document, to every call of these tools. */
-export function tracked(run: Run, agent: string, tools: ToolSet): ToolSet {
+export function tracked(
+  run: Pick<Run, "parts" | "observe">,
+  agent: string,
+  tools: ToolSet,
+): ToolSet {
   const entries = Object.entries(tools).map(([name, definition]) => {
     const execute = definition.execute as (input: Input, options: unknown) => Promise<Output>;
     const wrapped = async (input: Input, options: unknown) => {

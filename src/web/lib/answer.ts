@@ -173,6 +173,7 @@ export function stepSummary(steps: readonly Step[]) {
 
 export function sourceLabel({ mode, model, recordedAt }: Attempt) {
   if (mode === "rules") return "Kural tabanlı rapor";
+  if (mode === "simulation") return "Kural tabanlı simülasyon";
   const date = mode === "recorded" && recordedAt ? new Date(recordedAt) : null;
   const day =
     date && !Number.isNaN(date.getTime())

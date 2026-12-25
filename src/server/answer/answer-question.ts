@@ -17,6 +17,7 @@ import type { RunLimits } from "../config.ts";
 import type { Limiter, Refusal } from "../limits.ts";
 import type { AppEnv } from "../session.ts";
 import type { RunnerCall } from "./answer-runner.ts";
+import { simulateBudgetAnswer } from "./budget-simulation.ts";
 import { type ReadyQuestionId, readyQuestionsFor } from "./ready-questions.ts";
 import { findRecorded, type Recording } from "./recorded.ts";
 import { type Databases, writeRuleReport } from "./rule-report.ts";
@@ -152,7 +153,10 @@ function replay(writer: Writer, recording: Recording, note = "", prefix = "") {
   say(writer, "answer", recording.text);
 }
 
-/** The recorded answer for this role, else the rule-based report or an explanation. */
+/**
+ * The recorded answer for this role, else the simulation (budget question only), the rule-based
+ * report, or an explanation.
+ */
 async function answerWithoutModel(
   role: Role,
   ready: Ready,
@@ -167,9 +171,22 @@ async function answerWithoutModel(
     replay(writer, recording, note, "recorded-");
     return "recorded";
   }
+  const note = (shown: string) => {
+    if (limit) say(writer, "note", `_${limit.why} ${shown} gösteriliyor._\n\n`);
+  };
+  if (ready?.id === "budget-30") {
+    attempt(writer, { mode: "simulation", model: null });
+    const text = await simulateBudgetAnswer(role, databases, writer);
+    if (text) {
+      // Only now: the browser would keep an earlier note in front of a new attempt.
+      note("Kural tabanlı simülasyon");
+      say(writer, "answer", text);
+      return "rules";
+    }
+  }
   attempt(writer, { mode: "rules", model: null });
   if (ready) {
-    if (limit) say(writer, "note", `_${limit.why} Kural tabanlı rapor gösteriliyor._\n\n`);
+    note("Kural tabanlı rapor");
     say(writer, "answer", await writeRuleReport(ready.id, role, databases, writer));
     return "rules";
   }

@@ -18,7 +18,7 @@ export const askRequestSchema = z.object({
 
 /** `data-attempt`: the browser shows only what follows the latest one, see `visibleParts`. */
 export const attemptSchema = z.object({
-  mode: z.enum(["live", "recorded", "rules"]),
+  mode: z.enum(["live", "recorded", "rules", "simulation"]),
   model: z.string().nullable(),
   recordedAt: z.string().optional(),
 });

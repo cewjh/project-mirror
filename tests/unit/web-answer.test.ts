@@ -119,6 +119,7 @@ describe("history and labels", () => {
 
   it("names the source of an answer", () => {
     expect(sourceLabel({ mode: "rules", model: null })).toBe("Kural tabanlı rapor");
+    expect(sourceLabel({ mode: "simulation", model: null })).toBe("Kural tabanlı simülasyon");
     expect(sourceLabel({ mode: "live", model: "m" })).toBe("Canlı · m");
     expect(sourceLabel({ mode: "recorded", model: "m", recordedAt: "2026-12-20T10:00:00Z" })).toBe(
       "Kayıtlı yanıt · m · 20 Aralık 2026",
