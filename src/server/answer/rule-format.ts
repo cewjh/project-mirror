@@ -9,6 +9,8 @@ export const MONTHLY_CAPACITY = 15_800; // OPS-01
 export const OVERTIME_PCT = 5; // OPS-03
 export const BUDGET_INCREASE_PCT = 30; // the question itself
 
+export type Row = Record<string, string | number>;
+
 export const CURRENT_MONTH = TODAY.slice(0, 7);
 export const BASE_MONTH = "2026-09";
 export const MONTHS = `('${BASE_MONTH}', '${CURRENT_MONTH}')`;

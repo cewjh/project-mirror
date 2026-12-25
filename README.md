@@ -20,7 +20,7 @@ Open http://localhost:5173. The first start creates the local databases from `da
 The ready questions work. They show a recorded answer of a real run when there is one. Otherwise:
 
 - The budget question ("%30 artırmalı mıyız?") shows a **rule-based simulation**: the same agents and tools as a live run, with visible steps, evidence, charts, and a recommendation. No AI is used; the steps and rules were written in advance, and every figure is calculated from the data at that moment.
-- The other ready questions show a rule-based report with the key figures and threshold checks.
+- The other ready questions show a **rule-based report**: a short answer with its reasons and a chart, then the tables and threshold checks. No AI is used here either; the rules were written in advance, a sentence appears only when the data supports it, and every figure is calculated from the data at that moment.
 
 Free questions need a model.
 

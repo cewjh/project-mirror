@@ -72,6 +72,31 @@ test("simulated budget answer, evidence, and user switch without a model key", a
   await noSidewaysScroll(page);
 });
 
+test("a short answer stands above the rule reports without a model key", async ({ page }) => {
+  await page.goto("/");
+  for (const [question, headline, charts] of [
+    ["Satış ekibi Aralık'ta kaç lead'e yetişebilir?", "en fazla 15.800 lead", 1],
+    [CASH, "Hayır, mevcut bütçeyle Aralık sonunda 5,41 milyon TL kalır", 2],
+  ] as const) {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/");
+    await ask(page, question);
+    await expect(page.locator(".rec")).toContainText(headline);
+    await expect(page.locator(".source b")).toHaveText("Kural tabanlı rapor");
+    await expect(page.getByText("Bu cevapta yapay zekâ kullanılmadı.")).toBeVisible();
+    await expect(page.locator(".block > h2").filter({ hasText: /nakit,|yanıt oranı/ })).toHaveCount(
+      charts,
+    );
+    for (const title of ["Gerekçe", "Rakamlar", "Kontrol edilmeyenler"]) {
+      await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    }
+    // The report's own tables, under "Rakamlar".
+    await expect(page.locator("article .block table:visible").first()).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await noSidewaysScroll(page);
+  }
+});
+
 test("login: wrong code, too many attempts, then success", async ({ page }) => {
   let loggedIn = false;
   await page.route("**/api/session", (route) =>

@@ -1,5 +1,6 @@
 // The "Kural tabanlı rapor": key figures and threshold checks from fixed SQL, without a model.
-// It states facts and checks only. The user-facing text is Turkish.
+// It states facts and checks only; a short answer from rule-answers.ts can stand above them. The
+// user-facing text is Turkish.
 import type { UIMessageStreamWriter } from "ai";
 import type { AskMessage } from "../../shared/ask.ts";
 import { type DatabaseName, databasesFor, dataOf, type Expert, type Role } from "../access.ts";
@@ -7,6 +8,13 @@ import { NEXT_MONTH } from "../config.ts";
 import { notesForReader, notesForSql } from "../data/freshness-notes.ts";
 import { queryDb } from "../data/query-db.ts";
 import type { ReadyQuestionId } from "./ready-questions.ts";
+import {
+  cashReserve,
+  decemberCapacity,
+  leadsVsSales,
+  novemberSales,
+  type ShortAnswer,
+} from "./rule-answers.ts";
 import {
   BASE_MONTH,
   BUDGET_INCREASE_PCT,
@@ -17,6 +25,8 @@ import {
   number,
   OVERTIME_PCT,
   percent,
+  percentOf,
+  type Row,
   SQL as SHARED_SQL,
   SLA_TARGET_PCT,
   table,
@@ -25,7 +35,6 @@ import {
 /** `finance` is read only for roles with finance access. */
 export type Databases = Record<DatabaseName, D1Database>;
 type Writer = UIMessageStreamWriter<AskMessage>;
-type Row = Record<string, string | number>;
 
 const SQL = {
   ...SHARED_SQL,
@@ -92,7 +101,7 @@ async function salesSection(run: Run, report: Report) {
       ]),
     )}\n\n${monthName(CURRENT_MONTH)} sonunda ${number(open)} lead hâlâ açık; bu ayın sonuçları değişebilir.`,
   );
-  return new Map(rows.map((row) => [String(row.month), row]));
+  return rows;
 }
 
 async function marketingSection(run: Run, report: Report) {
@@ -110,7 +119,7 @@ async function marketingSection(run: Run, report: Report) {
       ]),
     )}\n\nAtıflı satış reklam platformunun beyanıdır, CRM satışı değildir. 1 Ekim 2026'dan itibaren görüntüleme sonrası satışlar da sayılıyor (TEC-02).`,
   );
-  return new Map(rows.map((row) => [String(row.month), row]));
+  return rows;
 }
 
 async function operationsSection(run: Run, report: Report) {
@@ -123,29 +132,33 @@ async function operationsSection(run: Run, report: Report) {
         monthName(String(row.month)),
         number(Number(row.incoming)),
         number(Number(row.capacity)),
-        percent((100 * Number(row.incoming)) / Number(row.capacity)),
-        percent((100 * Number(row.within_4h)) / Number(row.incoming)),
+        percent(percentOf(row.incoming, row.capacity)),
+        percent(percentOf(row.within_4h, row.incoming)),
       ]),
     )}\n\nAylık azami işleme kapasitesi ${number(MONTHLY_CAPACITY)} lead (OPS-01). Geçici fazla mesai en fazla %${OVERTIME_PCT} ekler; onaylı yeni kadro yok (OPS-03).`,
   );
   const current = rows.find((row) => row.month === CURRENT_MONTH);
-  const sla = (100 * Number(current?.within_4h)) / Number(current?.incoming);
+  const sla = percentOf(current?.within_4h, current?.incoming);
   report.checks.push([
     `${monthName(CURRENT_MONTH)} SLA uyumu (OPS-02)`,
     percent(sla),
     `en az %${SLA_TARGET_PCT}`,
     sla >= SLA_TARGET_PCT,
   ]);
+  return rows;
 }
 
 type Scenario = { label: string; budget: number };
 
+const rowOf = (rows: Row[], month: string) => rows.find((row) => row.month === month);
+
 /** Next month's leads if the cost per lead stays at the current month's level. */
-function leadScenarios(marketing: Map<string, Row>, scenarios: Scenario[], report: Report) {
-  const current = marketing.get(CURRENT_MONTH);
+function leadScenarios(marketing: Row[], scenarios: Scenario[], report: Report) {
+  const current = rowOf(marketing, CURRENT_MONTH);
   const costPerLead = Number(current?.spend) / Number(current?.leads);
-  const rows = scenarios.map(({ label, budget }) => {
-    const leads = budget / costPerLead;
+  const volumes = scenarios.map(({ budget }) => budget / costPerLead);
+  const rows = scenarios.map(({ label, budget }, i) => {
+    const leads = volumes[i] as number;
     report.checks.push([
       `${monthName(NEXT_MONTH)} lead sayısı, ${label}`,
       `yaklaşık ${number(leads)}`,
@@ -157,9 +170,10 @@ function leadScenarios(marketing: Map<string, Row>, scenarios: Scenario[], repor
   report.sections.push(
     `### ${monthName(NEXT_MONTH)} lead senaryosu\n\nVarsayım: lead maliyeti ${monthName(CURRENT_MONTH)} düzeyinde kalır (${number(costPerLead, 2)} TL).\n\n${table(["Senaryo", "Bütçe (TL)", "Lead"], rows)}`,
   );
+  return volumes as [number, number];
 }
 
-const scenariosOf = (base: number, label: string): Scenario[] => [
+const scenariosOf = (base: number, label: string): [Scenario, Scenario] => [
   { label, budget: base },
   {
     label: `%${BUDGET_INCREASE_PCT} artış`,
@@ -186,8 +200,10 @@ function cashSection(fact: Fact, report: Report) {
   const outflows = fact("committed_outflows_next_month_try");
   const reserve = fact("minimum_cash_reserve_try");
   const current = fact("current_marketing_budget_try");
-  const rows = scenariosOf(current, "Mevcut bütçe").map(({ label, budget }) => {
-    const end = cash + collections - outflows - (budget - current);
+  const scenarios = scenariosOf(current, "Mevcut bütçe");
+  const ends = scenarios.map(({ budget }) => cash + collections - outflows - (budget - current));
+  const rows = scenarios.map(({ label, budget }, i) => {
+    const end = ends[i] as number;
     report.checks.push([
       `${monthName(NEXT_MONTH)} sonu nakit, ${label} (STR-02)`,
       `${number(end)} TL`,
@@ -203,14 +219,11 @@ function cashSection(fact: Fact, report: Report) {
   report.sections.push(
     `### ${monthName(NEXT_MONTH)} sonu nakit\n\nMevcut nakit + tahsilat tahmini − taahhütlü çıkışlar − ek bütçe. Taahhütlü çıkışlar mevcut bütçeyi içerir (FIN-A1); tahsilat tahmini ek bütçenin getirisini içermez (FIN-A2).\n\n${table(["Senaryo", "İşlem", "Ay sonu nakit (TL)"], rows)}`,
   );
+  const [now, raised] = ends as [number, number];
+  return { current: now, raised, reserve, collections, extra: scenarios[1].budget - current };
 }
 
-function contributionSection(
-  fact: Fact,
-  sales: Map<string, Row>,
-  marketing: Map<string, Row>,
-  report: Report,
-) {
+function contributionSection(fact: Fact, sales: Row[], marketing: Row[], report: Report) {
   const margin = fact("contribution_margin_pct");
   const line = (label: string, revenue: number, spend: number) => {
     const contribution = (revenue * margin) / 100 - spend;
@@ -226,13 +239,14 @@ function contributionSection(
       share >= MIN_CONTRIBUTION_PCT,
     ]);
 
-  const months = [...sales.keys()].map((month) => {
-    const spend = Number(marketing.get(month)?.spend);
-    const result = line(monthName(month), Number(sales.get(month)?.revenue), spend);
+  const months = sales.map((row) => {
+    const month = String(row.month);
+    const spend = Number(rowOf(marketing, month)?.spend);
+    const result = line(monthName(month), Number(row.revenue), spend);
     if (month === CURRENT_MONTH) check(monthName(month), result.share);
     return result.row;
   });
-  const revenue = Number(sales.get(CURRENT_MONTH)?.revenue);
+  const revenue = Number(rowOf(sales, CURRENT_MONTH)?.revenue);
   const budget = fact("current_marketing_budget_try");
   const next = scenariosOf(budget, "Mevcut bütçe").map((scenario) => {
     const label = `${monthName(NEXT_MONTH)}, ${scenario.label}`;
@@ -245,48 +259,65 @@ function contributionSection(
   );
 }
 
-const NOT_CHECKED = {
-  general: [
-    "Ek bütçenin satışa ve gelire etkisi",
+const OPEN_LEADS = "Açık leadlerin kaçının satışa döneceği";
+const EXTRA_BUDGET = "Ek bütçenin satışa ve gelire etkisi";
+const OPERATIONAL = "Yönetim notları, ürün kullanımı ve teknik olayların etkisi";
+
+const NOT_CHECKED: Record<ReadyQuestionId, string[]> = {
+  "november-sales": ["Organik satışlar (veride yok)", OPEN_LEADS],
+  "leads-vs-sales": ["Rakamlardaki değişimlerin kesin nedenleri", OPEN_LEADS, OPERATIONAL],
+  "december-capacity": ["Fazla mesainin maliyeti ve yeni kadro seçeneği", EXTRA_BUDGET],
+  "cash-reserve": [EXTRA_BUDGET, "Ay içindeki en düşük nakit (yalnızca ay sonu hesaplandı)"],
+  "budget-30": [
+    EXTRA_BUDGET,
     "Marjinal müşteri edinme maliyeti ve müşteri yaşam boyu değeri (veride yok)",
     "Organik satışlar (veride yok)",
-    "Açık leadlerin kaçının satışa döneceği",
+    OPEN_LEADS,
     "Fazla mesainin maliyeti ve yeni kadro seçeneği",
-    "Yönetim notları, ürün kullanımı ve teknik olayların etkisi",
+    OPERATIONAL,
   ],
-  causes: ["Rakamlardaki değişimlerin nedenleri"],
 };
 
+const bullets = (items: string[]) => items.map((item) => `- ${item}`).join("\n");
+
+/** With `withAnswer`, the short answer stands above the report when the figures support one. */
 export async function writeRuleReport(
   questionId: ReadyQuestionId,
   role: Role,
   databases: Databases,
   writer: Writer,
+  withAnswer: boolean,
 ): Promise<string> {
   const run = createRunner(databases, writer);
   const report: Report = { sections: [], checks: [] };
   const seesFinance = databasesFor(role, "single_agent").includes("finance");
+  let answer: ShortAnswer | null = null;
 
   switch (questionId) {
     case "november-sales": {
-      await salesSection(run, report);
+      const sales = await salesSection(run, report);
       const sql = SQL.salesByChannel;
       const rows = await run("sales", "company", sql, "Kanallara göre satışları okuyor");
+      const nameOf = (row: Row) => CHANNELS[String(row.channel)] ?? String(row.channel);
       report.sections.push(
         `### ${monthName(CURRENT_MONTH)}, kanallara göre\n\n${table(
           ["Kanal", "Lead", "Satış"],
-          rows.map((row) => [
-            CHANNELS[String(row.channel)] ?? String(row.channel),
-            number(Number(row.leads)),
-            number(Number(row.sales)),
-          ]),
+          rows.map((row) => [nameOf(row), number(Number(row.leads)), number(Number(row.sales))]),
         )}`,
       );
+      if (withAnswer) {
+        const purpose = "Reklam platformunun bildirdiği satışı okuyor";
+        answer = novemberSales({
+          sales,
+          channels: rows.map((row) => ({ name: nameOf(row), sales: Number(row.sales) })),
+          marketing: await run("marketing", "company", SQL.marketing, purpose),
+        });
+      }
       break;
     }
     case "leads-vs-sales": {
-      await marketingSection(run, report);
-      await salesSection(run, report);
+      const marketing = await marketingSection(run, report);
+      const sales = await salesSection(run, report);
       const sql = SQL.lostReasons;
       const rows = await run("sales", "company", sql, "Kayıp nedenlerini karşılaştırıyor");
       report.sections.push(
@@ -299,19 +330,33 @@ export async function writeRuleReport(
           ]),
         )}`,
       );
-      await operationsSection(run, report);
+      const operations = await operationsSection(run, report);
+      if (withAnswer) {
+        const social = "Hızlı Form harcamasını ve lead'lerini ayırıyor";
+        const socialSales = "Sosyal medya satışlarını Eylül ve Kasım için okuyor";
+        answer = leadsVsSales({
+          marketing,
+          sales,
+          lost: rows,
+          operations,
+          social: await run("marketing", "company", SQL.social, social),
+          socialSales: await run("sales", "company", SQL.socialSales, socialSales),
+        });
+      }
       break;
     }
     case "december-capacity": {
-      await operationsSection(run, report);
+      const operations = await operationsSection(run, report);
       const marketing = await marketingSection(run, report);
-      const spend = Number(marketing.get(CURRENT_MONTH)?.spend);
+      const spend = Number(rowOf(marketing, CURRENT_MONTH)?.spend);
       const label = `${monthName(CURRENT_MONTH)} harcaması`;
-      leadScenarios(marketing, scenariosOf(spend, label), report);
+      const [leads, raised] = leadScenarios(marketing, scenariosOf(spend, label), report);
+      if (withAnswer) answer = decemberCapacity(operations, leads, raised);
       break;
     }
     case "cash-reserve": {
-      cashSection(await readFinance(run), report);
+      const cash = cashSection(await readFinance(run), report);
+      if (withAnswer) answer = cashReserve(cash);
       break;
     }
     case "budget-30": {
@@ -326,7 +371,7 @@ export async function writeRuleReport(
         contributionSection(fact, sales, marketing, report);
       } else {
         // The budget is a finance figure, so the last actual spend is the base here.
-        const spend = Number(marketing.get(CURRENT_MONTH)?.spend);
+        const spend = Number(rowOf(marketing, CURRENT_MONTH)?.spend);
         const label = `${monthName(CURRENT_MONTH)} harcaması`;
         leadScenarios(marketing, scenariosOf(spend, label), report);
       }
@@ -349,18 +394,30 @@ export async function writeRuleReport(
     seesFinance || questionId !== "budget-30"
       ? []
       : ["Finans kontrolleri bu kullanıcıya görünmüyor; yapılmadı."];
-  const missing = [
-    ...hidden,
-    ...(questionId === "leads-vs-sales" ? NOT_CHECKED.causes : []),
-    ...NOT_CHECKED.general,
-  ];
+  const missing = bullets([...hidden, ...NOT_CHECKED[questionId]]);
 
+  if (!answer) {
+    return [
+      "## Kural tabanlı rapor",
+      "Bu rapor yapay zekâ kullanmadan, sabit sorgularla hazırlandı. Yalnızca rakamları ve eşik kontrollerini gösterir; yorum veya öneri içermez.",
+      checks,
+      ...report.sections,
+      `### Kontrol edilmeyenler\n\n${missing}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+  }
+  for (const [index, chart] of answer.charts.entries()) {
+    writer.write({ type: "data-chart", id: `rule-chart-${index + 1}`, data: chart });
+  }
   return [
-    "## Kural tabanlı rapor",
-    "Bu rapor yapay zekâ kullanmadan, sabit sorgularla hazırlandı. Yalnızca rakamları ve eşik kontrollerini gösterir; yorum veya öneri içermez.",
+    answer.lead,
+    "Bu cevapta yapay zekâ kullanılmadı. Yorum kuralları önceden yazıldı, rakamlar şimdi şirket verisinden hesaplandı.",
+    `## Gerekçe\n\n${bullets(answer.reasons)}`,
+    "## Rakamlar",
     checks,
     ...report.sections,
-    `### Kontrol edilmeyenler\n\n${missing.map((item) => `- ${item}`).join("\n")}`,
+    `## Kontrol edilmeyenler\n\n${missing}`,
   ]
     .filter(Boolean)
     .join("\n\n");

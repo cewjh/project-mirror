@@ -31,6 +31,9 @@ test("the stream starts with the attempt and keeps steps, evidence, and text in 
     "data-attempt",
     ...query,
     ...query,
+    // The platform's figure, which only the short answer needs, and its chart.
+    ...query,
+    "data-chart",
     "text-start",
     "text-delta",
     "text-end",
@@ -150,6 +153,59 @@ test("after a failed live attempt the browser shows only the simulation", async 
   const parts = JSON.stringify(visibleParts(await messageParts(chunks)));
   expect(parts).toContain("yapay zekâ kullanılmadı");
   expect(parts).not.toContain("Uzun bir ara not.");
+});
+
+test.each([
+  ["november-sales", 2],
+  ["leads-vs-sales", 4],
+  ["december-capacity", 2],
+  ["cash-reserve", 1],
+])(
+  "without the simulation option %s has no short answer, chart, or extra query",
+  async (questionId, queries) => {
+    const models = mockModels(
+      () => ({ text: "x", error: true }),
+      () => ({ text: "x" }),
+    );
+    for (const options of [{}, { models: models.settings }]) {
+      const chunks = await run("finance", { questionId }, { ...options, recordings: {} });
+      const visible = shown(chunks);
+      expect(textOf(visible).startsWith("## Kural tabanlı rapor")).toBe(true);
+      expect(textOf(visible)).not.toContain("Bu cevapta yapay zekâ kullanılmadı.");
+      expect(ofType(chunks, "data-chart")).toEqual([]);
+      expect(ofType(visible, "data-evidence")).toHaveLength(queries);
+    }
+  },
+);
+
+test("after a failed live attempt the browser shows only the short answer and report", async () => {
+  const models = mockModels(
+    () => ({ text: "Uzun bir ara not. ".repeat(20), error: true }),
+    () => ({ text: "x" }),
+  );
+  const options = { models: models.settings, simulation, recordings: {} };
+  const chunks = await run("finance", { questionId: "november-sales" }, options);
+  expect(attempts(chunks)).toEqual(["live", "rules"]);
+  const parts = JSON.stringify(visibleParts(await messageParts(chunks)));
+  expect(parts).toContain("rule-chart-1");
+  expect(parts).toContain("yapay zekâ kullanılmadı");
+  expect(parts).not.toContain("Uzun bir ara not.");
+});
+
+test("at the daily limit the note above the short answer still names the report", async () => {
+  const limiter: Limiter = {
+    budgets: async () => ({ gemini: true, gemma: true }),
+    reserve: async () => ({ refused: "daily" }),
+  };
+  const models = mockModels(
+    () => ({ text: "x" }),
+    () => ({ text: "x" }),
+  );
+  const options = { models: models.settings, limiter, simulation, recordings: {} };
+  const chunks = await run("finance", { questionId: "cash-reserve" }, options);
+  const note = ofType(chunks, "text-delta").find((chunk) => chunk.id === "note");
+  expect(note?.delta).toContain("Kural tabanlı rapor gösteriliyor.");
+  expect(textOf(chunks)).toContain("Bu cevapta yapay zekâ kullanılmadı.");
 });
 
 // The evals run like this: a simulated text must never be scored as a model's answer.

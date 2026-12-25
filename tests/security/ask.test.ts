@@ -44,7 +44,10 @@ test.each(["budget-30", "leads-vs-sales", "december-capacity", "november-sales"]
     const chunks = await chunksOf(response);
     expect(chunks.filter((chunk) => chunk.type === "error")).toEqual([]);
     const simulated = questionId === "budget-30";
-    expect(textOf(chunks)).toContain(simulated ? "yapay zekâ kullanılmadı" : "Kural tabanlı rapor");
+    // No model wrote it: the simulation, or the rule report with its short answer above.
+    const attempt = chunks.find((chunk) => chunk.type === "data-attempt");
+    expect(attempt.data.mode).toBe(simulated ? "simulation" : "rules");
+    expect(textOf(chunks)).toContain("yapay zekâ kullanılmadı");
     const charts = chunks.filter((chunk) => chunk.type === "data-chart");
     // Everything written for the reader: the answer and the charts.
     const text = textOf(chunks) + JSON.stringify(charts.map((chunk) => chunk.data));
@@ -59,6 +62,8 @@ test.each(["budget-30", "leads-vs-sales", "december-capacity", "november-sales"]
       expect(agents.map((chunk) => chunk.data.agent)).not.toContain("finance");
     }
     expect(text).not.toMatch(/nakit|rezerv|katkı marjı|sonrası katkı/i);
+    const steps = JSON.stringify(chunks.filter((chunk) => chunk.type === "data-step"));
+    for (const figure of financeFigures()) expect(steps).not.toContain(figure);
     expect(JSON.stringify(chunks)).not.toMatch(/finance_facts|cash_ledger/);
     // The evidence carries raw rows, so the unformatted figures must be absent too.
     const evidence = chunks.filter((chunk) => chunk.type === "data-evidence");

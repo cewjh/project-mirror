@@ -23,6 +23,7 @@ import {
   occupancy,
   percent,
   percentOf,
+  type Row,
   SLA_TARGET_PCT,
   SQL,
 } from "./rule-format.ts";
@@ -49,7 +50,6 @@ const QUERIES = {
   FROM system_daily GROUP BY month ORDER BY month`,
 };
 
-type Row = Record<string, string | number>;
 type Agent = Reader & ("orchestrator" | Expert);
 
 type Findings = {

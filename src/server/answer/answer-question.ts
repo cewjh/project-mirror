@@ -56,8 +56,9 @@ export type Options = {
   /** Aborted when the browser is gone. */
   signal?: AbortSignal;
   /**
-   * Turns on the simulation of the budget question, with a wait before each step. Only the app sets
-   * it: without it, as in the evals, the rule report answers.
+   * Turns on the simulation of the budget question, with a wait before each step, and the short
+   * answers above the other rule reports. Only the app sets it: without it, as in the evals, the
+   * rule report answers alone.
    */
   simulation?: { pauseMs: number };
   recordings?: Record<string, unknown>;
@@ -161,7 +162,7 @@ function replay(writer: Writer, recording: Recording, note = "", prefix = "") {
 
 /**
  * The recorded answer for this role, else the simulation (budget question only, when turned on), the
- * rule-based report, or an explanation.
+ * rule-based report (with a short answer above it, when turned on), or an explanation.
  */
 async function answerWithoutModel(
   role: Role,
@@ -194,7 +195,9 @@ async function answerWithoutModel(
   attempt(writer, { mode: "rules", model: null });
   if (ready) {
     note("Kural tabanlı rapor");
-    say(writer, "answer", await writeRuleReport(ready.id, role, databases, writer));
+    const withAnswer = simulation !== undefined;
+    const report = await writeRuleReport(ready.id, role, databases, writer, withAnswer);
+    say(writer, "answer", report);
     return "rules";
   }
   const failed = outcome === "no_model" ? NO_MODEL : MODEL_FAILED;

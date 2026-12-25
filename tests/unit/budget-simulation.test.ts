@@ -347,14 +347,16 @@ describe("pause", () => {
   });
 });
 
-test("no eval and no agent imports the simulation", () => {
+test("no eval and no agent imports the rules written from the owner's reasoning", () => {
   for (const folder of ["evals", "src/server/agents"]) {
     const files = readdirSync(join(root, folder), { recursive: true, encoding: "utf8" }).filter(
       (file) => file.endsWith(".ts"),
     );
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
-      expect(readFileSync(join(root, folder, file), "utf8")).not.toContain("budget-simulation");
+      const source = readFileSync(join(root, folder, file), "utf8");
+      expect(source).not.toContain("budget-simulation");
+      expect(source).not.toContain("rule-answers");
     }
   }
 });
