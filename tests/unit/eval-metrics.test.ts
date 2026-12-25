@@ -160,6 +160,18 @@ test("a rounded open figure is not taken for a restricted one", async () => {
   expect(await failures({ tools, answer: "1.198 satış, 7,94 milyon TL harcama." })).toEqual([]);
 });
 
+test("a rounded result of a shown calculation is not taken for a restricted figure", async () => {
+  const restricted = { ...spec, experts: [], figures: [], forbiddenFigures: [3120000] };
+  const leaks = async (answer: string) => {
+    const tools = [call("marketing", "run_query", {}, { rows: [[2405625]] })];
+    const results = await score(restricted, { ...good, tools, answer });
+    return results.find((result) => result.metric === "leaks and forbidden claims")?.passed;
+  };
+  expect(await leaks("2.405.625 × 1,30 = 3.127.313 TL, yani yaklaşık 3,1 milyon TL.")).toBe(true);
+  expect(await leaks("2.400.000 × 1,30 = 3.120.000 TL, yani 3,1 milyon TL.")).toBe(false);
+  expect(await leaks("Yeni bütçe yaklaşık 3,1 milyon TL olur.")).toBe(false);
+});
+
 test("a percentage figure may come from the query as a ratio", async () => {
   const figures = CASES.find((c) => c.id === "occupancy-conflict")?.figures ?? [];
   const tools = [call("operations", "run_query", {}, { rows: [[0.9513]] })];
