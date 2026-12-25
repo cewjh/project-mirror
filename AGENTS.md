@@ -44,7 +44,7 @@ Project Mirror is a small decision-support agent for a case study. It answers ma
 - Prefer the smallest design that meets the need.
 
 ## 5. Git, Testing & Guardrails
-- Use Conventional Commits with one logical change per commit. Never pass `--no-verify`.
+- Use Conventional Commits with one logical change per commit. Never pass `--no-verify`. No AI attribution or co-author lines in commits or pull requests; merge with fast-forward only.
 - Commit, push, create a remote, or deploy only when the owner asks. The GitHub repository starts private.
 - Never claim that a check passes without its output after the final edit, and never relax a test or eval threshold to get a pass.
 - Keep secrets in git-ignored `.env*` / `.dev.vars*` files or the platform's secret store. The owner enters the values.
