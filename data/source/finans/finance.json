@@ -1,0 +1,47 @@
+{
+  "source_id": "FIN-01",
+  "as_of": "2026-11-30",
+  "currency": "TRY",
+  "forecast_month": "2026-12",
+  "available_cash_try": 7937450,
+  "committed_outflows_next_month_try": 8214300,
+  "committed_outflows_current_month_try": 6910000,
+  "committed_outflows_breakdown_try": {
+    "2026-11": {
+      "marketing": 2405625,
+      "payroll": 2904700,
+      "vendors": 1096300,
+      "tax": 204900,
+      "content_licensing": 298475
+    },
+    "2026-12": {
+      "marketing": 2400000,
+      "payroll": 3312400,
+      "vendors": 1187600,
+      "tax": 806500,
+      "content_licensing": 507800
+    }
+  },
+  "minimum_cash_reserve_try": 5000000,
+  "current_marketing_budget_try": 2400000,
+  "contribution_margin_pct": 60,
+  "forecast_collections_try": 5686000,
+  "assumptions": [
+    {
+      "id": "FIN-A1",
+      "text": "Taahhütlü çıkışlar mevcut pazarlama bütçesini (2.400.000 TRY) içerir; olası artışı içermez."
+    },
+    {
+      "id": "FIN-A2",
+      "text": "Tahsilat tahmini organik satış ve geçmiş taksitleri de kapsar; mevcut bütçe düzeyine göredir; ek bütçenin getireceği tahsilat dahil değildir."
+    },
+    {
+      "id": "FIN-A3",
+      "text": "Katkı marjı pazarlama harcaması düşülmeden önceki orandır ve tüm kanallar için ortalamadır."
+    },
+    {
+      "id": "FIN-A4",
+      "text": "Satışların bir bölümü taksitlidir. Kanal bazında tahsilat takvimi bu dosyada yoktur."
+    }
+  ]
+}

@@ -8,7 +8,8 @@
   },
   "packageManager": "pnpm@12.25.1",
   "scripts": {
-    "start": "cf dev",
+    "start": "node scripts/setup-local.ts && cf dev",
+    "setup:local": "node scripts/setup-local.ts",
     "types": "cf workers types",
     "lint": "biome check .",
     "format": "biome check --write .",
