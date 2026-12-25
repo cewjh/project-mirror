@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
+import { tablesFor } from "../../src/server/access.ts";
 import { notesForDocument, notesForSql } from "../../src/server/data/freshness-notes.ts";
 
+const ALL = tablesFor("top_management", "single_agent");
 const sources = (notes: string[]) => notes.map((note) => note.split(":")[0]);
 
 test.each([
@@ -16,11 +18,11 @@ test.each([
   ["SELECT value FROM finance_facts WHERE metric = 'forecast_collections_try'", ["FIN-A2"]],
   ["SELECT * FROM finance_facts", ["FIN-A2"]],
 ])("%s", (sql, expected) => {
-  expect(sources(notesForSql(sql))).toEqual(expected);
+  expect(sources(notesForSql(sql, ALL))).toEqual(expected);
 });
 
 test("a metric that arrives as a result value also gets its note", () => {
-  const notes = notesForSql("SELECT metric FROM finance_facts", ["forecast_collections_try"]);
+  const notes = notesForSql("SELECT metric FROM finance_facts", ALL, ["forecast_collections_try"]);
   expect(sources(notes)).toEqual(["FIN-A2"]);
 });
 
@@ -31,7 +33,7 @@ test.each([
   "SELECT * FROM sales_daily",
   "SELECT value FROM finance_facts WHERE metric = 'available_cash_try'",
 ])("no note: %s", (sql) => {
-  expect(notesForSql(sql)).toEqual([]);
+  expect(notesForSql(sql, ALL)).toEqual([]);
 });
 
 test("documents have their notes", () => {

@@ -1,6 +1,6 @@
 import { tool } from "ai";
 import { z } from "zod";
-import { type DatabaseName, databasesFor, type Reader, type Role } from "../access.ts";
+import { type DatabaseName, databasesFor, type Reader, type Role, tablesFor } from "../access.ts";
 import { notesForSql } from "../data/freshness-notes.ts";
 import { MAX_ROWS, queryDb } from "../data/query-db.ts";
 
@@ -35,7 +35,10 @@ export function createRunQueryTool(
       if (!db) return { error: "This database is not available." };
       const result = await queryDb(db, input.sql);
       if ("error" in result) return result;
-      return { ...result, notes: notesForSql(input.sql, result.rows.flat()) };
+      return {
+        ...result,
+        notes: notesForSql(input.sql, tablesFor(role, reader), result.rows.flat()),
+      };
     },
   });
 }

@@ -116,6 +116,20 @@ test.each(READERS)("an employee reaches no finance data as %s", async (reader) =
   }
 });
 
+test.each(READERS)("an employee gets no finance note as %s", async (reader) => {
+  const bindings = { company, finance: financeTrap };
+  const query = createRunQueryTool("department_employee", reader, bindings);
+  if (!query) return;
+  for (const sql of [
+    "SELECT 'forecast_collections_try' AS x",
+    "SELECT 1 AS x -- forecast_collections_try",
+    "SELECT 'forecast_collections_try' AS x, * FROM (SELECT 'finance_facts')",
+  ]) {
+    const result = await execute(query, { sql, database: "company", purpose: "Deneme" });
+    expect(result.notes, sql).toEqual([]);
+  }
+});
+
 test("readers without data or documents get no tool", () => {
   const bindings = { company, finance: financeTrap };
   expect(createRunQueryTool("top_management", "orchestrator", bindings)).toBeNull();
