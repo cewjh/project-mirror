@@ -32,6 +32,9 @@ export type Options = {
   models?: Models | null;
   recordings?: Record<string, unknown>;
   limits?: RunLimits;
+  /** For the evals only: see every tool call, or let another agent lead the answer. */
+  observe?: Run["observe"];
+  lead?: Parameters<typeof streamAnswer>[3];
 };
 
 /** Null when the question id does not exist for this role. */
@@ -39,7 +42,7 @@ export function answerQuestion(
   role: Role,
   request: AskRequest,
   databases: Databases,
-  { models = null, recordings, limits }: Options = {},
+  { models = null, recordings, limits, observe, lead }: Options = {},
 ) {
   const ready = readyQuestionsFor(role).find((question) => question.id === request.questionId);
   if (request.questionId !== undefined && !ready) return null;
@@ -72,7 +75,7 @@ export function answerQuestion(
       } else if (
         !models ||
         // A ready question is asked with the stored text, not the text of the request.
-        !(await runTeam(role, request, ready, databases, models, writer, limits))
+        !(await runTeam(role, request, ready, databases, models, writer, { limits, observe, lead }))
       ) {
         attempt({ mode: "rules", model: null });
         const unanswered = models ? MODEL_FAILED : NO_MODEL;
@@ -92,11 +95,11 @@ async function runTeam(
   databases: Databases,
   models: Models,
   writer: UIMessageStreamWriter<AskMessage>,
-  limits?: RunLimits,
+  { limits, observe, lead }: Pick<Options, "limits" | "observe" | "lead">,
 ): Promise<boolean> {
   const budget = createRunBudget(limits);
   const parts = createParts((part) => writer.write(part));
-  const run: Run = { role, databases, models, budget, parts };
+  const run: Run = { role, databases, models, budget, parts, observe };
   const attempt = () =>
     writer.write({
       type: "data-attempt",
@@ -114,15 +117,16 @@ async function runTeam(
   let failure: string | undefined;
   attempt();
   try {
-    answered = await streamAnswer(run, messages, {
-      start: (id) => writer.write({ type: "text-start", id }),
-      delta: (id, delta) => writer.write({ type: "text-delta", id, delta }),
-      end: (id) => writer.write({ type: "text-end", id }),
+    const text = {
+      start: (id: string) => writer.write({ type: "text-start", id }),
+      delta: (id: string, delta: string) => writer.write({ type: "text-delta", id, delta }),
+      end: (id: string) => writer.write({ type: "text-end", id }),
       restart: () => {
         attempt();
         parts.replay();
       },
-    });
+    };
+    answered = await streamAnswer(run, messages, text, lead);
   } catch (error) {
     // The name only: a message can quote the question or the answer.
     failure = error instanceof Error ? error.name : "Error";

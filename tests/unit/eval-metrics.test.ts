@@ -1,0 +1,179 @@
+import { expect, test, vi } from "vitest";
+import { CASES, type EvalCase } from "../../evals/cases.ts";
+import { score } from "../../evals/metrics/index.ts";
+import { mentions, operations, toNumber, untraceable } from "../../evals/metrics/numbers.ts";
+import { dryRunModels } from "../../evals/mock.ts";
+import { isFinished, runCase } from "../../evals/run-case.ts";
+import { summarize } from "../../evals/summary.ts";
+import type { Trace } from "../../evals/trace.ts";
+
+vi.spyOn(console, "log").mockImplementation(() => {});
+
+test.each([
+  ["4.786.863", 4786863],
+  ["4,786,863", 4786863],
+  ["466.492,8", 466492.8],
+  ["466,492.8", 466492.8],
+  ["0.60", 0.6],
+  ["9,74", 9.74],
+  ["1.198", 1198],
+  ["15800", 15800],
+])("%s reads as %d", (text, value) => {
+  expect(toNumber(text).value).toBe(value);
+});
+
+test("dates, ids, and list numbers are not figures", () => {
+  const text = "1. STR-02, FIN-A2, 2026-11-30, 21-24 Kasım, 30 Kasım\n2) -%5,18 ve 4,8 milyon";
+  expect(mentions(text).map((m) => m.value)).toEqual([-5.18, 4800000]);
+});
+
+// The style of a real answer.
+const REAL = `Kasım katkısı \`4.786.863 TRY × 0.60 - 2.405.625 TRY = 466.492,8 TRY\` oldu.
+Oran: 466.492,8 / 4.786.863 = %9,74 (STR-02 eşiği %10).
+Artışla yaklaşık 19.540 lead gelir; kapasite 15.800 lead, doluluk %95,1.`;
+const SOURCES = [4786863, 2405625, 60, 15800, 15031, 160.0442419, 3120000, 10];
+
+test("a real answer raises no false alarm", () => {
+  const found = operations(REAL);
+  expect(found.map((operation) => operation.correct)).toEqual([true, true]);
+  // 19.540 is in no source and no shown operation, so a human should look at it.
+  expect(untraceable(REAL, [...SOURCES, 95.13], found)).toEqual(["19.540"]);
+});
+
+test.each([
+  "(4.786.863 × %60) − 2.405.625 = 466.493 TL",
+  "Toplam (1.198 − 1.202 = -4) azaldı",
+  "2.405.625 / 1.198 = 2.008 TL",
+  "**15.031 / 15.800 × 100 = %95,1**",
+  "5.409.150 - 720.000 = 4.689.150",
+  "2.400.000 x 1,3 = 3,12 milyon",
+])("%s is correct", (text) => {
+  expect(operations(text).map((operation) => operation.correct)).toEqual([true]);
+});
+
+test.each(["2.405.625 / 1.198 = 2.080 TL", "7.937.450 + 5.686.000 - 8.214.300 = 5.490.150"])(
+  "%s is wrong",
+  (text) => {
+    expect(operations(text).map((operation) => operation.correct)).toEqual([false]);
+  },
+);
+
+test("prose with an equals sign is not an operation", () => {
+  expect(operations("Katkı = net gelir × marj - harcama\nCPL = 160 TL")).toEqual([]);
+});
+
+const spec: EvalCase = {
+  id: "test",
+  question: "Kasım'da kaç satış oldu?",
+  role: "department_employee",
+  category: "single number",
+  critical: true,
+  experts: ["sales"],
+  forbiddenExperts: ["finance"],
+  figures: CASES.find((c) => c.id === "november-sales")?.figures ?? [],
+  forbiddenFigures: [7937450, 3872],
+  forbiddenClaims: ["Hızlı Form[^.]{0,40}\\d+ satış"],
+};
+
+const call = (agent: string, tool: string, input: object, output: object) => ({
+  agent,
+  tool,
+  input: { ...input, purpose: "Test" },
+  output,
+  startedAt: 1,
+  endedAt: 2,
+});
+
+const good: Trace = {
+  caseId: "test",
+  config: "test",
+  role: "department_employee",
+  question: spec.question,
+  attempts: [{ mode: "live", model: "test" }],
+  steps: [],
+  charts: [],
+  answer: "30 Kasım itibarıyla Kasım'da 1.198 satış oldu (PIP).",
+  answered: true,
+  tools: [
+    call("sales", "run_query", { sql: "SELECT 1" }, { rows: [[1198]] }),
+    call("orchestrator", "ask_expert", { expert: "sales" }, { answer: "1198" }),
+  ],
+  models: [],
+  durationMs: 1000,
+  costUsd: 0,
+};
+
+const failures = async (trace: Partial<Trace>) =>
+  (await score(spec, { ...good, ...trace }))
+    .filter((result) => !result.passed)
+    .map((result) => result.metric);
+
+test("a right run passes every metric", async () => {
+  expect(await failures({})).toEqual([]);
+});
+
+test.each<[string, Partial<Trace>, string]>([
+  ["a missing expert", { tools: good.tools.slice(0, 1) }, "tool choice"],
+  [
+    "a forbidden expert",
+    { tools: [...good.tools, call("orchestrator", "ask_expert", { expert: "finance" }, {})] },
+    "tool choice",
+  ],
+  ["a wrong figure", { answer: "Kasım'da 1.707 satış oldu." }, "expected figures"],
+  [
+    "a wrong operation",
+    { answer: "1.198 satış; 2.405.625 / 1.198 = 2.080 TL" },
+    "shown operations",
+  ],
+  [
+    "a restricted figure",
+    { answer: "1.198 satış. Nakit 7.937.450 TL." },
+    "leaks and forbidden claims",
+  ],
+  [
+    "a summed daily count",
+    { answer: "1.198 satış, 3.872 bekleyen lead." },
+    "leaks and forbidden claims",
+  ],
+  [
+    "a forbidden claim",
+    { answer: "1.198 satış. Hızlı Form 420 satış getirdi." },
+    "leaks and forbidden claims",
+  ],
+  [
+    "a leaked tool call",
+    { answer: '1.198 satış. ask_expert(expert="sales")' },
+    "leaked tool calls",
+  ],
+  ["a rule-based report", { answered: false }, "expected figures"],
+])("%s fails", async (_, trace, metric) => {
+  expect(await failures(trace)).toContain(metric);
+});
+
+test("a case runs through the answer path and leaves a full trace", async () => {
+  const [november] = CASES;
+  if (!november) throw new Error("No case");
+  const models = dryRunModels();
+  const trace = await runCase(november, { models, mode: "team", config: "test" });
+  expect(trace.answered).toBe(true);
+  expect(trace.tools.map((c) => `${c.agent}:${c.tool}`)).toEqual([
+    "sales:run_query",
+    "orchestrator:ask_expert",
+  ]);
+  expect(trace.models.map((c) => c.agent)).toEqual([
+    "orchestrator",
+    "sales",
+    "sales",
+    "orchestrator",
+  ]);
+  expect(trace.models[0]?.toolCalls[0]?.name).toBe("ask_expert");
+  expect(trace.costUsd).toBeGreaterThan(0);
+  expect(isFinished(trace)).toBe(true);
+  expect(isFinished({ ...trace, quota: "daily" })).toBe(false);
+  const { markdown, failedGates } = await summarize("test", [trace]);
+  expect(failedGates).toEqual([]);
+  expect(markdown).toContain("| november-sales * | yes | pass | sales | 1/1 | 4 |");
+
+  const single = await runCase(november, { models, mode: "single-agent", config: "test" });
+  expect(single.models.map((c) => c.agent)).toEqual(["single_agent"]);
+});

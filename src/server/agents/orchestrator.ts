@@ -48,8 +48,9 @@ export async function streamAnswer(
   run: Run,
   messages: ModelMessage[],
   answer: AnswerText,
+  createLead = createOrchestrator,
 ): Promise<boolean> {
-  const result = await createOrchestrator(run).stream({
+  const result = await createLead(run).stream({
     messages,
     abortSignal: run.budget.signal,
   });

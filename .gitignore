@@ -15,6 +15,7 @@ coverage/
 .vite/
 .wrangler/
 test-results/
+evals/results/
 playwright-report/
 *.tsbuildinfo
 *.log
