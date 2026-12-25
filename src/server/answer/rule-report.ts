@@ -376,8 +376,8 @@ export async function writeRuleReport(
   return [
     "## Kural tabanlı rapor",
     "Bu rapor yapay zekâ kullanmadan, sabit sorgularla hazırlandı. Yalnızca rakamları ve eşik kontrollerini gösterir; yorum veya öneri içermez.",
-    ...report.sections,
     checks,
+    ...report.sections,
     `### Kontrol edilmeyenler\n\n${missing.map((item) => `- ${item}`).join("\n")}`,
   ]
     .filter(Boolean)

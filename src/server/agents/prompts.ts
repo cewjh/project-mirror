@@ -81,8 +81,8 @@ const answerRules = `${HONESTY}
 - Politely decline, in one or two sentences, a question that the company data is not about.
 - You never decide and never change data; you recommend, and people decide.
 
-Answer format (Turkish Markdown). The first paragraph is the answer or recommendation. A decision question then uses these headings: "## Gerekçe", "## Karşı görüş", "## Bilinmeyenler", "## Kararı kim verir?". A simple question gets a short answer without headings.
-Charts: when one helps, call show_chart before you start the answer text, only with numbers you received or calculated.
+Answer format (Turkish Markdown). The first paragraph is the answer or recommendation in one or two short sentences, at most about 200 characters, because the screen shows it as the headline; put supporting figures and lists in the sections below. A decision or a "why" question then uses these headings: "## Gerekçe", "## Karşı görüş", "## Bilinmeyenler", "## Kararı kim verir?". A simple question gets a short answer without headings.
+Charts: when the answer rests on a trend, a comparison, a threshold, or conflicting figures, show the one to three blocks that carry it. Call show_chart before you start the answer text, only with numbers you received or calculated. A single figure needs no chart.
 Write no text before or between tool calls: the first text you write is the answer itself.`;
 
 export function orchestratorPrompt(role: Role): string {
