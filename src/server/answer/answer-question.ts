@@ -1,9 +1,4 @@
-import {
-  createUIMessageStream,
-  createUIMessageStreamResponse,
-  type ModelMessage,
-  type UIMessageStreamWriter,
-} from "ai";
+import { createUIMessageStream, type ModelMessage, type UIMessageStreamWriter } from "ai";
 import { Hono } from "hono";
 import {
   type AskMessage,
@@ -12,19 +7,15 @@ import {
   askRequestSchema,
 } from "../../shared/ask.ts";
 import type { Role } from "../access.ts";
-import {
-  type AgentModel,
-  createFallbackModel,
-  createModels,
-  type Models,
-} from "../agents/models.ts";
+import type { AgentModel, Models } from "../agents/models.ts";
 import { streamAnswer } from "../agents/orchestrator.ts";
 import { createParts, type Run } from "../agents/run.ts";
 import { createRunBudget } from "../agents/run-budget.ts";
 import { createSingleAgent } from "../agents/single-agent.ts";
 import type { RunLimits } from "../config.ts";
-import { createLimiter, type Limiter, type Refusal } from "../limits.ts";
+import type { Limiter, Refusal } from "../limits.ts";
 import type { AppEnv } from "../session.ts";
+import type { RunnerCall } from "./answer-runner.ts";
 import { type ReadyQuestionId, readyQuestionsFor } from "./ready-questions.ts";
 import { findRecorded, type Recording } from "./recorded.ts";
 import { type Databases, writeRuleReport } from "./rule-report.ts";
@@ -61,8 +52,6 @@ export type Options = {
   limiter?: Limiter;
   /** Aborted when the browser is gone. */
   signal?: AbortSignal;
-  /** Called once everything, bookkeeping included, is done. */
-  onDone?: () => void;
   recordings?: Record<string, unknown>;
   limits?: RunLimits;
   /** For the evals only: see every tool call, or let another agent lead the answer. */
@@ -89,22 +78,18 @@ export function answerQuestion(
       return "Yanıt hazırlanırken bir hata oluştu.";
     },
     execute: async ({ writer }) => {
-      try {
-        writer.write({ type: "start" });
-        const recording = ready && findRecorded(ready.id, role, options.recordings);
-        if (recording && !request.rerun) {
-          replay(writer, recording);
-        } else {
-          const outcome = await answerLive(role, request, ready, databases, writer, options);
-          // A gone browser needs no fallback.
-          if (outcome !== "answered" && outcome !== "aborted") {
-            await answerWithoutModel(role, ready, recording, outcome, databases, writer);
-          }
+      writer.write({ type: "start" });
+      const recording = ready && findRecorded(ready.id, role, options.recordings);
+      if (recording && !request.rerun) {
+        replay(writer, recording);
+      } else {
+        const outcome = await answerLive(role, request, ready, databases, writer, options);
+        // A gone browser needs no fallback.
+        if (outcome !== "answered" && outcome !== "aborted") {
+          await answerWithoutModel(role, ready, recording, outcome, databases, writer);
         }
-        writer.write({ type: "finish" });
-      } finally {
-        options.onDone?.();
       }
+      writer.write({ type: "finish" });
     },
   });
 }
@@ -255,33 +240,20 @@ async function answerLive(
   return signal?.aborted ? "aborted" : "failed";
 }
 
+/** Checks the request and hands it, with the role of the session, to an object of its own. */
 export const askRoutes = new Hono<AppEnv>().post("/ask", async (c) => {
   const body = askRequestSchema.safeParse(await c.req.json().catch(() => null));
   if (!body.success) return c.json({ error: "invalid_request" }, 400);
-  const env = c.env;
-  const databases = {
-    company: env.COMPANY_DB,
-    // A getter, so the finance binding is not even read for a role without access.
-    get finance() {
-      return env.FINANCE_DB;
-    },
+  const call: RunnerCall = {
+    role: c.var.user.role,
+    sessionId: c.var.session.id,
+    request: body.data,
   };
-  const done = Promise.withResolvers<void>();
-
-  const stream = answerQuestion(c.var.user.role, body.data, databases, {
-    models: createModels(env),
-    fallback: createFallbackModel(env),
-    limiter: import.meta.env.DEV ? undefined : createLimiter(env.APP_DB, c.var.session.id),
+  const runner = c.env.ANSWER_RUNNER.get(c.env.ANSWER_RUNNER.newUniqueId());
+  return runner.fetch("https://runner/", {
+    method: "POST",
+    body: JSON.stringify(call),
     // Aborts when the browser disconnects, which stops the models.
     signal: c.req.raw.signal,
-    onDone: done.resolve,
   });
-  if (!stream) return c.json({ error: "not_found" }, 404);
-  try {
-    // Keeps the Worker running until the run is released, also after a disconnect.
-    c.executionCtx.waitUntil(done.promise);
-  } catch {
-    // No execution context outside the Workers runtime.
-  }
-  return createUIMessageStreamResponse({ stream });
 });

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import app from "../../src/server/index.ts";
-import { APP_DB, post, sessionOf } from "../helpers/app.ts";
+import { APP_DB, post, sessionOf, withRunner } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
 import { loadDatabases } from "../helpers/databases.ts";
 import { chunksOf, textOf } from "../helpers/stream.ts";
@@ -80,7 +80,7 @@ test("a role in body, header, query, or history changes nothing", async () => {
       headers: { "content-type": "application/json", cookie, "x-role": "top_management" },
       body: JSON.stringify({ question: "Soru", ...body }),
     },
-    env,
+    withRunner(env),
   );
   expect(response.status).toBe(404);
 });

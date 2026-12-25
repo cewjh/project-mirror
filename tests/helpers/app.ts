@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import app from "../../src/server/index.ts";
+import app, { AnswerRunner } from "../../src/server/index.ts";
 import { root } from "../data/load.ts";
 import { asD1 } from "./d1.ts";
 
@@ -16,6 +16,16 @@ export const APP_DB = asD1(appDatabase());
 /** The last session cookie a response set, as a Cookie header value. */
 export const cookieOf = (response: Response) =>
   response.headers.getSetCookie().at(-1)?.split(";")[0] ?? "";
+
+/** Adds the object that answers questions. Getters stay getters: some tests fail when one is read. */
+export function withRunner(env: object): object {
+  const bindings = Object.defineProperties({}, Object.getOwnPropertyDescriptors(env));
+  const get = () => ({
+    fetch: (url: string, init: RequestInit) =>
+      new AnswerRunner(null, bindings as never).fetch(new Request(url, init)),
+  });
+  return Object.assign(bindings, { ANSWER_RUNNER: { newUniqueId: () => "id", get } });
+}
 
 export function post(
   path: string,
@@ -32,7 +42,7 @@ export function post(
       body: JSON.stringify(body),
       ...init,
     },
-    env,
+    withRunner(env),
   );
 }
 

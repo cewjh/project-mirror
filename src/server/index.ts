@@ -7,4 +7,5 @@ const app = new Hono<AppEnv>();
 app.route("/api", sessionRoutes);
 app.route("/api", askRoutes);
 
+export { AnswerRunner } from "./answer/answer-runner.ts";
 export default app;

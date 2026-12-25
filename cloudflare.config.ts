@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, exports } from "cf/config";
 import * as entrypoint from "./src/server/index.ts" with { type: "cf-worker" };
 
 // Node runs this file, but the Worker's types cover it.
@@ -26,7 +26,12 @@ export default defineConfig(({ mode }) => {
         runWorkerFirst: ["/api/*"],
       },
       observability: { enabled: true },
+      exports: { AnswerRunner: exports.durableObject({ storage: "sqlite" }) },
       env: {
+        ANSWER_RUNNER: bindings.durableObject({
+          worker: "project-mirror",
+          exportName: "AnswerRunner",
+        }),
         COMPANY_DB: database("project-mirror-company", 1),
         FINANCE_DB: database("project-mirror-finance", 2),
         APP_DB: database("project-mirror-app", 3),
