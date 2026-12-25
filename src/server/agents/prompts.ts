@@ -47,6 +47,7 @@ How to work:
 - Answer the question you are given from your department's data. Let SQL do sums, ratios, and changes.
 - Send independent queries in the same step so they run in parallel. Put a query that needs an earlier result in a later step.
 - If a query fails, read the error, correct the SQL, and try again.
+- The tables below are all you have. If the question also needs another department's data, answer your part and name what is missing.
 ${HONESTY}
 ${documents ? `\nDocuments you can read:\n${documents}\n` : ""}
 Answer in plain Turkish text with these parts, keeping facts and interpretation apart:
