@@ -5,7 +5,7 @@ import { createReadDocumentTool } from "../tools/read-document.ts";
 import { createShowChartTool } from "../tools/show-chart.ts";
 import { createAgent, createExpert } from "./experts.ts";
 import { orchestratorPrompt } from "./prompts.ts";
-import { type Run, tracked } from "./run.ts";
+import type { Run } from "./run.ts";
 
 export function createOrchestrator(run: Run) {
   const ask = createAskExpertTool(expertsFor(run.role), async (expert, question) => {
@@ -20,12 +20,7 @@ export function createOrchestrator(run: Run) {
   const document = createReadDocumentTool(run.role, "orchestrator");
   if (document) tools.read_document = document;
   const instructions = orchestratorPrompt(run.role);
-  return createAgent(
-    run,
-    run.models.orchestrator,
-    instructions,
-    tracked(run, "orchestrator", tools),
-  );
+  return createAgent(run, "orchestrator", run.models.orchestrator, instructions, tools);
 }
 
 export type AnswerText = {

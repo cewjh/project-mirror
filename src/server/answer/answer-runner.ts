@@ -2,6 +2,7 @@ import { createUIMessageStreamResponse } from "ai";
 import type { AskRequest } from "../../shared/ask.ts";
 import type { Role } from "../access.ts";
 import { createFallbackModel, createModels } from "../agents/models.ts";
+import { createTracing } from "../agents/tracing.ts";
 import { createLimiter } from "../limits.ts";
 import type { AppEnv } from "../session.ts";
 import { answerQuestion } from "./answer-question.ts";
@@ -32,11 +33,14 @@ export class AnswerRunner {
         return env.FINANCE_DB;
       },
     };
+    const runId = crypto.randomUUID();
     const stream = answerQuestion(role, request, databases, {
       models: createModels(env),
       fallback: createFallbackModel(env),
       limiter: import.meta.env.DEV ? undefined : createLimiter(env.APP_DB, sessionId),
       signal: incoming.signal,
+      runId,
+      tracing: env.OTLP && createTracing(env.OTLP, runId, role),
     });
     if (!stream) return Response.json({ error: "not_found" }, { status: 404 });
     return createUIMessageStreamResponse({ stream });

@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import type { OTLPSink } from "agents/observability";
 import { type Context, Hono } from "hono";
 import { getCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
 import { csrf } from "hono/csrf";
@@ -19,6 +20,8 @@ export type AppEnv = {
     GEMINI_BASE_URL?: string;
     /** Workers AI, declared for production only. */
     AI?: Ai;
+    /** Agent traces, declared for production only. */
+    OTLP?: OTLPSink;
   };
   Variables: { user: User; session: Session };
 };

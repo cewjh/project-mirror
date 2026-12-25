@@ -6,7 +6,7 @@ import { createShowChartTool } from "../tools/show-chart.ts";
 import { createAgent } from "./experts.ts";
 import type { AgentModel } from "./models.ts";
 import { singleAgentPrompt } from "./prompts.ts";
-import { type Run, tracked } from "./run.ts";
+import type { Run } from "./run.ts";
 
 export function createSingleAgent(run: Run, model: AgentModel) {
   const tools: ToolSet = { show_chart: createShowChartTool((block) => run.parts.chart(block)) };
@@ -15,5 +15,5 @@ export function createSingleAgent(run: Run, model: AgentModel) {
   const document = createReadDocumentTool(run.role, "single_agent");
   if (document) tools.read_document = document;
   const instructions = singleAgentPrompt(run.role);
-  return createAgent(run, model, instructions, tracked(run, "single_agent", tools));
+  return createAgent(run, "single_agent", model, instructions, tools);
 }

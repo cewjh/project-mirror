@@ -25,6 +25,7 @@ export default defineConfig(({ mode }) => {
         notFoundHandling: "single-page-application",
         runWorkerFirst: ["/api/*"],
       },
+      // Logs only. Workers traces would record the SQL of every query.
       observability: { enabled: true },
       exports: { AnswerRunner: exports.durableObject({ storage: "sqlite" }) },
       env: {
@@ -40,7 +41,7 @@ export default defineConfig(({ mode }) => {
         ACCESS_CODE: bindings.secret(),
         SESSION_SECRET: bindings.secret(),
         // Production only: a local binding would make `cf dev` ask for a Cloudflare login.
-        ...(mode !== "development" && { AI: bindings.ai() }),
+        ...(mode !== "development" && { AI: bindings.ai(), OTLP: bindings.otlp() }),
       },
     },
   };

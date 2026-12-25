@@ -6,6 +6,7 @@ import type { DatabaseName, Role } from "../access.ts";
 import { notesForReader } from "../data/freshness-notes.ts";
 import type { Models } from "./models.ts";
 import type { RunBudget } from "./run-budget.ts";
+import type { Tracing } from "./tracing.ts";
 
 type DataPart = Extract<
   Parameters<UIMessageStreamWriter<AskMessage>["write"]>[0],
@@ -18,6 +19,8 @@ export type Run = {
   models: Models;
   budget: RunBudget;
   parts: Parts;
+  /** Production only. */
+  tracing?: Tracing;
   /** For the evals only: what each tool call got and returned. Never part of the user's stream. */
   observe?: (call: ToolObservation) => void;
 };

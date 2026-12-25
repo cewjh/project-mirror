@@ -12,6 +12,7 @@ import { streamAnswer } from "../agents/orchestrator.ts";
 import { createParts, type Run } from "../agents/run.ts";
 import { createRunBudget } from "../agents/run-budget.ts";
 import { createSingleAgent } from "../agents/single-agent.ts";
+import type { Tracing } from "../agents/tracing.ts";
 import type { RunLimits } from "../config.ts";
 import type { Limiter, Refusal } from "../limits.ts";
 import type { AppEnv } from "../session.ts";
@@ -55,8 +56,10 @@ export type Options = {
   signal?: AbortSignal;
   recordings?: Record<string, unknown>;
   limits?: RunLimits;
-  /** Names the run on its log line. */
+  /** Joins the summary line with the trace. */
   runId?: string;
+  /** Missing outside production. */
+  tracing?: Tracing;
   /** For the evals only: see every tool call, or let another agent lead the answer. */
   observe?: Run["observe"];
   lead?: Parameters<typeof streamAnswer>[3];
@@ -180,7 +183,7 @@ async function answerLive(
   ready: Ready,
   databases: Databases,
   writer: Writer,
-  { models, fallback, limiter, signal, limits, observe, lead }: Options,
+  { models, fallback, limiter, signal, limits, observe, tracing, lead }: Options,
   summary: RunSummary,
 ): Promise<Outcome> {
   if (!models) summary.reason = "no_model";
@@ -225,6 +228,7 @@ async function answerLive(
         models: candidate.models,
         budget,
         parts,
+        tracing,
         observe,
       };
       const text = {
