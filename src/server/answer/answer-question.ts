@@ -118,6 +118,8 @@ export function answerQuestion(
         throw error;
       } finally {
         run.log();
+        // Not awaited: the user has the answer already.
+        void options.tracing?.send();
       }
     },
   });
