@@ -87,7 +87,8 @@ export function answerQuestion(
 
   return createUIMessageStream<AskMessage>({
     onError: (error) => {
-      console.error("answer failed:", error instanceof Error ? error.message : error);
+      // The name only: a database message can quote SQL.
+      console.error("answer failed:", nameOf(error));
       return "Yanıt hazırlanırken bir hata oluştu.";
     },
     execute: async ({ writer: stream }) => {

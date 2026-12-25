@@ -136,7 +136,8 @@ function stepAfter(tokens: Token[], equals: number): { value: number; unit: numb
   const numbers = step.filter((t) => t.kind === "number").flatMap((t) => mentions(t.text));
   const value = evaluate(step);
   if (numbers.length < 2 || !Number.isFinite(value)) return null;
-  return { value, unit: Math.max(...numbers.map((m) => (m.percent ? m.unit / 100 : m.unit))) };
+  // The finest one: "2,9 milyon − 2 milyon" must not pass for a whole million more or less.
+  return { value, unit: Math.min(...numbers.map((m) => (m.percent ? m.unit / 100 : m.unit))) };
 }
 
 /** Every "a × b − c = d" of the text, recomputed. */

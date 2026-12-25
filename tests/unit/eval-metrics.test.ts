@@ -70,6 +70,13 @@ test.each([
   expect(operations(steps(step, result)).map((operation) => operation.correct)).toEqual(expected);
 });
 
+test("a coarsely rounded step does not hide a wrong result", () => {
+  const text = "4.786.863 × 0,60 - 2.405.625 = 2,9 milyon - 2 milyon = 900.000 TL";
+  expect(operations(text).map((operation) => operation.correct)).toEqual([false, true]);
+  const rounded = "4.786.863 × 0,60 - 2.405.625 = 2,87 milyon - 2,41 milyon = 460.000 TL";
+  expect(operations(rounded).map((operation) => operation.correct)).toEqual([true, true]);
+});
+
 test("the first number of an intermediate step does not count as calculated", () => {
   const [first] = operations(steps("2.872.117,8", "466.492,8"));
   expect(first?.shown.value).toBeCloseTo(466492.8);
