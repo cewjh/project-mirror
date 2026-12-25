@@ -1,5 +1,5 @@
 // One object per question. Every model call of every agent passes through it, retries included.
-import { type PrepareStepFunction, type ToolSet, wrapLanguageModel } from "ai";
+import { APICallError, type PrepareStepFunction, type ToolSet, wrapLanguageModel } from "ai";
 import { PRICES, RUN_LIMITS, type RunLimits } from "../config.ts";
 import type { Model } from "./models.ts";
 
@@ -23,6 +23,7 @@ export function createRunBudget(limits: RunLimits = RUN_LIMITS) {
   const timer = setTimeout(() => controller.abort(new Error("Run time limit")), limits.hardMs);
   const totals = { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 };
   const models = new Set<string>();
+  const failures: Record<string, number> = {};
   const elapsed = () => Date.now() - started;
 
   const count = (modelId: string) => {
@@ -42,9 +43,18 @@ export function createRunBudget(limits: RunLimits = RUN_LIMITS) {
     totals.costUsd += costOf(modelId, input, output);
   };
 
+  // The status or name only: a message can quote the question.
+  const fail = (error: unknown): never => {
+    const status = APICallError.isInstance(error) ? error.statusCode : undefined;
+    const reason = String(status ?? (error instanceof Error ? error.name : "Error"));
+    failures[reason] = (failures[reason] ?? 0) + 1;
+    throw error;
+  };
+
   return {
     totals,
     models,
+    failures,
     elapsed,
     signal: controller.signal,
     wrap: (model: Model) =>
@@ -54,13 +64,13 @@ export function createRunBudget(limits: RunLimits = RUN_LIMITS) {
           specificationVersion: "v4",
           async wrapGenerate({ doGenerate, model: { modelId } }) {
             count(modelId);
-            const result = await doGenerate();
+            const result = await doGenerate().then(null, fail);
             add(modelId, result.usage);
             return result;
           },
           async wrapStream({ doStream, model: { modelId } }) {
             count(modelId);
-            const { stream, ...rest } = await doStream();
+            const { stream, ...rest } = await doStream().then(null, fail);
             type Part = typeof stream extends ReadableStream<infer P> ? P : never;
             const counted = new TransformStream<Part, Part>({
               transform(part, output) {

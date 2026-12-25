@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 import { createGoogle } from "@ai-sdk/google";
 import type { wrapLanguageModel } from "ai";
-import { MODEL_IDS, THINKING_LEVEL } from "../config.ts";
+import { LOCAL_CALLS_PER_MINUTE, MODEL_IDS, THINKING_LEVEL } from "../config.ts";
+import { paced } from "./pace.ts";
 
 export type Model = Parameters<typeof wrapLanguageModel>[0]["model"];
 export type AgentModel = {
@@ -23,7 +24,7 @@ export function createModels(env: {
   });
   const agentModel = (id: string): AgentModel => ({
     id,
-    model: google(id),
+    model: import.meta.env.DEV ? paced(id, google(id), LOCAL_CALLS_PER_MINUTE) : google(id),
     providerOptions: {
       google: { thinkingConfig: { thinkingLevel: THINKING_LEVEL[id] ?? "low" } },
     },

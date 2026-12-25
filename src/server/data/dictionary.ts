@@ -1,5 +1,7 @@
 // What the tables hold, built from the package README. It describes data only, never a finding.
 // Column names are in backticks; a column of another table is written `table.column`.
+import companySchema from "../../../migrations/company/0001_schema.sql?raw";
+import financeSchema from "../../../migrations/finance/0001_schema.sql?raw";
 import type { TableName } from "../access.ts";
 
 const CHANNELS = "`channel`: arama = search, sosyal = social, is_ortakligi = partnership.";
@@ -88,9 +90,17 @@ Contribution after marketing = net revenue x contribution_margin_pct / 100 - mar
 Not available: collections by channel.`,
 };
 
+/** The table's own CREATE statement, so an agent knows every column name. */
+function schemaOf(table: TableName): string {
+  const statement = new RegExp(`CREATE TABLE ${table} \\([^;]*;`);
+  const [found] = `${companySchema}\n${financeSchema}`.match(statement) ?? [];
+  if (!found) throw new Error(`No schema for ${table}`);
+  return found;
+}
+
 export function dictionaryFor(tables: readonly TableName[]): string {
   const sections = tables
     .filter((table) => Object.hasOwn(SECTIONS, table))
-    .map((table) => `## ${table}\n${SECTIONS[table]}`);
+    .map((table) => `## ${table}\n${schemaOf(table)}\n${SECTIONS[table]}`);
   return [PERIOD, ...sections].join("\n\n");
 }

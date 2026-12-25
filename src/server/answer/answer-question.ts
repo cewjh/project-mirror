@@ -138,6 +138,7 @@ async function runTeam(
       tools: parts.used.tools,
       models: [...budget.models],
       ...budget.totals,
+      failures: budget.failures,
       durationMs: budget.elapsed(),
       result: answered ? "answered" : (failure ?? "no_answer"),
     }),

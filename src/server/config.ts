@@ -36,5 +36,8 @@ export const RUN_LIMITS = {
 };
 export type RunLimits = typeof RUN_LIMITS;
 
-/** A Worker keeps at most 6 outside connections open. Lower it on the free key if needed. */
+/** A free Gemini key allows 15 calls per minute and model, so local runs wait instead of failing. */
+export const LOCAL_CALLS_PER_MINUTE = 14;
+
+/** A Worker keeps at most 6 outside connections open. */
 export const TOOL_CONCURRENCY = 6;
