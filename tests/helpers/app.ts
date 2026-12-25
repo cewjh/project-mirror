@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import app, { AnswerRunner } from "../../src/server/index.ts";
@@ -7,7 +7,8 @@ import { asD1 } from "./d1.ts";
 
 export function appDatabase(): DatabaseSync {
   const db = new DatabaseSync(":memory:");
-  db.exec(readFileSync(join(root, "migrations/app/0001_schema.sql"), "utf8"));
+  const folder = join(root, "migrations/app");
+  for (const file of readdirSync(folder).sort()) db.exec(readFileSync(join(folder, file), "utf8"));
   return db;
 }
 
