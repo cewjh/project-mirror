@@ -8,8 +8,8 @@ Project Mirror is a small decision-support agent for a case study. It answers ma
 - **Activate hooks (once per clone):** `git config core.hooksPath .githooks`
 - **Install:** `pnpm install` (Node 22.19 or newer)
 - **Dev:** `pnpm start`, then open `http://localhost:5173`. No Cloudflare login needed. It loads the local databases first (`pnpm run setup:local`); after a change in `data/source/` or a schema, delete `.cloudflare/state` so the new data loads.
-- **Test:** `pnpm test`, one file: `pnpm test <path>`
-- **Agent evals (real model, needs `GEMINI_API_KEY`):** `pnpm eval`, options `--ids a,b`, `--critical`, `--repeats 5`, `--thinking low`, `--label x`, `--dry-run`. Run after a change to a model, prompt, tool, or the dictionary. Never part of `verify` or CI; a full pass uses about 130 calls of a free key's daily limit.
+- **Test:** `pnpm test`, one file: `pnpm test <path>`; whole screen in a browser: `pnpm run test:e2e` (own server without a key, port 5273)
+- **Agent evals (real model, needs `GEMINI_API_KEY`):** `pnpm eval`, options `--ids a,b`, `--critical`, `--repeats 5`, `--thinking low`, `--label x`, `--dry-run`. Run after a change to a model, prompt, tool, or the dictionary. Never part of `verify` or CI; a full pass uses about 160 calls of a free key's daily limit.
 - **Build:** `pnpm run build`; **format:** `pnpm run format`
 - **Full verify (required before commit/PR):** `pnpm run verify` runs lint, type checks, and tests at the same time, then the build. The pre-commit hook and CI call it.
 - **Release (owner's computer, only when the owner asks):** `pnpm run release` creates the databases, applies remote migrations, deploys, and runs a smoke test; `--dry-run` only prints the steps. Secrets come from the git-ignored `.env.production` on the first release. Code-only changes: a push to `main` deploys after the checks pass (`ci.yml`), once the owner has set the GitHub token. Database and secret changes still need a release.

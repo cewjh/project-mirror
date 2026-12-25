@@ -1,0 +1,151 @@
+// Pure helpers that turn the parts of one answer into what the screen shows.
+
+import { MAX_ANSWER_LENGTH, MAX_HISTORY } from "../../server/config.ts";
+import {
+  type AskMessage,
+  type Attempt,
+  type Evidence,
+  type Step,
+  visibleParts,
+} from "../../shared/ask.ts";
+import { type Chart, chartSchema } from "../../shared/chart.ts";
+
+/** The server's parts, plus the two that the transport adds. */
+export type ScreenPart =
+  | AskMessage["parts"][number]
+  | { type: "data-note"; id?: string; data: string }
+  | { type: "data-finished"; id?: string; data: true };
+
+export type AnswerView = {
+  attempt?: Attempt;
+  steps: Step[];
+  evidence: Evidence[];
+  charts: Chart[];
+  note: string;
+  text: string;
+  textDone: boolean;
+  /** The server ended the answer itself; a stopped or dropped stream never sets it. */
+  finished: boolean;
+};
+
+export function readAnswer(parts: readonly ScreenPart[]): AnswerView {
+  const view: AnswerView = {
+    steps: [],
+    evidence: [],
+    charts: [],
+    note: "",
+    text: "",
+    textDone: false,
+    finished: false,
+  };
+  for (const part of visibleParts(parts as AskMessage["parts"]) as ScreenPart[]) {
+    if (part.type === "data-attempt") view.attempt = part.data;
+    else if (part.type === "data-step") view.steps.push(part.data);
+    else if (part.type === "data-evidence") view.evidence.push(part.data);
+    else if (part.type === "data-note") view.note = part.data;
+    else if (part.type === "data-finished") view.finished = true;
+    else if (part.type === "data-chart") {
+      // An invalid block is skipped.
+      const chart = chartSchema.safeParse(part.data);
+      if (chart.success) view.charts.push(chart.data);
+    } else if (part.type === "text") {
+      view.text = part.text;
+      view.textDone = part.state !== "streaming";
+    }
+  }
+  return view;
+}
+
+export const isComplete = (view: AnswerView) =>
+  view.finished && view.textDone && view.text.trim() !== "";
+
+export type Section = { heading: string; markdown: string };
+export type Split = { lead: string; intro: string; sections: Section[]; leadReady: boolean };
+
+// A line that starts a heading, table, list, quote, or code block ends the first paragraph.
+const BLOCK_START = /^(#{1,6}(\s|$)|\||[-*+]\s|\d+[.)]\s|>|```)/;
+
+/** First paragraph, what follows it up to the first `##`, and the `##` sections. */
+export function splitAnswer(source: string, streaming: boolean): Split {
+  let text = source.replace(/\r\n/g, "\n").trimStart();
+  // A heading that is still being written would flash as an empty or half heading.
+  if (streaming) text = text.replace(/(^|\n)#{1,6}[^\n]*$/, "$1");
+
+  const [before = "", ...chunks] = text.split(/^(?=## )/m).reduce<string[]>(
+    (all, chunk) => {
+      if (chunk.startsWith("## ")) all.push(chunk);
+      else all[0] += chunk;
+      return all;
+    },
+    [""],
+  );
+  const sections = chunks.map((chunk) => ({
+    heading: chunk.slice(3, chunk.indexOf("\n") === -1 ? undefined : chunk.indexOf("\n")).trim(),
+    markdown: chunk.trim(),
+  }));
+
+  const lines = before.split("\n");
+  let end = 0;
+  while (end < lines.length && lines[end]?.trim() && !BLOCK_START.test(lines[end] ?? "")) end++;
+  const lead = lines.slice(0, end).join("\n").trim();
+  const intro = lines.slice(end).join("\n").trim();
+  // The first paragraph is over once something follows it.
+  const leadReady = !streaming || end < lines.length - 1 || sections.length > 0;
+  return { lead, intro, sections, leadReady };
+}
+
+/** Over this length the first paragraph uses the smaller size. */
+export const isLongLead = (lead: string) => lead.length > 220;
+
+export type Pair = { question: string; answer: string };
+
+/** The last finished pairs of the open chat, in the limits the server accepts. */
+export const buildHistory = (pairs: readonly Pair[]): Pair[] =>
+  pairs
+    .slice(-MAX_HISTORY)
+    .map(({ question, answer }) => ({ question, answer: answer.slice(0, MAX_ANSWER_LENGTH) }));
+
+export const AGENTS: Record<string, string> = {
+  orchestrator: "Koordinatör",
+  single_agent: "Tek ajan",
+  marketing: "Pazarlama uzmanı",
+  sales: "Satış uzmanı",
+  operations: "Operasyon uzmanı",
+  product: "Ürün uzmanı",
+  technology: "Teknoloji uzmanı",
+  finance: "Finans uzmanı",
+};
+export const agentName = (agent: string) => AGENTS[agent] ?? agent;
+
+export const DOCUMENTS: Record<string, string> = {
+  strategy: "Strateji belgesi",
+  meeting_notes: "Toplantı notları",
+  operations_report: "Operasyon raporu",
+  technology_report: "Teknoloji raporu",
+  finance_assumptions: "Finans varsayımları",
+};
+
+/** The one line the finished steps collapse to, e.g. "6 uzman, 14 adım". */
+export function stepSummary(steps: readonly Step[]) {
+  const experts = new Set(
+    steps.map((s) => s.agent).filter((a) => a !== "orchestrator" && a !== "single_agent"),
+  );
+  const failed = steps.filter((s) => s.status === "failed").length;
+  return [
+    experts.size > 0 ? `${experts.size} uzman` : "",
+    `${steps.length} adım`,
+    failed > 0 ? `${failed} adım başarısız` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+export function sourceLabel({ mode, model, recordedAt }: Attempt) {
+  if (mode === "rules") return "Kural tabanlı rapor";
+  const date = mode === "recorded" && recordedAt ? new Date(recordedAt) : null;
+  const day =
+    date && !Number.isNaN(date.getTime())
+      ? date.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })
+      : "";
+  return [mode === "live" ? "Canlı" : "Kayıtlı yanıt", model, day].filter(Boolean).join(" · ");
+}

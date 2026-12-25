@@ -1,0 +1,47 @@
+import type { Step } from "../shared/ask.ts";
+import { agentName, stepSummary } from "./lib/answer.ts";
+
+const Tick = () => (
+  <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true" className="tick">
+    <path d="M4 8.5l4 4 8-9" />
+  </svg>
+);
+
+function List({ steps }: { steps: Step[] }) {
+  return (
+    <ol className="steps">
+      {steps.map((step) => (
+        <li key={step.id}>
+          {step.status === "running" && <span className="dot" />}
+          {step.status === "done" && <Tick />}
+          {step.status === "failed" && (
+            <span className="cross-mark" aria-hidden="true">
+              ×
+            </span>
+          )}
+          <span>
+            <b>{agentName(step.agent)}</b>
+            <br />
+            {step.purpose}
+            {step.status === "running" && <span className="hidden"> (sürüyor)</span>}
+            {step.status === "failed" && <span className="breach"> Başarısız.</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Live list while the answer is prepared, one line that reopens afterwards. */
+export function Steps({ steps, running }: { steps: Step[]; running: boolean }) {
+  if (steps.length === 0) {
+    return running ? <p className="small waiting">Soru inceleniyor…</p> : null;
+  }
+  if (running) return <List steps={steps} />;
+  return (
+    <details className="sum">
+      <summary className="fold">{stepSummary(steps)}</summary>
+      <List steps={steps} />
+    </details>
+  );
+}

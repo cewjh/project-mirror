@@ -1,0 +1,207 @@
+import { expect, type Page, test } from "@playwright/test";
+import { attempt, liveAnswer, mockSession, sse, step, text } from "./mocks.ts";
+
+const BUDGET = "Aralık 2026'da pazarlama bütçesini %30 artırmalı mıyız?";
+const CASH = "Aralık sonunda nakit, asgari rezervin altına iner mi?";
+const ask = (page: Page, question: string) => page.getByRole("button", { name: question }).click();
+const askFree = async (page: Page, question: string) => {
+  await page.locator(".ask input").fill(question);
+  await page.getByRole("button", { name: "Sor", exact: true }).click();
+};
+const noSidewaysScroll = async (page: Page) =>
+  expect(
+    await page.evaluate("document.documentElement.scrollWidth - innerWidth"),
+  ).toBeLessThanOrEqual(0);
+
+test("rule-based report, evidence, and user switch without a model key", async ({ page }) => {
+  await page.goto("/");
+  // Guard: this server must not hold a model key.
+  const session = await (await page.request.get("/api/session")).json();
+  expect(session.freeTextEnabled).toBe(false);
+  await expect(page.getByLabel("Sorunuz")).toBeDisabled();
+  await expect(page.getByRole("button", { name: CASH })).toBeVisible();
+
+  await ask(page, BUDGET);
+  await expect(page.getByRole("heading", { name: "Eşik kontrolleri" })).toBeVisible();
+  await expect(page.locator(".source b")).toHaveText("Kural tabanlı rapor");
+  await expect(page.getByRole("heading", { name: "Ocak" })).toHaveCount(0);
+  await page.getByText(/uzman, \d+ adım/).click();
+  await expect(page.locator(".steps").getByText("Finans uzmanı")).toBeVisible();
+  await page.locator(".ev summary").first().click();
+  await expect(page.locator(".ev pre").first()).toContainText("SELECT");
+
+  await page.getByLabel("Kullanıcı").focus();
+  await page.getByLabel("Kullanıcı").selectOption("calisan");
+  await expect(page.getByRole("heading", { name: "Hangi kararı değerlendirelim?" })).toBeVisible();
+  await expect(page.getByText("Eşik kontrolleri")).toHaveCount(0);
+  await expect(page.getByLabel("Kullanıcı")).toBeFocused();
+  await expect(page.getByRole("button", { name: CASH })).toHaveCount(0);
+
+  await ask(page, BUDGET);
+  await expect(page.getByText("Finans kontrolleri bu kullanıcıya görünmüyor")).toBeVisible();
+  await expect(page.getByText("Ay sonu nakit")).toHaveCount(0);
+});
+
+test("login: wrong code, too many attempts, then success", async ({ page }) => {
+  let loggedIn = false;
+  await page.route("**/api/session", (route) =>
+    loggedIn ? route.fallback() : route.fulfill({ status: 401, json: {} }),
+  );
+  const statuses = [401, 429, 200];
+  await page.route("**/api/login", (route) => {
+    const status = statuses.shift() ?? 200;
+    loggedIn = status === 200;
+    return route.fulfill({ status, json: {} });
+  });
+  // The dev server hands out the cookie on the first real request.
+  await page.goto("/");
+  const code = page.getByLabel("Erişim kodu");
+  await code.fill("yanlis");
+  await page.getByRole("button", { name: "Gir" }).click();
+  await expect(page.getByRole("alert")).toContainText("Erişim kodu yanlış");
+  await page.getByRole("button", { name: "Gir" }).click();
+  await expect(page.getByRole("alert")).toContainText("Yarın tekrar deneyin");
+  await page.getByRole("button", { name: "Gir" }).click();
+  await expect(page.getByRole("heading", { name: "Hangi kararı değerlendirelim?" })).toBeVisible();
+});
+
+test("live answer: latest attempt, six charts, history", async ({ page }) => {
+  await mockSession(page);
+  const bodies: Record<string, unknown>[] = [];
+  await page.route("**/api/ask", (route) => {
+    bodies.push(route.request().postDataJSON());
+    return route.fulfill(liveAnswer());
+  });
+  await page.goto("/");
+  await askFree(page, "Bütçeyi artıralım mı?");
+
+  await expect(page.locator(".rec")).toHaveText(
+    "Hayır. Bütçeyi artırmayın, önce gelen lead'leri satışa çevirin.",
+  );
+  await expect(page.getByText("BU METİN GÖRÜNMEMELİ")).toHaveCount(0);
+  await expect(page.locator(".source b")).toContainText("Canlı · ikinci-model");
+  for (const title of [
+    "Lead arttı, satış değişmedi",
+    "Kanallara göre katkı",
+    "Aylık görünüm",
+    "%30 artışta ay sonu nakit",
+    "Kasım satışı için iki rakam var",
+    "Satış neden artmadı",
+    "Gerekçe",
+  ]) {
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  }
+  await expect(page.getByText("Sınır sağlanmıyor")).toBeVisible();
+  await expect(page.getByText("Esas alınan", { exact: true })).toBeVisible();
+  await expect(page.getByText("şüpheli")).toBeVisible();
+  // No link and no image comes out of the answer text.
+  await expect(page.locator("article a, article img")).toHaveCount(0);
+
+  const chart = page.getByRole("img", { name: /Lead arttı/ });
+  await chart.focus();
+  await expect(page.locator(".chart .tip")).toContainText("15.031");
+  await chart.press("ArrowLeft");
+  await expect(page.locator(".chart .tip")).toContainText("12.006");
+  await page.getByText("Tablo olarak göster").first().click();
+  await expect(page.getByRole("cell", { name: "12.006" })).toBeVisible();
+
+  await askFree(page, "Peki %15 artırsak?");
+  await expect(page.getByRole("heading", { level: 1, name: "Peki %15 artırsak?" })).toBeVisible();
+  expect(bodies[0]).toEqual({ question: "Bütçeyi artıralım mı?", history: [] });
+  expect(Object.keys(bodies[1] ?? {}).sort()).toEqual(["history", "question"]);
+  expect((bodies[1] as { history: { question: string }[] }).history.map((h) => h.question)).toEqual(
+    ["Bütçeyi artıralım mı?"],
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await noSidewaysScroll(page);
+  await page.getByText("Tüm cevabı göster").click();
+  await noSidewaysScroll(page);
+});
+
+test("recorded answer can be asked again live", async ({ page }) => {
+  await mockSession(page);
+  const bodies: { rerun?: boolean; history?: unknown[] }[] = [];
+  await page.route("**/api/ask", (route) => {
+    bodies.push(route.request().postDataJSON());
+    return route.fulfill(
+      sse([
+        attempt("recorded", "kayit-modeli"),
+        ...text("answer", "Kayıtlı cevap."),
+        { type: "finish" },
+      ]),
+    );
+  });
+  await page.goto("/");
+  await ask(page, BUDGET);
+  await expect(page.locator(".source b")).toHaveText(
+    "Kayıtlı yanıt · kayit-modeli · 20 Aralık 2026",
+  );
+  await page.getByRole("button", { name: "Canlı olarak yeniden sor" }).click();
+  await expect.poll(() => bodies.length).toBe(2);
+  expect(bodies[1]).toMatchObject({ rerun: true, history: [] });
+});
+
+test("a stream error is marked and left out of the history", async ({ page }) => {
+  await mockSession(page);
+  const bodies: { history: unknown[] }[] = [];
+  await page.route("**/api/ask", (route) => {
+    bodies.push(route.request().postDataJSON());
+    return route.fulfill(
+      bodies.length === 1
+        ? sse([
+            attempt("live", "m"),
+            step("step-1", "sales", "Satışı okuyor"),
+            { type: "text-start", id: "a" },
+            { type: "text-delta", id: "a", delta: "Yarım ilk paragraf.\n\nDevamı" },
+            { type: "error", errorText: "x" },
+          ])
+        : sse([attempt("live", "m"), ...text("a", "Tam cevap."), { type: "finish" }]),
+    );
+  });
+  await page.goto("/");
+  await askFree(page, "Soru bir");
+  await expect(page.getByRole("alert")).toContainText("Yanıt tamamlanamadı");
+  await expect(page.getByRole("alert")).toContainText("yarım kaldı");
+  await askFree(page, "Soru iki");
+  await expect(page.locator(".rec")).toHaveText("Tam cevap.");
+  expect(bodies[1]?.history).toEqual([]);
+});
+
+test("retry replaces the unfinished turn, and a lost session returns to login", async ({
+  page,
+}) => {
+  await mockSession(page);
+  const statuses = [500, 200, 401];
+  await page.route("**/api/ask", (route) => {
+    const status = statuses.shift();
+    return route.fulfill(
+      status === 200
+        ? sse([attempt("live", "m"), ...text("a", "Tam cevap."), { type: "finish" }])
+        : { status, json: {} },
+    );
+  });
+  await page.goto("/");
+  await askFree(page, "Soru bir");
+  await page.getByRole("button", { name: "Tekrar dene" }).click();
+  await expect(page.locator(".rec")).toHaveText("Tam cevap.");
+  await expect(page.locator("article")).toHaveCount(1);
+  await askFree(page, "Soru iki");
+  await expect(page.getByLabel("Erişim kodu")).toBeVisible();
+});
+
+test("stop, and a user switch during a running answer", async ({ page }) => {
+  await mockSession(page);
+  await page.route("**/api/user", (route) => route.fulfill({ json: {} }));
+  // Never answered, so the question stays running.
+  await page.route("**/api/ask", () => {});
+  await page.goto("/");
+  await askFree(page, "Bekleyen soru");
+  await page.getByRole("button", { name: "Durdur" }).click();
+  await expect(page.getByRole("alert")).toContainText("Yanıtı durdurdunuz");
+
+  await askFree(page, "İkinci soru");
+  await expect(page.getByRole("button", { name: "Durdur" })).toBeVisible();
+  await page.getByLabel("Kullanıcı").selectOption("finans");
+  await expect(page.getByRole("heading", { name: "Hangi kararı değerlendirelim?" })).toBeVisible();
+  await expect(page.getByText("İkinci soru")).toHaveCount(0);
+});
