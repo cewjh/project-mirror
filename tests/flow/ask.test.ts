@@ -50,7 +50,7 @@ test("the stream starts with the attempt and keeps steps, evidence, and text in 
   expect(chunks[3].data.rows[5].slice(0, 3)).toEqual(["2026-11", 15031, 1198]);
   expect(chunks[3].data.sql).toContain("sales_monthly");
   expect(chunks[3].data.notes).toEqual([
-    "PIP: 2.594 lead hâlâ açık, bu yüzden Kasım satışları değişebilir.",
+    "PIP: 30 Kasım'da 2.594 lead açıktı, kaçının satın alacağı bilinmiyor. Alanlar sonraki ayların satışına yazılır.",
   ]);
   expect(textOf(chunks)).toContain("| Kasım | 15.031 | 1.198 | 4.786.863 |");
 });

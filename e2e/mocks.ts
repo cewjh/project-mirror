@@ -139,7 +139,7 @@ export const liveAnswer = () =>
           ["2026-10", 2161325],
           ["2026-11", 2405625],
         ],
-        notes: ["Kasım sonuçları değişebilir."],
+        notes: ["30 Kasım'da 2.594 lead açıktı."],
       },
     },
     ...["marketing", "finance"].map((agent, i) => ({

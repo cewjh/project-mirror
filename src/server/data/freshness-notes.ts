@@ -33,8 +33,9 @@ const NOTES: Note[] = [
     column: "activated_7d",
   },
   {
-    text: "PIP: 2,594 leads are still open, so November sales results may change.",
-    turkish: "PIP: 2.594 lead hâlâ açık, bu yüzden Kasım satışları değişebilir.",
+    text: "PIP: 2,594 leads were still open on 30 November; how many will buy is unknown. Those who do count as sales of a later month.",
+    turkish:
+      "PIP: 30 Kasım'da 2.594 lead açıktı, kaçının satın alacağı bilinmiyor. Alanlar sonraki ayların satışına yazılır.",
     tables: ["sales_monthly"],
   },
   {
