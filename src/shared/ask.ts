@@ -31,6 +31,8 @@ export type Step = {
   tool?: string;
   /** Only on a failed query: the query that the same expert ran next. It may do another job. */
   followUp?: { purpose: string; status: StepStatus };
+  /** Only on a failed query without a follow-up: the expert answered with its other query results. */
+  continued?: true;
 };
 
 /** `data-evidence`: what a query returned or a document says, exactly as the agent received it. */

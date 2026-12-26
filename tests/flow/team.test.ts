@@ -175,6 +175,28 @@ test("parallel failures are each followed, by one new query or by one each", asy
   ]);
 });
 
+test("a failed query without a follow-up is no warning when the expert answered with other results", async () => {
+  const bad = query("SELECT missing_column FROM sales_monthly");
+  const outcome = async (turns: ReturnType<typeof query>[][], text = "Görüş") => {
+    let turn = 0;
+    const expert: Script = () => {
+      const calls = turns[turn++];
+      return calls ? { calls } : { text };
+    };
+    const { settings: models } = mockModels(once([askExpert("sales")]), expert);
+    return failedSteps(await run("finance", {}, { models }))
+      .filter((step) => step.tool === "run_query")
+      .map((step) => step.continued);
+  };
+  // The corrected query came in the same step as the failed one.
+  expect(await outcome([[bad, query(SALES)]])).toEqual([true]);
+  // No other result, a retry that failed too, a later query that worked, and no answer.
+  expect(await outcome([[bad]])).toEqual([undefined]);
+  expect(await outcome([[bad, query(SALES)], [bad]])).toEqual([undefined, undefined]);
+  expect(await outcome([[bad], [query(SALES)]])).toEqual([undefined]);
+  expect(await outcome([[bad, query(SALES)]], "")).toEqual([undefined]);
+});
+
 test("queries of the same step are not a follow-up, even when they start after the failure", async () => {
   // More than TOOL_CONCURRENCY, so the last ones wait until the first one has failed.
   const calls = [

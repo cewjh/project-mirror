@@ -202,6 +202,10 @@ test("a failed step says what was done next", async ({ page }) => {
         }),
         step("step-2", "marketing", followUp.purpose),
         step("step-3", "sales", "Satışı topluyor", "failed", { tool: "run_query" }),
+        step("step-4", "sales", "İadeleri topluyor", "failed", {
+          tool: "run_query",
+          continued: true,
+        }),
         ...text("a", "Tam cevap."),
         { type: "finish" },
       ]),
@@ -209,11 +213,14 @@ test("a failed step says what was done next", async ({ page }) => {
   );
   await page.goto("/");
   await askFree(page, "Lead arttı mı?");
-  await page.getByText("2 uzman, 3 adım, 1 sorgu yeniden denendi, 1 adım başarısız").click();
+  await page
+    .getByText("2 uzman, 4 adım, 1 sorgu yeniden denendi, 1 sorgu hata verdi, 1 adım başarısız")
+    .click();
   await expect(
     page.getByText(`Sorgu hata verdi. Uzman yeni sorguyla devam etti: ${followUp.purpose}`),
   ).toBeVisible();
   await expect(page.getByText("bu bilgi cevapta eksik olabilir")).toBeVisible();
+  await expect(page.getByText("Uzman diğer sonuçlarla devam etti.")).toBeVisible();
 });
 
 test("data that the user may not see is named right below the headline", async ({ page }) => {

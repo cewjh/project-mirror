@@ -4,16 +4,14 @@ import { createAskExpertTool } from "../tools/ask-expert.ts";
 import { createReadDocumentTool } from "../tools/read-document.ts";
 import { createReportHiddenDataTool } from "../tools/report-hidden-data.ts";
 import { createShowChartTool } from "../tools/show-chart.ts";
-import { createAgent, createExpert } from "./experts.ts";
+import { createAgent, runExpert } from "./experts.ts";
 import { orchestratorPrompt } from "./prompts.ts";
 import type { Run } from "./run.ts";
 
 function createOrchestrator(run: Run) {
-  const ask = createAskExpertTool(expertsFor(run.role), async (expert, question) => {
-    const agent = createExpert(run, expert);
-    const { text } = await agent.generate({ prompt: question, abortSignal: run.budget.signal });
-    return text;
-  });
+  const ask = createAskExpertTool(expertsFor(run.role), (expert, question) =>
+    runExpert(run, expert, question),
+  );
   const tools: ToolSet = {
     ask_expert: ask,
     show_chart: createShowChartTool((block) => run.parts.chart(block)),

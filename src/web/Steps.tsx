@@ -7,6 +7,9 @@ const Tick = () => (
   </svg>
 );
 
+/** The mark of a failed step. Only a failure that may leave a gap in the answer is a warning. */
+const failureMark = (step: Step) => (isRecovered(step) ? "↻" : step.continued ? "–" : "×");
+
 function List({ steps, running = false }: { steps: Step[]; running?: boolean }) {
   return (
     <ol className="steps">
@@ -15,8 +18,11 @@ function List({ steps, running = false }: { steps: Step[]; running?: boolean }) 
           {step.status === "running" && <span className="dot" />}
           {step.status === "done" && <Tick />}
           {step.status === "failed" && (
-            <span className={isRecovered(step) ? "retry-mark" : "cross-mark"} aria-hidden="true">
-              {isRecovered(step) ? "↻" : "×"}
+            <span
+              className={failureMark(step) === "×" ? "cross-mark" : "retry-mark"}
+              aria-hidden="true"
+            >
+              {failureMark(step)}
             </span>
           )}
           <span>
@@ -25,7 +31,7 @@ function List({ steps, running = false }: { steps: Step[]; running?: boolean }) 
             {step.purpose}
             {step.status === "running" && <span className="hidden"> (sürüyor)</span>}
             {step.status === "failed" && (
-              <span className={isRecovered(step) ? "after small" : "after breach"}>
+              <span className={failureMark(step) === "×" ? "after breach" : "after small"}>
                 {failureText(step, running)}
               </span>
             )}

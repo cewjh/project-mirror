@@ -125,6 +125,12 @@ describe("history and labels", () => {
     expect(stepSummary([again, data("2", "sales", "failed")])).toBe(
       "1 uzman, 2 adım, 1 sorgu yeniden denendi, 1 adım başarısız",
     );
+    const continued = {
+      ...data("4", "sales", "failed"),
+      tool: "run_query",
+      continued: true as const,
+    };
+    expect(stepSummary([continued])).toBe("1 uzman, 1 adım, 1 sorgu hata verdi");
   });
 
   it("says what happened after a failed step", () => {
@@ -149,6 +155,16 @@ describe("history and labels", () => {
     expect(text("run_query", "running")).toContain("eksik olabilir");
     expect(text("run_query", "running", true)).toBe("Sorgu hata verdi, uzman yeniden deniyor.");
     expect(text("run_query", undefined, true)).toBe("Sorgu hata verdi.");
+    const step = {
+      id: "1",
+      agent: "sales",
+      purpose: "p",
+      status: "failed",
+      tool: "run_query",
+    } as const;
+    expect(failureText({ ...step, continued: true }, false)).toBe(
+      "Sorgu hata verdi. Uzman diğer sonuçlarla devam etti.",
+    );
     expect(text("ask_expert")).toContain("diğer bilgilerle devam edildi");
     expect(text("show_chart")).toBe("Başarısız.");
   });

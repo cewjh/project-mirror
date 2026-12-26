@@ -81,6 +81,27 @@ type Output = Partial<Pick<Evidence, "columns" | "rows" | "truncated" | "text" |
   error?: string;
 };
 
+/** What the queries of one agent run came to. */
+export const createQueryLog = () => ({
+  /** Failed queries without a follow-up. The steps of one entry share the outcome of the next query. */
+  waiting: [] as { turn: number; steps: Step[] }[],
+  gotResult: false,
+  failedAgain: false,
+});
+type QueryLog = ReturnType<typeof createQueryLog>;
+
+/**
+ * After an expert's answer: its failed queries that no later query followed, for example because the
+ * model sent a corrected one in the same step. They stay a warning when the expert has no other
+ * query result, or when a new query failed as well.
+ */
+export function markContinued(parts: Parts, { waiting, gotResult, failedAgain }: QueryLog) {
+  if (!gotResult || failedAgain) return;
+  for (const step of waiting.flatMap((entry) => entry.steps)) {
+    parts.step({ ...step, continued: true });
+  }
+}
+
 /**
  * Adds the live step, and the evidence of a query or document, to every call of these tools. A
  * failed query also shows the query that the agent ran next.
@@ -89,9 +110,9 @@ export function tracked(
   run: Pick<Run, "parts" | "observe">,
   agent: string,
   tools: ToolSet,
+  log: QueryLog = createQueryLog(),
 ): ToolSet {
-  /** Failed queries without a follow-up. The steps of one entry share the outcome of the next query. */
-  const waiting: { turn: number; steps: Step[] }[] = [];
+  const { waiting } = log;
   const entries = Object.entries(tools).map(([name, definition]) => {
     const execute = definition.execute as (input: Input, options: unknown) => Promise<Output>;
     const wrapped = async (input: Input, options: unknown) => {
@@ -124,6 +145,7 @@ export function tracked(
         parts.step(failed);
         follow("failed");
         if (name === "run_query") waiting.push({ turn, steps: [...followed, failed] });
+        if (followed.length > 0) log.failedAgain = true;
       };
       const call = { agent, tool: name, input, startedAt: Date.now() };
       const observe = (result: { output?: Output; error?: string }) =>
@@ -149,6 +171,7 @@ export function tracked(
       if (output.error) fail();
       else {
         parts.step({ ...step, status: "done" });
+        if (name === "run_query") log.gotResult = true;
         // Failures that no query of this step took: one new query can replace several.
         while (takeWaiting());
         follow("done");
