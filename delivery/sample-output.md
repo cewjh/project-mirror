@@ -19,6 +19,8 @@ Aynı soruya sistemin verdiği iki cevap var. Asıl örnek ilki; ikincisi, API a
 
 <img src="images/live-answer.png" width="680" alt="Canlı cevabın önerisi, nakit eşiği ve üç durumda pazarlama sonrası katkı oranı">
 
+Grafikteki -%5,18, ek bütçe hiç satış getirmezse çıkan sonuç. %10 eşiği için ayda yaklaşık 360 ek satış gerekiyor.
+
 ### Gerekçe, karşı görüş ve bilinmeyenler
 
 <img src="images/live-reasoning.png" width="680" alt="Canlı cevabın gerekçesi, karşı görüşü, bilinmeyenleri ve karar sahipleri">
@@ -35,12 +37,12 @@ Her kaynak açılıp incelenebiliyor. Örneğin nakit hesabının dayandığı s
 
 ### Devam sorusu
 
-Yönetici aynı sohbette kendi sorusunu yazarak devam edebiliyor. Başka bir canlı sohbette sorulan bu soruda sistem, Hızlı Form'u ve geç dönüşü olası nedenler olarak öne çıkardı. [Kendi analizimdeki](case-study.md#11-asıl-karar-nedir) şüpheye veriden kendisi ulaştı ve bunun kanıtlanmadığını da belirtti.
+Yönetici aynı sohbette kendi sorusunu yazarak devam edebiliyor. Başka bir canlı sohbette sorulan bu soruda sistem, Hızlı Form'u ve geç dönüşü olası nedenler olarak öne çıkardı. [Kendi analizimdeki](case-study.md#11-asıl-karar-nedir) şüpheyle aynı yere vardı ve bunun kanıtlanmadığını da belirtti.
 
 <img src="images/live-follow-up.png" width="680" alt="Niteliksiz lead'lerin nedenini soran devam sorusu ve canlı cevabın başı">
 
 ## 2. Anahtarsız cevap
 
-Aynı uzmanlar ve araçlar önceden yazılmış bir sırayla çalışıyor. Böylece projeyi API anahtarı olmadan deneyen kişi de gerekçeli bir cevap görüyor. Sayfanın devamında hesapların tamamı ve kaynaklar (9 sorgu, 5 belge) yer alıyor.
+Aynı uzmanlar ve araçlar önceden yazılmış bir sırayla çalışıyor. Böylece projeyi API anahtarı olmadan deneyen kişi de gerekçeli bir cevap görüyor. Uygulamada cevabın devamında hesapların tamamı ve kaynaklar (9 sorgu, 5 belge) yer alıyor.
 
 ![Kural tabanlı cevabın önerisi, seçenek tablosu, gerekçesi ve karşı görüşü](images/rule-based-answer.png)

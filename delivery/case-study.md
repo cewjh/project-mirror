@@ -177,7 +177,7 @@ Denetim üç yerden yapılıyor:
 
 **Doğruluk: Sonuçların doğru olup olmadığı nasıl ölçülecek?**
 
-Sistemi 20 Türkçe soruyla test ettim. Rakamları, araç seçimini, yetkiyi ve bilinmeyeni söyleyip söylemediğini kod puanlıyor; beklenen rakamlar veriden ayrıca hesaplanıyor. Sonuçlar:
+Sistemi 20 Türkçe soruyla test ettim. Rakamları, araç seçimini, yetkiyi ve bilinmeyeni söyleyip söylemediğini kod puanlıyor; beklenen rakamlar veriden ayrıca hesaplanıyor. Test önerinin doğruluğunu puanlamıyor; onu 4.2'deki gibi gerçek sonuçlarla ölçmek gerekiyor. Sonuçlar:
 
 | Koşu | Orchestrator | Uzmanlar | Geçen soru |
 |---|---|---|---|
@@ -247,6 +247,7 @@ Yönetici hazır sorulardan birini seçiyor veya kendi sorusunu yazıyor. Agent'
 | Durum | Ne olabilir? | Nasıl fark edilir? |
 |---|---|---|
 | İlgili uzmana sorulmazsa | Cevap bir departmanın görüşünü atlar. Testte küçük modelde bir kez oldu | Çalışan uzmanlar ve adımlar ekranda görünüyor |
+| Model yanlış sorgu yazarsa | Sorgu hata vermeden çalışır ama yanlış sütunu veya dönemi toplar, rakam yanlış çıkar | Her sorgu ve dönen satırlar cevabın altında açılıp kontrol edilebiliyor |
 | Veri eski veya eksikse | Sistem yalnızca yüklenen veriyi bilir, sonrasında değişeni göremez | Eskidiği bilinen bilgi uyarıyla işaretleniyor, eksikler "Bilinmeyenler"de yazıyor |
 | Lead'ler henüz sonuçlanmadıysa | Kasım sonunda 2.594 kişiyle görüşme sürüyor; Kasım'ın dönüşümü olduğundan düşük görünebilir | Cevap bu kişileri satış saymıyor, belirsiz olarak gösteriyor |
 | Aralık, Kasım'dan farklı geçerse | Hesaplar gelirin ve lead maliyetinin aynı kalacağını varsayıyor | Varsayımlar gerçekleşen rakamlarla karşılaştırılmalı |
@@ -322,7 +323,7 @@ Problemin yorumu, sistemin mimarisi, model ve teknoloji seçimleri ve ürün kar
 | **İş problemi** | Asıl sorunun lead sayısı değil satışa dönüşüm olduğunu ortaya koydum. Hızlı Form, ekip yoğunluğu ve kaçan iyi lead'ler arasındaki zinciri kurdum. Bütçeyi artırmak yerine yeniden planlama görüşünü oluşturdum |
 | **Agent mimarisi** | Bir orchestrator ve altı departman uzmanından oluşan yapıyı kurguladım. Sabit akış yerine, hangi veriye ve hesaba ihtiyaç olduğuna kendisi karar verip araç kullanan agent'ları seçtim |
 | **Veri ve hesaplama** | Her uzmanın yalnızca kendi verisini görmesine, ağır hesabı veritabanının yapmasına ve yorumu agent'ın yazmasına karar verdim |
-| **Model ve teknoloji** | Bütün model ve teknoloji seçimlerini araştırıp alternatifleriyle karşılaştırarak yaptım: Gemini modelleri ve zor iş için güçlü, dar işler için ucuz model ayrımı; Vercel AI SDK, TypeScript, Cloudflare (Workers, D1), test ve izleme araçları. Elediklerim ve nedenleri 2.3'te |
+| **Model ve teknoloji** | Bütün model ve teknoloji seçimlerini araştırıp alternatifleriyle karşılaştırarak yaptım: Gemini modelleri ve zor iş için güçlü, dar işler için ucuz model ayrımı; Vercel AI SDK, TypeScript, Cloudflare (Workers, D1), test ve izleme araçları |
 | **Karar ve yetki sınırı** | Sistemin öneri sunup durmasına, kararın yöneticide kalmasına karar verdim |
 | **Ürün** | Tek soruya bağlı kalmayan, serbest soru alan, cevabını grafik ve kaynaklarla gösteren ve anahtarsız da denenebilen bir sistem tasarladım |
 | **Doğruluk ve izleme** | Gerçek modelle ayrı testler yapılmasını, araç kullanımının ayrıca ölçülmesini ve agent'ların canlıda adım adım izlenmesini istedim |
