@@ -7,7 +7,7 @@ import { Markdown } from "./Markdown.tsx";
 import { QuestionForm } from "./QuestionForm.tsx";
 import type { Restricted, Session } from "./session.ts";
 
-type Request = { question: string; questionId?: string; rerun?: boolean };
+type Request = { question: string; questionId?: string };
 
 const ANNOUNCE: Record<TurnState, string> = {
   running: "Yanıt hazırlanıyor.",
@@ -109,10 +109,7 @@ export function Chat({ session, onUnauthorized, onHome }: Props) {
     setMessages(messages.slice(0, index));
     ask(
       request,
-      turns.filter(
-        (turn) =>
-          turn.index < index && !(request.rerun && turn.request.questionId === request.questionId),
-      ),
+      turns.filter((turn) => turn.index < index),
     );
   }
 
@@ -192,12 +189,6 @@ export function Chat({ session, onUnauthorized, onHome }: Props) {
             view={view}
             state={state}
             unanswered={current.unanswered}
-            onRerun={
-              state === "done" && view.attempt?.mode === "recorded" && session.freeTextEnabled
-                ? // Without the recorded answer, which the model could otherwise repeat.
-                  () => ask({ ...request, rerun: true }, earlier)
-                : undefined
-            }
             onRetry={() => retry(current.index, request)}
           />
         </article>

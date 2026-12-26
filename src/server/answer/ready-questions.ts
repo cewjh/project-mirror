@@ -1,7 +1,7 @@
 import { hiddenFrom, type Restricted, ROLES, type Role } from "../access.ts";
 
 /** `needs` names the restricted data without which the question has no answer. */
-export type ReadyQuestion = { id: string; text: string; needs?: Restricted };
+type ReadyQuestion = { id: string; text: string; needs?: Restricted };
 
 export const READY_QUESTIONS = [
   {

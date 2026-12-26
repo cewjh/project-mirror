@@ -1,7 +1,4 @@
 import { expect, test } from "vitest";
-import { answerQuestion } from "../../src/server/answer/answer-question.ts";
-import { findRecorded } from "../../src/server/answer/recorded.ts";
-import { DATA_VERSION } from "../../src/server/config.ts";
 import type { Limiter } from "../../src/server/limits.ts";
 import { askRequestSchema, visibleParts } from "../../src/shared/ask.ts";
 import { chartSchema } from "../../src/shared/chart.ts";
@@ -88,7 +85,7 @@ const simulation = { pauseMs: 0 };
 test.each(["top_management", "finance"] as const)(
   "the %s budget report keeps the December figures of the plan",
   async (role) => {
-    const chunks = await run(role, budget, { recordings: {} });
+    const chunks = await run(role, budget, {});
     expect(attempts(chunks)).toEqual(["rules"]);
     const text = textOf(chunks);
     for (const figure of [
@@ -112,7 +109,7 @@ test.each([
   ["finance", 6, 22, 9, 4],
   ["department_employee", 5, 19, 8, 3],
 ] as const)("the simulation for %s runs like a live answer", async (role, experts, ...counts) => {
-  const chunks = await run(role, budget, { simulation, recordings: {} });
+  const chunks = await run(role, budget, { simulation });
   expect(attempts(chunks)).toEqual(["simulation"]);
   const steps = new Map(ofType(chunks, "data-step").map((chunk) => [chunk.id, chunk.data]));
   const evidence = ofType(chunks, "data-evidence").map(
@@ -147,7 +144,7 @@ test("after a failed live attempt the browser shows only the simulation", async 
     () => ({ text: "Uzun bir ara not. ".repeat(20), error: true }),
     () => ({ text: "x" }),
   );
-  const options = { models: models.settings, simulation, recordings: {} };
+  const options = { models: models.settings, simulation };
   const chunks = await run("finance", budget, options);
   expect(attempts(chunks)).toEqual(["live", "simulation"]);
   const parts = JSON.stringify(visibleParts(await messageParts(chunks)));
@@ -168,7 +165,7 @@ test.each([
       () => ({ text: "x" }),
     );
     for (const options of [{}, { models: models.settings }]) {
-      const chunks = await run("finance", { questionId }, { ...options, recordings: {} });
+      const chunks = await run("finance", { questionId }, options);
       const visible = shown(chunks);
       expect(textOf(visible).startsWith("## Kural tabanlı rapor")).toBe(true);
       expect(textOf(visible)).not.toContain("Bu cevapta yapay zekâ kullanılmadı.");
@@ -183,7 +180,7 @@ test("after a failed live attempt the browser shows only the short answer and re
     () => ({ text: "Uzun bir ara not. ".repeat(20), error: true }),
     () => ({ text: "x" }),
   );
-  const options = { models: models.settings, simulation, recordings: {} };
+  const options = { models: models.settings, simulation };
   const chunks = await run("finance", { questionId: "november-sales" }, options);
   expect(attempts(chunks)).toEqual(["live", "rules"]);
   const parts = JSON.stringify(visibleParts(await messageParts(chunks)));
@@ -201,7 +198,7 @@ test("at the daily limit the note above the short answer still names the report"
     () => ({ text: "x" }),
     () => ({ text: "x" }),
   );
-  const options = { models: models.settings, limiter, simulation, recordings: {} };
+  const options = { models: models.settings, limiter, simulation };
   const chunks = await run("finance", { questionId: "cash-reserve" }, options);
   const note = ofType(chunks, "text-delta").find((chunk) => chunk.id === "note");
   expect(note?.delta).toContain("Kural tabanlı rapor gösteriliyor.");
@@ -214,7 +211,7 @@ test("without the simulation option a failed live run ends in the rule report", 
     () => ({ text: "Uzun bir ara not. ".repeat(20), error: true }),
     () => ({ text: "x" }),
   );
-  const chunks = await run("finance", budget, { models: models.settings, recordings: {} });
+  const chunks = await run("finance", budget, { models: models.settings });
   expect(attempts(chunks)).toEqual(["live", "rules"]);
   expect(textOf(shown(chunks))).toContain("## Kural tabanlı rapor");
   expect(textOf(chunks)).not.toContain("Ne yapılmalı?");
@@ -234,22 +231,11 @@ test("at the daily limit the note names the simulation", async () => {
     models: models.settings,
     limiter,
     simulation,
-    recordings: {},
   });
   const note = ofType(chunks, "text-delta").find((chunk) => chunk.id === "note");
   expect(note?.delta).toContain("Kural tabanlı simülasyon gösteriliyor.");
   const parts = JSON.stringify(visibleParts(await messageParts(chunks)));
   expect(parts).toContain("Kural tabanlı simülasyon gösteriliyor.");
-});
-
-test("a recording of the budget question still wins", async () => {
-  const recorded = { ...recording, questionId: "budget-30" };
-  const chunks = await run("finance", budget, {
-    simulation,
-    recordings: { "x/budget-30.finance.json": recorded },
-  });
-  expect(attempts(chunks)).toEqual(["recorded"]);
-  expect(textOf(chunks)).toBe("Test metni");
 });
 
 test("free text without a model is explained, not an error", async () => {
@@ -266,64 +252,4 @@ test("the request limits are enforced", async () => {
     expect((await ask("yonetim", body)).status).toBe(400);
   }
   expect(askRequestSchema.parse({ question: "a" }).history).toEqual([]);
-});
-
-// An in-test fixture: recordings in data/recorded come only from real runs.
-const recording = {
-  questionId: "november-sales",
-  role: "finance",
-  model: "test-model",
-  recordedAt: "2026-12-01T10:00:00Z",
-  dataVersion: DATA_VERSION,
-  steps: [{ id: "s1", agent: "sales", purpose: "Test", status: "done" }],
-  evidence: [
-    {
-      id: "e1",
-      agent: "sales",
-      kind: "query",
-      sql: "SELECT 1",
-      columns: ["1"],
-      rows: [[1]],
-      notes: [],
-    },
-  ],
-  text: "Test metni",
-};
-const files = { "data/recorded/november-sales.finance.json": recording };
-
-test("a recording is served only to its role and data version", () => {
-  expect(findRecorded("november-sales", "finance", files)).toEqual(recording);
-  expect(findRecorded("november-sales", "top_management", files)).toBeUndefined();
-  expect(findRecorded("budget-30", "finance", files)).toBeUndefined();
-  const stale = { "x/november-sales.finance.json": { ...recording, dataVersion: "1.0" } };
-  expect(findRecorded("november-sales", "finance", stale)).toBeUndefined();
-  const misnamed = { "x/november-sales.department_employee.json": recording };
-  expect(findRecorded("november-sales", "department_employee", misnamed)).toBeUndefined();
-  expect(findRecorded("november-sales", "finance", {})).toBeUndefined();
-});
-
-test("a recording is replayed unless the user asks for a new run", async () => {
-  const request = askRequestSchema.parse({ question: "x", questionId: "november-sales" });
-  const replay = async (rerun: boolean) => {
-    const stream = answerQuestion("finance", { ...request, rerun }, databases, {
-      recordings: files,
-    });
-    const chunks = [];
-    for await (const chunk of stream ?? []) chunks.push(chunk);
-    return chunks;
-  };
-  const chunks = await replay(false);
-  expect(chunks.map((chunk) => chunk.type)).toEqual([
-    "start",
-    "data-attempt",
-    "data-step",
-    "data-evidence",
-    "text-start",
-    "text-delta",
-    "text-end",
-    "finish",
-  ]);
-  expect(chunks[1]).toMatchObject({ data: { mode: "recorded", model: "test-model" } });
-  // Without a model a new run falls back to the recording again.
-  expect((await replay(true))[1]).toMatchObject({ data: { mode: "recorded" } });
 });

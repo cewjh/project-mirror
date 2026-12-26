@@ -17,7 +17,7 @@ async function ask(
   role: Role = "top_management",
   databases?: Parameters<typeof run>[3],
 ) {
-  const options = { simulation: { pauseMs: 0 }, recordings: {} };
+  const options = { simulation: { pauseMs: 0 } };
   const chunks = await run(role, { questionId }, options, databases);
   expect(attempts(chunks)).toEqual(["rules"]);
   const text = textOf(chunks);

@@ -4,7 +4,7 @@ import type { DatabaseName, DocumentName, Expert, Role } from "../src/server/acc
 import type { ReadyQuestionId } from "../src/server/answer/ready-questions.ts";
 import type { HiddenData } from "../src/shared/ask.ts";
 
-export type Category =
+type Category =
   | "single number"
   | "comparison"
   | "cause"

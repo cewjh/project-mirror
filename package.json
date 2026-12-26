@@ -23,7 +23,6 @@
   },
   "dependencies": {
     "@ai-sdk/google": "4.0.149",
-    "@ai-sdk/provider": "4.0.43",
     "@ai-sdk/react": "4.0.216",
     "@fontsource-variable/hanken-grotesk": "6.0.0",
     "agents": "0.38.1",

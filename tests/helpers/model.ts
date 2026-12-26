@@ -6,7 +6,7 @@ import type { Models } from "../../src/server/agents/models.ts";
 type Options = MockLanguageModelV4["doStreamCalls"][number];
 export type Call = [tool: string, input: object];
 /** `error` breaks the stream after the text. */
-export type Turn = { text?: string; calls?: Call[]; error?: boolean };
+type Turn = { text?: string; calls?: Call[]; error?: boolean };
 export type Script = (options: Options) => Turn | Promise<Turn>;
 
 const usage = {
@@ -27,7 +27,7 @@ const finishReason = (turn: Turn) => ({
   raw: undefined,
 });
 
-export function mockModel(script: Script, modelId?: string) {
+function mockModel(script: Script, modelId?: string) {
   return new MockLanguageModelV4({
     modelId,
     async doGenerate(options) {

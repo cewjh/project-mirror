@@ -12,7 +12,7 @@ export type AgentModel = {
 };
 export type Models = { orchestrator: AgentModel; expert: AgentModel };
 
-/** Null without a key: then only recordings and the rule-based report answer. */
+/** Null without a key: then only the rule-based answers work. */
 export function createModels(env: {
   GEMINI_API_KEY?: string;
   GEMINI_BASE_URL?: string;

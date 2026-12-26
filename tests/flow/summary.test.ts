@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Options } from "../../src/server/answer/answer-question.ts";
-import { DATA_VERSION } from "../../src/server/config.ts";
 import { createLimiter } from "../../src/server/limits.ts";
 import { appDatabase } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
@@ -17,19 +16,6 @@ afterEach(() => vi.restoreAllMocks());
 
 const FREE = { question: "GIZLI-SORU kaç satış var?" };
 const READY = { questionId: "leads-vs-sales" };
-const recordings = {
-  "/leads-vs-sales.top_management.json": {
-    questionId: "leads-vs-sales",
-    role: "top_management",
-    model: "gemini-helium",
-    recordedAt: "2026-12-01",
-    dataVersion: DATA_VERSION,
-    steps: [],
-    evidence: [],
-    text: "GIZLI-YANIT",
-  },
-};
-
 const answering = (text = "GIZLI-YANIT") =>
   mockModels(
     () => ({ text }),
@@ -66,15 +52,8 @@ test.each<[string, string, string | null, object, () => Options]>([
     FREE,
     () => ({ models: answering(), limiter: setting("gemini_daily_budget_usd", 0) }),
   ],
-  ["a recording", "recorded", null, READY, () => ({ models: answering(), recordings })],
-  [
-    "a recording after a failure",
-    "recorded",
-    "failed",
-    { ...READY, rerun: true },
-    () => ({ models: broken(), recordings }),
-  ],
-  ["the rule report", "rules", "no_model", READY, () => ({ recordings: {} })],
+  ["the rule report", "rules", "no_model", READY, () => ({})],
+  ["the rule report after a failure", "rules", "failed", READY, () => ({ models: broken() })],
   [
     "the rule report at the daily limit",
     "rules",
@@ -82,7 +61,6 @@ test.each<[string, string, string | null, object, () => Options]>([
     READY,
     () => ({
       models: answering(),
-      recordings: {},
       limiter: setting("daily_question_limit", 0),
     }),
   ],
@@ -137,7 +115,7 @@ test("the line counts failed queries, also when the expert recovers", async () =
 
 test("the first text is that of the kept answer, not of a failed attempt", async () => {
   // The simulation waits before each step, so its text comes well after that of the failed attempt.
-  const options = { models: broken(), recordings: {}, simulation: { pauseMs: 20 } };
+  const options = { models: broken(), simulation: { pauseMs: 20 } };
   const line = await summaryOf({ questionId: "budget-30" }, options);
   expect(line).toMatchObject({ path: "rules", reason: "failed" });
   expect(line.firstTextMs).toBeGreaterThanOrEqual(50);
@@ -157,7 +135,7 @@ test("a gone browser and a broken report still write the line", async () => {
 
   lines = [];
   const unusable = { company: null, finance: null } as never;
-  const failed = await summaryOf(READY, { recordings: {} }, unusable);
+  const failed = await summaryOf(READY, {}, unusable);
   expect(failed).toMatchObject({ path: "none", reason: "no_model" });
   expect(failed.error).toEqual(expect.any(String));
 });

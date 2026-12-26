@@ -10,7 +10,7 @@ import { writeSeeds } from "./build-seed.ts";
 const root = join(import.meta.dirname, "..");
 const WORKER = "project-mirror";
 /** Git-ignored. Holds the secret values; this script only reads the names. */
-export const SECRETS_FILE = ".env.production";
+const SECRETS_FILE = ".env.production";
 const SECRETS = ["GEMINI_API_KEY", "ACCESS_CODE", "SESSION_SECRET"];
 const DATABASES = ["company", "finance", "app"];
 

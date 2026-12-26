@@ -18,8 +18,6 @@ type Props = {
   state: TurnState;
   /** A free question that no model could answer: the text is a notice, not an answer. */
   unanswered: boolean;
-  /** Offered for a recorded answer when a model can be asked. */
-  onRerun?: () => void;
   onRetry?: () => void;
 };
 
@@ -50,7 +48,7 @@ function Sections({ sections }: { sections: Section[] }) {
   ));
 }
 
-export function Answer({ view, state, unanswered, onRerun, onRetry }: Props) {
+export function Answer({ view, state, unanswered, onRetry }: Props) {
   const running = state === "running";
   const incomplete = state === "stopped" || state === "failed";
   const { lead, intro, sections, leadReady } = splitAnswer(view.text, running && !view.textDone);
@@ -105,11 +103,6 @@ export function Answer({ view, state, unanswered, onRerun, onRetry }: Props) {
                 <b>{sourceLabel(view.attempt)}</b>
                 <span>Küçük bir prototip, yanılabilir. Karar sizindir.</span>
               </p>
-              {onRerun && (
-                <button type="button" className="quiet" onClick={onRerun}>
-                  Canlı olarak yeniden sor
-                </button>
-              )}
             </div>
           )}
           {intro && (

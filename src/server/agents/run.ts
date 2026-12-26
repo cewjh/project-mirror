@@ -74,7 +74,7 @@ export function createParts(write: (part: DataPart) => void, prefix = "") {
   };
 }
 
-export type Parts = ReturnType<typeof createParts>;
+type Parts = ReturnType<typeof createParts>;
 
 type Input = { purpose: string; sql?: string; name?: string; expert?: string };
 type Output = Partial<Pick<Evidence, "columns" | "rows" | "truncated" | "text" | "notes">> & {

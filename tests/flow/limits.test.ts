@@ -1,5 +1,4 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { DATA_VERSION } from "../../src/server/config.ts";
 import { createLimiter } from "../../src/server/limits.ts";
 import { appDatabase } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
@@ -48,18 +47,6 @@ const broken = () =>
     () => ({ text: answer, error: true }),
     () => ({}),
   ).settings;
-const recordings = {
-  "/leads-vs-sales.top_management.json": {
-    questionId: "leads-vs-sales",
-    role: "top_management",
-    model: "gemini-helium",
-    recordedAt: "2026-12-01",
-    dataVersion: DATA_VERSION,
-    steps: [],
-    evidence: [],
-    text: "Kayıtlı metin.",
-  },
-};
 const FAILED = "Yapay zekâ modeli şu anda yanıt üretemedi.";
 const free = { question: "Kasım nasıl geçti?" };
 const textOf = (chunks: Parameters<typeof shown>[0]) =>
@@ -152,13 +139,9 @@ test("an empty answer counts as a failure", async () => {
   expect(textOf(chunks)).toContain(FAILED);
 });
 
-test("when Gemini fails the recording answers, without one the rules do", async () => {
-  const request = { questionId: "leads-vs-sales", rerun: true };
-  const recorded = await run("top_management", request, { models: broken(), recordings });
-  expect(attempts(recorded)).toEqual(["live", "recorded"]);
-  expect(textOf(recorded)).toBe("Kayıtlı metin.");
-
-  const rules = await run("top_management", request, { models: broken(), recordings: {} });
+test("when Gemini fails the rules answer a ready question", async () => {
+  const request = { questionId: "leads-vs-sales" };
+  const rules = await run("top_management", request, { models: broken() });
   expect(attempts(rules)).toEqual(["live", "rules"]);
   expect(textOf(rules)).toContain("## Kural tabanlı rapor");
 });
@@ -170,7 +153,7 @@ test("with the budget spent no model is asked and the user is told why", async (
     () => ({ text: answer }),
     () => ({}),
   );
-  const options = { models: models.settings, limiter: limiter(), recordings: {} };
+  const options = { models: models.settings, limiter: limiter() };
 
   const typed = await run("top_management", free, options);
   expect(attempts(typed)).toEqual(["rules"]);
@@ -191,17 +174,6 @@ test.each([
   const chunks = await run("top_management", free, { models: gemini(), limiter: limiter() });
   expect(attempts(chunks)).toEqual(["rules"]);
   expect(textOf(chunks)).toContain(explanation);
-});
-
-test("recorded answers are free and never blocked", async () => {
-  const { limiter, set, spend, usage } = counters();
-  set("daily_question_limit", 0);
-  spend(1);
-  const options = { models: gemini(), limiter: limiter(), recordings };
-  const chunks = await run("top_management", { questionId: "leads-vs-sales" }, options);
-  expect(attempts(chunks)).toEqual(["recorded"]);
-  expect(textOf(chunks)).toBe("Kayıtlı metin.");
-  expect(usage()).toHaveLength(1);
 });
 
 test("a disconnect stops the models, releases the run and starts no other answer", async () => {

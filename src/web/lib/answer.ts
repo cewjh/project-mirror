@@ -64,7 +64,7 @@ export const isComplete = (view: AnswerView) =>
   view.finished && view.textDone && view.text.trim() !== "";
 
 export type Section = { heading: string; markdown: string };
-export type Split = { lead: string; intro: string; sections: Section[]; leadReady: boolean };
+type Split = { lead: string; intro: string; sections: Section[]; leadReady: boolean };
 
 // A line that starts a heading, table, list, quote, or code block ends the first paragraph.
 const BLOCK_START = /^(#{1,6}(\s|$)|\||[-*+]\s|\d+[.)]\s|>|```)/;
@@ -101,7 +101,7 @@ export function splitAnswer(source: string, streaming: boolean): Split {
 /** Over this length the first paragraph uses the smaller size. */
 export const isLongLead = (lead: string) => lead.length > 220;
 
-export type Pair = { question: string; answer: string };
+type Pair = { question: string; answer: string };
 
 /** The last finished pairs of the open chat, in the limits the server accepts. */
 export const buildHistory = (pairs: readonly Pair[]): Pair[] =>
@@ -200,13 +200,8 @@ export function stepSummary(steps: readonly Step[]) {
     .join(", ");
 }
 
-export function sourceLabel({ mode, model, recordedAt }: Attempt) {
+export function sourceLabel({ mode, model }: Attempt) {
   if (mode === "rules") return "Kural tabanlı rapor";
   if (mode === "simulation") return "Kural tabanlı simülasyon";
-  const date = mode === "recorded" && recordedAt ? new Date(recordedAt) : null;
-  const day =
-    date && !Number.isNaN(date.getTime())
-      ? date.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })
-      : "";
-  return [mode === "live" ? "Canlı" : "Kayıtlı yanıt", model, day].filter(Boolean).join(" · ");
+  return ["Canlı", model].filter(Boolean).join(" · ");
 }

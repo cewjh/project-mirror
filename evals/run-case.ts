@@ -10,7 +10,7 @@ import { loadDatabases } from "../tests/helpers/databases.ts";
 import type { EvalCase } from "./cases.ts";
 import type { ModelCall, Trace } from "./trace.ts";
 
-export type Settings = {
+type Settings = {
   models: Models;
   thinking?: string;
   config: string;
@@ -133,15 +133,12 @@ export async function runCase(spec: EvalCase, settings: Settings): Promise<Trace
   };
   const options: Options = {
     models,
-    // No recordings: every case is answered live.
-    recordings: {},
     observe: (call) => trace.tools.push(call),
   };
   const request = askRequestSchema.parse({
     question: spec.question,
     questionId: spec.questionId,
     history: spec.history,
-    rerun: true,
   });
 
   const started = Date.now();

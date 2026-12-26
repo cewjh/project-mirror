@@ -8,7 +8,7 @@ import { createAgent, createExpert } from "./experts.ts";
 import { orchestratorPrompt } from "./prompts.ts";
 import type { Run } from "./run.ts";
 
-export function createOrchestrator(run: Run) {
+function createOrchestrator(run: Run) {
   const ask = createAskExpertTool(expertsFor(run.role), async (expert, question) => {
     const agent = createExpert(run, expert);
     const { text } = await agent.generate({ prompt: question, abortSignal: run.budget.signal });
@@ -26,7 +26,7 @@ export function createOrchestrator(run: Run) {
   return createAgent(run, "orchestrator", run.models.orchestrator, instructions, tools);
 }
 
-export type AnswerText = {
+type AnswerText = {
   start(id: string): void;
   delta(id: string, text: string): void;
   end(id: string): void;
@@ -36,7 +36,7 @@ export type AnswerText = {
 const SCREEN_TOOLS = ["show_chart", "report_hidden_data"];
 
 /** A step's text is held back this long, so a short remark before a tool call is never sent. */
-export const HOLDBACK_CHARACTERS = 200;
+const HOLDBACK_CHARACTERS = 200;
 
 /**
  * Runs the orchestrator and writes its answer while it arrives. Only the final text is the answer:

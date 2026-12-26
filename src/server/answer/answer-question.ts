@@ -18,7 +18,6 @@ import type { AppEnv } from "../session.ts";
 import type { RunnerCall } from "./answer-runner.ts";
 import { simulateBudgetAnswer } from "./budget-simulation.ts";
 import { type ReadyQuestionId, readyQuestionsFor } from "./ready-questions.ts";
-import { findRecorded, type Recording } from "./recorded.ts";
 import { type Databases, writeRuleReport } from "./rule-report.ts";
 import { addCounts, createRunSummary, type RunSummary } from "./run-summary.ts";
 
@@ -58,7 +57,6 @@ export type Options = {
    * rule report answers alone.
    */
   simulation?: { pauseMs: number };
-  recordings?: Record<string, unknown>;
   limits?: RunLimits;
   /** Joins the summary line with the trace. */
   runId?: string;
@@ -97,24 +95,10 @@ export function answerQuestion(
       const writer = run.watch(stream);
       try {
         writer.write({ type: "start" });
-        const recording = ready && findRecorded(ready.id, role, options.recordings);
-        if (recording && !request.rerun) {
-          replay(writer, recording);
-          summary.path = "recorded";
-        } else {
-          const live = await answerLive(role, request, ready, databases, writer, options, summary);
-          // A gone browser needs no fallback.
-          if (live !== "answered" && live !== "aborted") {
-            summary.path = await answerWithoutModel(
-              role,
-              ready,
-              recording,
-              live,
-              databases,
-              writer,
-              options,
-            );
-          }
+        const live = await answerLive(role, request, ready, databases, writer, options, summary);
+        // A gone browser needs no fallback.
+        if (live !== "answered" && live !== "aborted") {
+          summary.path = await answerWithoutModel(role, ready, live, databases, writer, options);
         }
         writer.write({ type: "finish" });
       } catch (error) {
@@ -141,41 +125,19 @@ function say(writer: Writer, id: string, text: string) {
   writer.write({ type: "text-end", id });
 }
 
-/** `prefix` keeps the ids of the recording apart from those of a failed live attempt. */
-function replay(writer: Writer, recording: Recording, note = "", prefix = "") {
-  const { model, recordedAt } = recording;
-  attempt(writer, { mode: "recorded", model, recordedAt });
-  for (const step of recording.steps) {
-    const id = prefix + step.id;
-    writer.write({ type: "data-step", id, data: { ...step, id } });
-  }
-  for (const evidence of recording.evidence) {
-    const id = prefix + evidence.id;
-    writer.write({ type: "data-evidence", id, data: { ...evidence, id } });
-  }
-  if (note) say(writer, "note", note);
-  say(writer, "answer", recording.text);
-}
-
 /**
- * The recorded answer for this role, else the simulation (budget question only, when turned on), the
- * rule-based report (with a short answer above it, when turned on), or an explanation.
+ * The simulation (budget question only, when turned on), the rule-based report (with a short answer
+ * above it, when turned on), or an explanation.
  */
 async function answerWithoutModel(
   role: Role,
   ready: Ready,
-  recording: Recording | undefined,
   outcome: Exclude<Outcome, "answered" | "aborted">,
   databases: Databases,
   writer: Writer,
   { simulation, signal }: Options,
 ): Promise<RunSummary["path"]> {
   const limit = outcome === "failed" || outcome === "no_model" ? undefined : LIMITS_HIT[outcome];
-  if (recording) {
-    const note = limit ? `_${limit.why} Kayıtlı yanıt gösteriliyor._\n\n` : "";
-    replay(writer, recording, note, "recorded-");
-    return "recorded";
-  }
   const note = (shown: string) => {
     if (limit) say(writer, "note", `_${limit.why} ${shown} gösteriliyor._\n\n`);
   };

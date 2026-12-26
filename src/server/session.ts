@@ -10,7 +10,7 @@ import { hiddenFrom, type Role } from "./access.ts";
 import { lockedQuestionsFor, readyQuestionsFor } from "./answer/ready-questions.ts";
 import { countLogin } from "./limits.ts";
 
-export type User = { id: string; name: string; role: Role };
+type User = { id: string; name: string; role: Role };
 type Session = { id: string; userId: string; expires: number };
 export type AppEnv = {
   Bindings: Env & {

@@ -3,8 +3,7 @@ export const MAX_ROWS = 200;
 /** The source tables hold only text and numbers. */
 type Cell = string | number | null;
 
-export type QueryResult =
-  { columns: string[]; rows: Cell[][]; truncated: boolean } | { error: string };
+type QueryResult = { columns: string[]; rows: Cell[][]; truncated: boolean } | { error: string };
 
 /**
  * Runs SQL written by an agent. Read-only because the text becomes a sub-query of one SELECT:

@@ -122,9 +122,9 @@ const financeSchema = z.object({
 });
 
 const FINANCE_JSON = "finans/finance.json";
-export const SOURCE_FILES = [...Object.keys(csvSchemas), FINANCE_JSON];
+const SOURCE_FILES = [...Object.keys(csvSchemas), FINANCE_JSON];
 
-export type SourceFiles = Record<string, string>;
+type SourceFiles = Record<string, string>;
 type Row = Record<string, string | number>;
 
 export function readSource(dir: string): SourceFiles {
@@ -133,7 +133,7 @@ export function readSource(dir: string): SourceFiles {
   );
 }
 
-export function parseCsv(content: string): string[][] {
+function parseCsv(content: string): string[][] {
   const lines = content.replace(/^\uFEFF/, "").split(/\r?\n/);
   return lines
     .filter((line) => line !== "")

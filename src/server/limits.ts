@@ -5,7 +5,7 @@ import { LOGIN_FAILURES_PER_DAY, STALE_RUN_MS } from "./config.ts";
 
 export type Refusal = "daily" | "busy";
 export type Usage = { costUsd: number };
-export type Reservation = { release(usage: Usage): Promise<void> };
+type Reservation = { release(usage: Usage): Promise<void> };
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 const setting = (key: string) => `(SELECT value FROM settings WHERE key = '${key}')`;

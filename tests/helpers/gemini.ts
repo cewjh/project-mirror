@@ -2,11 +2,11 @@
 import { vi } from "vitest";
 import type { Call } from "./model.ts";
 
-export type GeminiInput = {
+type GeminiInput = {
   systemInstruction?: { parts: { text: string }[] };
   contents: { role: string; parts: Record<string, unknown>[] }[];
 };
-export type GeminiTurn = { text?: string; calls?: Call[] };
+type GeminiTurn = { text?: string; calls?: Call[] };
 
 const HOST = "https://gemini.test/v1beta";
 export const GEMINI = { GEMINI_API_KEY: "test-key", GEMINI_BASE_URL: HOST };

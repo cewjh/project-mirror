@@ -36,7 +36,7 @@ export const text = (id: string, delta: string): Chunk[] => [
 
 export const attempt = (mode: string, model: string): Chunk => ({
   type: "data-attempt",
-  data: { mode, model, recordedAt: "2026-12-20T10:00:00Z" },
+  data: { mode, model },
 });
 
 export const step = (
@@ -110,7 +110,7 @@ export const charts: Chunk[] = [
   }),
 ];
 
-export const ANSWER = `Hayır. Bütçeyi artırmayın, önce gelen lead'leri satışa çevirin.
+const ANSWER = `Hayır. Bütçeyi artırmayın, önce gelen lead'leri satışa çevirin.
 
 Eylül'den Kasım'a lead yarı yarıya arttı, satış yerinde saydı. Ayrıntı için [bağlantı](https://example.com) ![resim](https://example.com/x.png)
 

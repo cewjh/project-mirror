@@ -120,7 +120,7 @@ function evaluate(tokens: Token[]): number {
   return at === tokens.length ? value : Number.NaN;
 }
 
-export type Operation = { text: string; computed: number; shown: Mention; correct: boolean };
+type Operation = { text: string; computed: number; shown: Mention; correct: boolean };
 
 /** Kinds of tokens a calculation consists of. */
 const PARTS: Token["kind"][] = ["number", "op", "paren", "unit"];

@@ -239,29 +239,6 @@ test("data that the user may not see is named right below the headline", async (
   );
 });
 
-test("recorded answer can be asked again live", async ({ page }) => {
-  await mockSession(page);
-  const bodies: { rerun?: boolean; history?: unknown[] }[] = [];
-  await page.route("**/api/ask", (route) => {
-    bodies.push(route.request().postDataJSON());
-    return route.fulfill(
-      sse([
-        attempt("recorded", "kayit-modeli"),
-        ...text("answer", "Kayıtlı cevap."),
-        { type: "finish" },
-      ]),
-    );
-  });
-  await page.goto("/");
-  await ask(page, BUDGET);
-  await expect(page.locator(".source b")).toHaveText(
-    "Kayıtlı yanıt · kayit-modeli · 20 Aralık 2026",
-  );
-  await page.getByRole("button", { name: "Canlı olarak yeniden sor" }).click();
-  await expect.poll(() => bodies.length).toBe(2);
-  expect(bodies[1]).toMatchObject({ rerun: true, history: [] });
-});
-
 for (const [mode, label] of [
   ["simulation", "Kural tabanlı simülasyon"],
   ["rules", "Kural tabanlı rapor"],
