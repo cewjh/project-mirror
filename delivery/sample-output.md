@@ -33,6 +33,12 @@ Her kaynak açılıp incelenebiliyor. Örneğin nakit hesabının dayandığı s
 
 <img src="images/live-query.png" width="680" alt="Nakit hesabının sorgusu ve dönen satırlar">
 
+### Devam sorusu
+
+Yönetici aynı sohbette kendi sorusunu yazarak devam edebiliyor. Başka bir canlı sohbette sorulan bu soruda sistem, Hızlı Form'u ve geç dönüşü olası nedenler olarak öne çıkardı. [Kendi analizimdeki](case-study.md#11-asıl-karar-nedir) şüpheye veriden kendisi ulaştı ve bunun kanıtlanmadığını da belirtti.
+
+<img src="images/live-follow-up.png" width="680" alt="Niteliksiz lead'lerin nedenini soran devam sorusu ve canlı cevabın başı">
+
 ## 2. Anahtarsız cevap
 
 Aynı uzmanlar ve araçlar önceden yazılmış bir sırayla çalışıyor. Böylece projeyi API anahtarı olmadan deneyen kişi de gerekçeli bir cevap görüyor. Sayfanın devamında hesapların tamamı ve kaynaklar (9 sorgu, 5 belge) yer alıyor.
