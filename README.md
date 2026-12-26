@@ -4,6 +4,12 @@ A multi-agent decision-support system for company data. A manager asks a questio
 
 It was built for a case study about a fictional education technology company. All data is synthetic. The screen and the answers are in Turkish.
 
+- **Live demo:** https://project-mirror.cewjh-i.workers.dev (needs an access code)
+- **Case study answers (Turkish):** [delivery/case-study.md](delivery/case-study.md)
+- **Sample output (Turkish):** [delivery/sample-output.md](delivery/sample-output.md)
+
+<img src="delivery/images/live-answer.png" width="480" alt="Live answer to the question whether to raise the marketing budget by 30%: a recommendation, a threshold check, a cash chart, and two conflicting sales figures">
+
 ## What you can ask
 
 Any question that the data of the six departments can answer. Some examples:
@@ -51,7 +57,7 @@ What the design ensures:
 - **Old or incomplete data is flagged.** Tool results carry notes about it, for the agents and for the reader.
 - **Agents are evaluated.** The evals score tool choice, figures, honesty, and access on 20 cases.
 
-Built with TypeScript, the Vercel AI SDK, Gemini, Hono, React, and Cloudflare Workers with D1.
+Built with TypeScript, the Vercel AI SDK, Gemini, Hono, React, and Cloudflare Workers with D1. In the live demo the orchestrator runs on Gemini Helium and the experts on Gemini 3.5 Flash-Lite. A local run uses Flash-Lite for all agents, so its answers can be less thorough.
 
 ## Run it locally
 
@@ -111,6 +117,7 @@ The ready question about cash is locked for a department employee. A free questi
 | `src/server/answer/` | Question flow, ready questions, answers without a model |
 | `src/web/` | React screen |
 | `data/source/` | The supplied company data |
+| `delivery/` | The case study answers, design reasons, and sample output, in Turkish |
 | `evals/`, `tests/`, `e2e/` | Agent evaluations, code tests, browser tests |
 
 ### Using other data
