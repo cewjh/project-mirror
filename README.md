@@ -8,7 +8,7 @@ It was built for a case study about a fictional education technology company. Al
 - **Case study answers (Turkish):** [delivery/case-study.md](delivery/case-study.md)
 - **Sample output (Turkish):** [delivery/sample-output.md](delivery/sample-output.md)
 
-<img src="delivery/images/live-answer.png" width="480" alt="Live answer to the question whether to raise the marketing budget by 30%: a recommendation, a threshold check, a cash chart, and two conflicting sales figures">
+<img src="delivery/images/live-answer.png" width="480" alt="Live answer to the question whether to raise the marketing budget by 30%: a recommendation, a cash threshold check, and a chart of the contribution after marketing in three cases">
 
 ## What you can ask
 

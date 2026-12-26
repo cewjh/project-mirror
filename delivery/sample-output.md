@@ -8,30 +8,30 @@ Aynı soruya sistemin verdiği iki cevap var. Asıl örnek ilki; ikincisi, API a
 | | 1. Canlı cevap | 2. Anahtarsız cevap |
 |---|---|---|
 | Kim yazıyor? | Yapay zeka agent'ları | Önceden yazılmış kurallar, yapay zeka yok |
-| Öneri | %30 artırmayın, bütçeyi en fazla sabit tutun | %30 artırmayın, Hızlı Form harcamasını yarıya indirin |
+| Öneri | %30 artırmayın; sabit bütçe bile katkı eşiğini kıl payı kaçırıyor | %30 artırmayın, Hızlı Form harcamasını yarıya indirin |
 | Neye dayanıyor? | Agent'ların o anda seçtiği sorgu ve belgelere | [Kendi analizimin](case-study.md#11-asıl-karar-nedir) kurallarına ve o anda veriden hesaplanan rakamlara |
 
 ## 1. Canlı cevap
 
-26 Aralık 2026'da canlı demodan alındı, yaklaşık 25 saniyede tamamlandı. Orchestrator (ekranda "Koordinatör") satış, pazarlama, finans ve operasyon uzmanlarına sordu.
+26 Aralık 2026'da canlı demodan alındı, yaklaşık 26 saniyede tamamlandı. Orchestrator (ekranda "Koordinatör") altı departman uzmanının hepsine sordu. Daha dar bir soruda yalnızca ilgili uzmanlara soruyor.
 
 ### Öneri ve grafikler
 
-![Canlı cevabın önerisi, katkı eşiği, nakit grafiği ve çelişen satış rakamları](images/live-answer.png)
+<img src="images/live-answer.png" width="680" alt="Canlı cevabın önerisi, nakit eşiği ve üç durumda pazarlama sonrası katkı oranı">
 
 ### Gerekçe, karşı görüş ve bilinmeyenler
 
-![Canlı cevabın gerekçesi, karşı görüşü, bilinmeyenleri ve karar sahipleri](images/live-reasoning.png)
+<img src="images/live-reasoning.png" width="680" alt="Canlı cevabın gerekçesi, karşı görüşü, bilinmeyenleri ve karar sahipleri">
 
 ### Kullandığı kaynaklar
 
-11 sorgu ve 4 belge, onları kullanan uzmana göre listeleniyor:
+14 sorgu ve 5 belge, onları kullanan uzmana göre listeleniyor:
 
-![Canlı cevabın kaynak listesi](images/live-sources.png)
+<img src="images/live-sources.png" width="680" alt="Canlı cevabın kaynak listesi">
 
 Her kaynak açılıp incelenebiliyor. Örneğin nakit hesabının dayandığı sorgu ve sonucu:
 
-![Nakit hesabının sorgusu ve dönen satırlar](images/live-query.png)
+<img src="images/live-query.png" width="680" alt="Nakit hesabının sorgusu ve dönen satırlar">
 
 ## 2. Anahtarsız cevap
 
