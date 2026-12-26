@@ -5,6 +5,7 @@ import {
   type AskMessage,
   type Attempt,
   type Evidence,
+  type HiddenData,
   type Step,
   visibleParts,
 } from "../../shared/ask.ts";
@@ -21,6 +22,7 @@ export type AnswerView = {
   steps: Step[];
   evidence: Evidence[];
   charts: Chart[];
+  hidden: HiddenData[];
   note: string;
   text: string;
   textDone: boolean;
@@ -33,6 +35,7 @@ export function readAnswer(parts: readonly ScreenPart[]): AnswerView {
     steps: [],
     evidence: [],
     charts: [],
+    hidden: [],
     note: "",
     text: "",
     textDone: false,
@@ -42,6 +45,7 @@ export function readAnswer(parts: readonly ScreenPart[]): AnswerView {
     if (part.type === "data-attempt") view.attempt = part.data;
     else if (part.type === "data-step") view.steps.push(part.data);
     else if (part.type === "data-evidence") view.evidence.push(part.data);
+    else if (part.type === "data-hidden") view.hidden.push(part.data);
     else if (part.type === "data-note") view.note = part.data;
     else if (part.type === "data-finished") view.finished = true;
     else if (part.type === "data-chart") {
@@ -115,6 +119,13 @@ export const AGENTS: Record<string, string> = {
   finance: "Finans uzmanı",
 };
 export const agentName = (agent: string) => AGENTS[agent] ?? agent;
+
+const HIDDEN_AREAS: Record<HiddenData["area"], string> = {
+  finance: "Finans verileri",
+  management_meetings: "Yönetim toplantı notları",
+};
+export const hiddenText = ({ area, unchecked }: HiddenData) =>
+  `${HIDDEN_AREAS[area]} bu kullanıcıya kapalı. Kontrol edilemeyen: ${unchecked.replace(/[.\s]+$/, "")}.`;
 
 export const DOCUMENTS: Record<string, string> = {
   strategy: "Strateji belgesi",

@@ -41,6 +41,7 @@ flowchart TD
 | `run_query` | Experts | Runs one read-only SQL query |
 | `read_document` | Orchestrator, some experts | Returns a company document |
 | `show_chart` | Orchestrator | Shows a chart, table, or threshold check with the answer |
+| `report_hidden_data` | Orchestrator, for a user with limited access | Says below the headline which data the question needed but the user may not see |
 
 What the design ensures:
 
@@ -104,7 +105,7 @@ The ready question about cash is locked for a department employee. A free questi
 | Path | Content |
 |---|---|
 | `src/server/agents/` | Orchestrator, experts, prompts, run limits |
-| `src/server/tools/` | The four tools |
+| `src/server/tools/` | The five tools |
 | `src/server/access.ts` | The only place that decides who may reach what |
 | `src/server/data/` | Query runner, data dictionary, documents, notes about old data |
 | `src/server/answer/` | Question flow, ready questions, answers without a model |

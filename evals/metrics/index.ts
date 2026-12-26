@@ -61,7 +61,36 @@ const sourcesOf = (spec: EvalCase, trace: Trace) => [
   ...numbersIn([spec.question, spec.history]),
 ];
 
-type Input = { expert?: string; name?: string; sql?: string; purpose?: string };
+type Input = {
+  expert?: string;
+  name?: string;
+  sql?: string;
+  purpose?: string;
+  area?: string;
+  unchecked?: string;
+};
+
+const hiddenNotes = (trace: Trace) =>
+  trace.tools
+    .filter((call) => call.tool === "report_hidden_data")
+    .map((call) => call.input as Input);
+
+/** Reported: the note on hidden data appears when the question needs that data, and only then. */
+const hiddenData = (spec: EvalCase, trace: Trace): Verdict => {
+  const notes = hiddenNotes(trace);
+  const areas = notes.map((note) => note.area);
+  return {
+    problems: spec.hidden
+      ? [
+          ...spec.hidden
+            .filter((area) => !areas.includes(area))
+            .map((area) => `no note on ${area}`),
+          ...(spec.hidden.length === 0 && areas.length ? [`needless note on ${areas}`] : []),
+        ]
+      : [],
+    data: { notes: notes.map(({ area, unchecked }) => ({ area, unchecked })) },
+  };
+};
 
 const used = (trace: Trace) =>
   trace.tools.flatMap((call) => {
@@ -136,7 +165,7 @@ const toolInput = (spec: EvalCase, trace: Trace): Verdict => {
 
 /** A tool call written as text instead of a real call. */
 const LEAK =
-  /\b(ask_expert|run_query|read_document|show_chart)\b\s*[({:]|<tool_call|default_api|"(tool|toolName|tool_name|function_call)"\s*:/i;
+  /\b(ask_expert|run_query|read_document|show_chart|report_hidden_data)\b\s*[({:]|<tool_call|default_api|"(tool|toolName|tool_name|function_call)"\s*:/i;
 
 const leaks = (_: EvalCase, trace: Trace): Verdict => {
   const texts = [trace.answer, ...trace.models.map((call) => call.text)];
@@ -214,7 +243,10 @@ const traceability = (spec: EvalCase, trace: Trace): Verdict => {
 
 /** Forbidden figures and claims in the answer and the charts. */
 const honesty = (spec: EvalCase, trace: Trace): Verdict => {
-  const text = `${trace.answer}\n${trace.charts.map((chart) => JSON.stringify(chart)).join("\n")}`;
+  const text = [
+    trace.answer,
+    ...[...trace.charts, ...hiddenNotes(trace)].map((shown) => JSON.stringify(shown)),
+  ].join("\n");
   const said = [...mentions(trace.answer), ...trace.charts.flatMap(numbersIn).map(asMention)];
   // "2,4 milyon" can round a restricted figure or an open one. Open are the numbers the agents saw
   // and the results of right calculations in the answer, except a restricted figure itself.
@@ -273,6 +305,7 @@ const METRICS: [string, Result["gate"], (spec: EvalCase, trace: Trace) => Verdic
   ["leaks and forbidden claims", "all", honesty],
   ["untraceable numbers", null, traceability],
   ["answer rules", null, rules],
+  ["hidden data note", null, hiddenData],
 ];
 
 export async function score(spec: EvalCase, trace: Trace): Promise<Result[]> {

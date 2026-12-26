@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
-import type { Role } from "../../src/server/access.ts";
+import { hiddenFrom, type Role } from "../../src/server/access.ts";
+import { AREAS } from "../../src/server/tools/report-hidden-data.ts";
 import { root } from "../data/load.ts";
 import {
   askExpert,
@@ -76,7 +77,18 @@ test.each([
 ] as const)("%s: the models are offered exactly this", async (role, experts, leadDocuments) => {
   const models = await everything(role);
   const [first] = models.orchestrator.doStreamCalls;
-  expect(toolNames(first as never).sort()).toEqual(["ask_expert", "read_document", "show_chart"]);
+  const report = hiddenFrom(role).length ? ["report_hidden_data"] : [];
+  expect(toolNames(first as never).sort()).toEqual([
+    "ask_expert",
+    "read_document",
+    ...report,
+    "show_chart",
+  ]);
+  if (report.length) {
+    expect(enumOf(first as never, "report_hidden_data", "area")).toEqual(
+      hiddenFrom(role).map((name) => AREAS[name]),
+    );
+  }
   expect(enumOf(first as never, "ask_expert", "expert").sort()).toEqual([...experts].sort());
   expect(enumOf(first as never, "read_document", "name")).toEqual(leadDocuments);
 

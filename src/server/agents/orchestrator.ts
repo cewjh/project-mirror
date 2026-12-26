@@ -1,7 +1,8 @@
 import type { ModelMessage, ToolSet } from "ai";
-import { expertsFor } from "../access.ts";
+import { expertsFor, hiddenFrom } from "../access.ts";
 import { createAskExpertTool } from "../tools/ask-expert.ts";
 import { createReadDocumentTool } from "../tools/read-document.ts";
+import { createReportHiddenDataTool } from "../tools/report-hidden-data.ts";
 import { createShowChartTool } from "../tools/show-chart.ts";
 import { createAgent, createExpert } from "./experts.ts";
 import { orchestratorPrompt } from "./prompts.ts";
@@ -19,6 +20,8 @@ export function createOrchestrator(run: Run) {
   };
   const document = createReadDocumentTool(run.role, "orchestrator");
   if (document) tools.read_document = document;
+  const report = createReportHiddenDataTool(hiddenFrom(run.role), (note) => run.parts.hidden(note));
+  if (report) tools.report_hidden_data = report;
   const instructions = orchestratorPrompt(run.role);
   return createAgent(run, "orchestrator", run.models.orchestrator, instructions, tools);
 }
@@ -28,6 +31,9 @@ export type AnswerText = {
   delta(id: string, text: string): void;
   end(id: string): void;
 };
+
+/** Tools that only add to the screen, so an answer written before them stays the answer. */
+const SCREEN_TOOLS = ["show_chart", "report_hidden_data"];
 
 /** A step's text is held back this long, so a short remark before a tool call is never sent. */
 export const HOLDBACK_CHARACTERS = 200;
@@ -52,7 +58,7 @@ export async function streamAnswer(
   let text = ""; // text of the current step
   let openId: string | null = null;
   let tools: string[] = []; // tool calls of the current step
-  let beforeChart = ""; // text of a step that only drew charts
+  let beforeChart = ""; // text of a step that only drew charts or notes
   let finished = false;
 
   const send = (delta: string) => {
@@ -92,7 +98,7 @@ export async function streamAnswer(
         finished = text.trim() !== "" && !["error", "content-filter"].includes(part.finishReason);
       } else {
         // A model may write the answer and then draw: kept in case nothing else follows.
-        const onlyCharts = tools.every((name) => name === "show_chart");
+        const onlyCharts = tools.every((name) => SCREEN_TOOLS.includes(name));
         beforeChart = onlyCharts && text.trim() ? text : "";
       }
       close();

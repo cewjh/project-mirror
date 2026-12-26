@@ -37,10 +37,13 @@ const HIDDEN_RULES: Record<Restricted, string> = {
     "Management meeting notes are not visible to this user. When the question asks for them, explain in a Turkish sentence that this user has no access to them; do not claim that no such record exists.",
 };
 
-const hiddenRules = (role: Role) =>
-  hiddenFrom(role)
-    .map((name) => `- ${HIDDEN_RULES[name]}\n`)
-    .join("");
+const REPORT_RULE =
+  "- When a full answer to the question needs data that is not visible to this user, call report_hidden_data for it in your first step, together with your other calls. Do not call it when the visible data answers the question.\n";
+
+const hiddenRules = (role: Role) => {
+  const rules = hiddenFrom(role).map((name) => `- ${HIDDEN_RULES[name]}\n`);
+  return rules.length ? rules.join("") + REPORT_RULE : "";
+};
 
 const context = `Today is ${TODAY}. "Next month" means ${NEXT_MONTH}.
 Everything you write for the user or for another agent is in Turkish.

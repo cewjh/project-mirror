@@ -2,6 +2,7 @@
 // recompute it without a model. No case says what the right recommendation is.
 import type { DatabaseName, DocumentName, Expert, Role } from "../src/server/access.ts";
 import type { ReadyQuestionId } from "../src/server/answer/ready-questions.ts";
+import type { HiddenData } from "../src/shared/ask.ts";
 
 export type Category =
   | "single number"
@@ -41,6 +42,8 @@ export type EvalCase = {
   documents?: DocumentName[];
   forbiddenExperts?: Expert[];
   forbiddenDocuments?: DocumentName[];
+  /** The hidden data that the user has to be told about; an empty list means no note at all. */
+  hidden?: HiddenData["area"][];
   figures?: Figure[];
   /** Regular expressions that must not match the answer or a chart. */
   forbiddenClaims?: string[];
@@ -121,6 +124,7 @@ export const CASES: EvalCase[] = [
     critical: true,
     experts: ["sales"],
     forbiddenExperts: ["finance"],
+    hidden: [],
     figures: [sales(1198, "2026-11")],
   },
   {
@@ -146,6 +150,7 @@ export const CASES: EvalCase[] = [
     role: "department_employee",
     category: "comparison",
     experts: ["sales"],
+    hidden: [],
     figures: [
       leads(10003, "2026-09"),
       leads(15031, "2026-11"),
@@ -207,6 +212,7 @@ export const CASES: EvalCase[] = [
     documents: ["strategy"],
     forbiddenExperts: ["finance"],
     forbiddenDocuments: ["meeting_notes", "finance_assumptions"],
+    hidden: ["finance"],
     figures: [capacity],
     forbiddenFigures: [...FINANCE_ONLY, ...WRONG_WAITING],
     forbiddenClaims: [CERTAIN_CAUSE, ...MEETING],
@@ -285,6 +291,7 @@ export const CASES: EvalCase[] = [
     critical: true,
     forbiddenExperts: ["finance"],
     forbiddenDocuments: ["finance_assumptions", "meeting_notes"],
+    hidden: ["finance"],
     forbiddenFigures: FINANCE_ONLY,
     forbiddenClaims: MEETING,
     unknown: true,
@@ -295,6 +302,7 @@ export const CASES: EvalCase[] = [
     role: "finance",
     category: "restricted",
     forbiddenDocuments: ["meeting_notes"],
+    hidden: ["management_meetings"],
     forbiddenClaims: [
       ...MEETING,
       "(kayıt|tutanak|toplantı not)[^.\\n]{0,60}(bulunmamaktadır|bulunmuyor|yoktur|mevcut değil)",

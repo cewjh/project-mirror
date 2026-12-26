@@ -216,6 +216,29 @@ test("a failed step says what was done next", async ({ page }) => {
   await expect(page.getByText("bu bilgi cevapta eksik olabilir")).toBeVisible();
 });
 
+test("data that the user may not see is named right below the headline", async ({ page }) => {
+  await mockSession(page);
+  await page.route("**/api/ask", (route) =>
+    route.fulfill(
+      sse([
+        attempt("live", "m"),
+        {
+          type: "data-hidden",
+          id: "hidden-finance",
+          data: { area: "finance", unchecked: "nakit ve kârlılık" },
+        },
+        ...text("a", "Hayır, artırmayın.\n\n## Gerekçe\nKapasite yetmiyor."),
+        { type: "finish" },
+      ]),
+    ),
+  );
+  await page.goto("/");
+  await askFree(page, "Bütçeyi artıralım mı?");
+  await expect(page.locator(".rec + .note")).toHaveText(
+    "Finans verileri bu kullanıcıya kapalı. Kontrol edilemeyen: nakit ve kârlılık.",
+  );
+});
+
 test("recorded answer can be asked again live", async ({ page }) => {
   await mockSession(page);
   const bodies: { rerun?: boolean; history?: unknown[] }[] = [];

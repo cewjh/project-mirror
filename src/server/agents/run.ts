@@ -1,6 +1,6 @@
 // What the agents of one question share, and the live parts their tool calls write.
 import type { ToolSet, UIMessageStreamWriter } from "ai";
-import type { AskMessage, Evidence, Step } from "../../shared/ask.ts";
+import type { AskMessage, Evidence, HiddenData, Step } from "../../shared/ask.ts";
 import type { Chart } from "../../shared/chart.ts";
 import type { DatabaseName, Role } from "../access.ts";
 import { notesForReader } from "../data/freshness-notes.ts";
@@ -66,6 +66,10 @@ export function createParts(write: (part: DataPart) => void, prefix = "") {
     chart(data: Chart) {
       const id = `chart-${++count}`;
       this.write({ type: "data-chart", id, data });
+    },
+    /** One note for each area: a repeated call replaces the earlier one. */
+    hidden(data: HiddenData) {
+      this.write({ type: "data-hidden", id: `hidden-${data.area}`, data });
     },
   };
 }

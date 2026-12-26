@@ -54,10 +54,12 @@ export type AskRequest = z.infer<typeof askRequestSchema>;
 export type Attempt = z.infer<typeof attemptSchema>;
 export type Step = z.infer<typeof stepSchema>;
 export type Evidence = z.infer<typeof evidenceSchema>;
+/** `data-hidden`: data the question needed but this user may not see. */
+export type HiddenData = { area: "finance" | "management_meetings"; unchecked: string };
 /** `data-chart` carries one block of chart.ts. */
 export type AskMessage = UIMessage<
   never,
-  { attempt: Attempt; step: Step; evidence: Evidence; chart: Chart }
+  { attempt: Attempt; step: Step; evidence: Evidence; chart: Chart; hidden: HiddenData }
 >;
 
 /**

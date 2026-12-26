@@ -2,6 +2,7 @@ import { ChartBlock } from "./charts/ChartBlock.tsx";
 import { EvidenceList } from "./Evidence.tsx";
 import {
   type AnswerView,
+  hiddenText,
   isLongLead,
   type Section,
   sourceLabel,
@@ -93,6 +94,11 @@ export function Answer({ view, state, unanswered, onRerun, onRetry }: Props) {
               <Markdown>{lead}</Markdown>
             </div>
           )}
+          {view.hidden.map((note) => (
+            <p key={note.area} className="note small">
+              {hiddenText(note)}
+            </p>
+          ))}
           {view.attempt && (
             <div className="source small">
               <p>

@@ -298,6 +298,27 @@ test("a valid chart is streamed", async () => {
   expect(textOf(chunks)).toBe(FINAL);
 });
 
+test("a note on hidden data is streamed, only for an area that is hidden from the role", async () => {
+  const report = (area: string): ReturnType<typeof askExpert> => [
+    "report_hidden_data",
+    { area, unchecked: "kârlılık", purpose: "Eksik veriyi bildiriyor" },
+  ];
+  const notes = async (role: "finance" | "department_employee" | "top_management") => {
+    const models = mockModels(
+      once([report("finance"), report("management_meetings")]),
+      salesExpert,
+    );
+    const chunks = await run(role, {}, { models: models.settings });
+    expect(textOf(chunks)).toBe(FINAL);
+    return ofType(chunks, "data-hidden").map((c) => c.data);
+  };
+  const finance = { area: "finance", unchecked: "kârlılık" };
+  const meeting = { area: "management_meetings", unchecked: "kârlılık" };
+  expect(await notes("department_employee")).toEqual([finance, meeting]);
+  expect(await notes("finance")).toEqual([meeting]);
+  expect(await notes("top_management")).toEqual([]);
+});
+
 test("an invalid chart returns an error to the agent and the answer continues", async () => {
   const models = mockModels(once([draw({ type: "pie", title: "x" })]), salesExpert);
   const chunks = await run("finance", {}, { models: models.settings });
