@@ -24,8 +24,9 @@ Yönetim bütçeyi %30 artırıp artırmayacağını soruyor. Asıl karar ise **
 | Pazarlama sonrası katkı (hedef en az %10) | %18,4 | %9,75 |
 | Satış ekibinin doluluğu | %63 | %95 |
 | 4 saat içinde ilk yanıt (hedef %90) | %91,7 | %70,6 |
+| Sosyal medyadan gelen yeni müşterilerde ilk 7 günde ders tamamlama | %66 | %52 (1-23 Kasım) |
 
-Lead %50 arttı, satış artmadı. Ucuz ama çoğu niteliksiz lead'ler satış ekibini dolduruyor; bu yüzden iyi lead'ler de muhtemelen geç aranıp kaçıyor. Fiyat ve rakip kaynaklı kayıplar da sürüyor. Bu zincir düzelmeden eklenecek para sorunu büyütebilir.
+Lead %50 arttı, satış artmadı. Ucuz ama çoğu niteliksiz lead'ler satış ekibini dolduruyor; bu yüzden iyi lead'ler de muhtemelen geç aranıp kaçıyor. Fiyat ve rakip kaynaklı kayıplar da sürüyor. Bu zincir düzelmeden eklenecek para sorunu büyütebilir. Sosyal medyadan gelip satın alanlar da ilk hafta daha az ders tamamlıyor; diğer kanallarda belirgin bir düşüş yok. Bunun nedeni henüz araştırılmadı.
 
 **Ön görüşüm: bütçeyi artırmak yerine yeniden planlamak.**
 
@@ -162,7 +163,13 @@ Orchestrator görüşleri oylamıyor; şirketin yazılı kurallarıyla (katkı e
 | Finans | ✅ | ✅ | ❌ |
 | Departman çalışanı | ✅ | ❌ | ❌ |
 
-Yetkiyi prompt değil kod uyguluyor. Rol sunucudan okunuyor, izin verilmeyen veri modele hiç gitmiyor; model görmediği bilgiyi sızdıramaz. Kapalı bir veri soruyu etkiliyorsa sistem bunu cevabın başında söylüyor. Denetim üç yerden yapılıyor:
+Yetkiyi prompt değil kod uyguluyor. Rol sunucudan okunuyor, izin verilmeyen veri modele hiç gitmiyor; model görmediği bilgiyi sızdıramaz. Kapalı bir veri soruyu etkiliyorsa sistem bunu cevabın başında söylüyor.
+
+Bordro ayrıntısını (FIN-02) sisteme hiç yüklemedim. Bu karar için gerekmiyor; en güvenli yol, hassas verinin sistemde bulunmaması.
+
+Demoda üç yetki de denenebilsin diye kullanıcı ekrandan seçiliyor. Gerçek kullanımda rol, şirket girişindeki çalışan hesabından gelir.
+
+Denetim üç yerden yapılıyor:
 
 - **Testler:** Her kod değişikliğinde yetki, sahte oturum ve soruya gizlenmiş talimat denemeleri otomatik çalışıyor. Testler geçmeden yayın yapılmıyor.
 - **Günlük:** Her soru için rol, çalışan uzmanlar, kullanılan araçlar, hata ve maliyet kaydediliyor.
@@ -237,10 +244,16 @@ Yönetici hazır sorulardan birini seçiyor veya kendi sorusunu yazıyor. Agent'
 
 ### 4.1 Sistem hangi durumlarda yanlış sonuç verebilir?
 
-Sistem bir yapay zeka modeline dayandığı için hata yapabilir; bu ihtimal modelin gücüne ve verinin kalitesine göre değişir. Hata iki şekilde görülebilir:
+| Durum | Ne olabilir? | Nasıl fark edilir? |
+|---|---|---|
+| İlgili uzmana sorulmazsa | Cevap bir departmanın görüşünü atlar. Testte küçük modelde bir kez oldu | Çalışan uzmanlar ve adımlar ekranda görünüyor |
+| Veri eski veya eksikse | Sistem yalnızca yüklenen veriyi bilir, sonrasında değişeni göremez | Eskidiği bilinen bilgi uyarıyla işaretleniyor, eksikler "Bilinmeyenler"de yazıyor |
+| Lead'ler henüz sonuçlanmadıysa | Kasım sonunda 2.594 kişiyle görüşme sürüyor; Kasım'ın dönüşümü olduğundan düşük görünebilir | Cevap bu kişileri satış saymıyor, belirsiz olarak gösteriyor |
+| Aralık, Kasım'dan farklı geçerse | Hesaplar gelirin ve lead maliyetinin aynı kalacağını varsayıyor | Varsayımlar gerçekleşen rakamlarla karşılaştırılmalı |
+| İki gelişme aynı anda olduysa | Model aralarında kanıtlanmamış bir neden-sonuç ilişkisi kurabilir | Nedenler olasılık olarak yazılıyor, gerekçe ve kaynak gösteriliyor |
+| Rakam eşiğe çok yakınsa | Küçük bir toplama hatası sonucu değiştirebilir: sabit bütçede katkı %9,86, eşik %10 | Ağır hesabı veritabanı yapıyor, sorgular ve işlemler cevapta açılıp kontrol edilebiliyor |
 
-- **Yorum hatası.** Model soruyu yanlış anlayabilir veya iki gelişme arasında olmayan bir neden-sonuç ilişkisi kurabilir. Öneriyi değiştirebileceği için asıl dikkat edilmesi gereken budur. Bu yüzden cevap gerekçesini ve kaynaklarını gösterir, kararı yönetici verir.
-- **Ara toplamlarda küçük sapmalar.** Ağır hesapları veritabanı yaptığı için bunlar sınırlı kalır. Sistemin amacı muhasebe kesinliğinde hesap değil, şirketin durumunu değerlendirip öneri sunmak olduğundan, kararı değiştirmeyen farklar kabul edilebilir.
+Öneriyi değiştirebileceği için en çok yorum hatasına dikkat edilmeli. Bu yüzden kararı sistem değil, gerekçeyi ve kaynakları gören yönetici veriyor.
 
 ### 4.2 Şirkete gerçekten fayda sağladığını nasıl ölçerim?
 
@@ -286,7 +299,17 @@ Yalnızca %30 sorusu sorulacak olsaydı sabit bir hesap tablosu yeterdi: daha uc
 **Çözümün sınırları**
 
 - Canlıdaki düzen 20 soruluk testi bir kez, eksiksiz geçti. Model her çalışmada biraz farklı davranabildiği için gerçek kullanımda test düzenli tekrarlanmalı.
+- Talimatları aynı 20 soruya bakarak düzelttim. Bu yüzden 20 / 20, yeni sorularda aynı başarıyı garanti etmez.
 - Veri sabit bir paket: Haziran-Kasım 2026. Yeni veri geldiğinde yeniden yüklenmesi gerekiyor.
+- Serbest sorular için API anahtarı gerekiyor. Anahtarsız yalnızca hazır sorular cevaplanıyor.
+
+**Eksik kalanlar ve nasıl tamamlarım?**
+
+| Eksik | Nasıl tamamlarım? |
+|---|---|
+| Şirket girişi ve gerçek çalışan yetkisi | Rolü şirket hesabından okurum (4.4, 1. ay) |
+| Canlı veri bağlantısı | CRM, reklam ve finans sistemlerini bağlarım (4.4, 1. ay) |
+| Hiç görülmemiş sorularla test | Yöneticilerin gerçek sorularından ayrı bir test grubu oluşturur, talimatları düzeltirken bu gruba bakmam |
 
 **Geliştirme önerileri:** 4.4 bölümünde.
 
