@@ -119,6 +119,7 @@ test("login: wrong code, too many attempts, then success", async ({ page }) => {
   });
   // The dev server hands out the cookie on the first real request.
   await page.goto("/");
+  await expect(page.getByText("hataları inceleyebilmek için kaydedilir")).toBeVisible();
   const code = page.getByLabel("Erişim kodu");
   await code.fill("yanlis");
   await page.getByRole("button", { name: "Gir" }).click();

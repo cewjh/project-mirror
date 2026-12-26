@@ -72,4 +72,4 @@ After that, a push to `main` deploys code changes once the checks pass. This nee
 
 ## Limits
 
-This is a prototype. The model can misread a figure or overstate a cause, so every answer lists the queries and documents behind it. The live demo sits behind an access code and has daily limits on questions and cost.
+This is a prototype. The model can misread a figure or overstate a cause, so every answer lists the queries and documents behind it. The live demo sits behind an access code and has daily limits on questions and cost. It records questions, answers, and queries for seven days to find errors.

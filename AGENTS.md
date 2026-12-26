@@ -30,7 +30,7 @@ Project Mirror is a small decision-support agent for a case study. It answers ma
 - **Never feed `docs/case-study-cevaplari.md` or `docs/calisma-notlari.md` to the application or its evals.** They contain the expected answers and restricted information. One exception, approved by the owner: their reasoning may be written as rules in `src/server/answer/budget-simulation.ts` (the budget question) and `src/server/answer/rule-answers.ts` (the question why sales did not rise), the answers without a model, and in what the two share in `rule-format.ts`. The files are never read or copied, and no prompt, eval, or model ever sees those modules or their answers.
 - **Enforce access in code, never by prompt.** The user's role comes from the server, and restricted data must not reach the model or a derived number.
 - **The model decides what to calculate; SQL does the heavy arithmetic.** The orchestrator may do simple cross-department math and must show the operation. Every number in an answer traces back to a query result or a shown operation.
-- **Logs and traces hold names, counts, and times only:** never a question, an answer, SQL, or data. Workers traces stay off because they record SQL.
+- **Logs hold names, counts, and times only:** never a question, an answer, SQL, or data. **Agent traces (production) also hold the content:** question, answer, SQL, and tool results, so that a wrong answer can be explained. Only members of the Cloudflare account can read them; never copy their content into the repository.
 - **The application must also run locally without an API key.**
 
 ## 4. Two-Stage Planning

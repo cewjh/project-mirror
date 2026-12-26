@@ -2,22 +2,34 @@ import { type OTLPSink, otlpTracing } from "agents/observability";
 import { cloudflareTelemetry } from "agents/observability/ai";
 import type { Role } from "../access.ts";
 
+type Spans = Parameters<OTLPSink["ingest"]>[0]["resourceSpans"][number];
+
+/** The exporter's own limit is 4 MB. Characters are counted, and a Turkish letter takes two bytes. */
+const MAX_REQUEST_CHARACTERS = 2_000_000;
+
 /**
  * Sends the runs of one question to Cloudflare's agent traces: agents, model calls, tools, tokens,
- * and times. Content stays out twice, in the AI SDK and in the exporter, because both record it by
- * default. The spans wait in memory and leave in one request when the question is over: one request
- * per span would fill the 50 outside requests that Workers Free allows, and the model calls fail
- * then.
+ * and times, with the question, the answer, the SQL, and the tool results, so that a wrong answer can
+ * be explained. Only members of the Cloudflare account can read them. The system instructions and
+ * tool definitions are left out: they are in this repository and would repeat in every model call.
+ * The spans wait in memory and leave when the question is over, in one request unless they are very
+ * large: one request per span would fill the 50 outside requests that Workers Free allows, and the
+ * model calls fail then.
  */
 export function createTracing(exporter: OTLPSink, runId: string, role: Role) {
-  const resourceSpans: Parameters<OTLPSink["ingest"]>[0]["resourceSpans"][number][] = [];
+  let requests: { spans: Spans[]; size: number }[] = [];
   const memory: OTLPSink = {
     async ingest(payload) {
-      resourceSpans.push(...payload.resourceSpans);
+      const size = JSON.stringify(payload).length;
+      const last = requests.at(-1);
+      if (last && last.size + size <= MAX_REQUEST_CHARACTERS) {
+        last.spans.push(...payload.resourceSpans);
+        last.size += size;
+      } else requests.push({ spans: [...payload.resourceSpans], size });
       return new Response(null);
     },
   };
-  const tracing = otlpTracing({ exporter: memory, content: false });
+  const tracing = otlpTracing({ exporter: memory, systemInstructions: false, tools: false });
   const integrations = [cloudflareTelemetry({ tracing })];
   return {
     /** The settings of one agent. `runId` is also on the summary line of the question. */
@@ -25,8 +37,6 @@ export function createTracing(exporter: OTLPSink, runId: string, role: Role) {
       runtimeContext: { runId, role },
       telemetry: {
         functionId: agent,
-        recordInputs: false,
-        recordOutputs: false,
         includeRuntimeContext: { runId: true, role: true } as const,
         integrations,
       },
@@ -38,10 +48,12 @@ export function createTracing(exporter: OTLPSink, runId: string, role: Role) {
     async send() {
       try {
         await tracing.flush();
-        const batch = resourceSpans.splice(0);
-        if (batch.length === 0) return;
-        const response = await exporter.ingest({ resourceSpans: batch });
-        if (!response.ok) warn(response.status);
+        const batch = requests;
+        requests = [];
+        for (const { spans } of batch) {
+          const response = await exporter.ingest({ resourceSpans: spans });
+          if (!response.ok) warn(response.status);
+        }
       } catch (error) {
         warn(error instanceof Error ? error.name : "Error");
       }

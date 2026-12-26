@@ -27,7 +27,7 @@ const team = () =>
   ).settings;
 const QUESTION = { question: "GIZLI-SORU", history: [{ question: "GIZLI", answer: "GIZLI" }] };
 
-test("a run is one trace of nested agents that carries the run id and no content", async () => {
+test("a run is one trace of nested agents that carries the run id and the content", async () => {
   const exporter = memoryExporter();
   const tracing = createTracing(exporter, "run-1", "top_management");
   const chunks = await run("top_management", QUESTION, { models: team(), tracing, runId: "run-1" });
@@ -55,14 +55,23 @@ test("a run is one trace of nested agents that carries the run id and no content
   }
   expect(spans.filter((span) => span.name === "execute_tool run_query")).toHaveLength(4);
 
-  const recorded = JSON.stringify(exporter);
-  const everything = JSON.stringify(spans) + recorded;
-  for (const content of ["GIZLI", "SELECT", "You are", "Kasım", "soruluyor"]) {
-    expect(everything).not.toContain(content);
+  const recorded = JSON.stringify(spans);
+  for (const content of [
+    "GIZLI-SORU",
+    "GIZLI-YANIT",
+    "GIZLI-GORUS",
+    "Kasım için sales durumu nedir?",
+    "SELECT GIZLI_KOLON FROM sales_monthly",
+    // The reason a query failed.
+    "no such column: GIZLI_KOLON",
+  ]) {
+    expect(recorded).toContain(content);
   }
+  // The instructions are in the repository and would only repeat.
+  expect(recorded).not.toContain("You are");
 });
 
-test("a failed model call is traced without its message", async () => {
+test("a failed model call is traced with its message", async () => {
   const exporter = memoryExporter();
   const tracing = createTracing(exporter, "run-2", "finance");
   const models = mockModels(
@@ -75,7 +84,7 @@ test("a failed model call is traced without its message", async () => {
   await vi.waitFor(() => expect(exporter.requests).toHaveLength(1));
   const names = exporter.spans().map((span) => span.name);
   expect(names).toContain("invoke_agent orchestrator");
-  expect(JSON.stringify(exporter.spans())).not.toContain("GIZLI");
+  expect(JSON.stringify(exporter.spans())).toContain("GIZLI-HATA");
 });
 
 test("the trace of a question to all six experts leaves in one request", async () => {
@@ -103,6 +112,28 @@ test("the trace of a question to all six experts leaves in one request", async (
   expect(exporter.spans().length).toBeGreaterThan(35);
 });
 
+test("a very large trace is split, so that no request is over the limit", async () => {
+  const exporter = memoryExporter();
+  const models = mockModels(
+    (options) =>
+      resultsOf(options).length
+        ? { text: "Yanıt" }
+        : { calls: EXPERTS.map((name) => askExpert(name)) },
+    (options) =>
+      resultsOf(options).length
+        ? { text: "Görüş" }
+        : { calls: [query("SELECT printf('%0500000d', 1) AS wide")] },
+  ).settings;
+  const tracing = createTracing(exporter, "run-7", "top_management");
+  await run("top_management", QUESTION, { models, tracing });
+  // One orchestrator with two calls and six tools; six experts with two calls and one tool each.
+  await vi.waitFor(() => expect(exporter.spans()).toHaveLength(33));
+  expect(exporter.requests.length).toBeGreaterThan(1);
+  for (const request of exporter.requests) {
+    expect(JSON.stringify(request).length).toBeLessThan(4_000_000);
+  }
+});
+
 test("a question over HTTP reaches the binding with the run id of its summary line", async () => {
   const OTLP = memoryExporter();
   fakeGemini(() => ({ text: "GIZLI-YANIT" }));
@@ -118,7 +149,9 @@ test("a question over HTTP reaches the binding with the run id of its summary li
   expect(OTLP.spans()).toHaveLength(2);
   const agent = OTLP.spans().find((span) => span.name === "invoke_agent orchestrator");
   expect(agent?.attributes["cloudflare.agents.runtime_context.runId"]).toBe(line.runId);
-  expect(JSON.stringify(OTLP.spans())).not.toContain("GIZLI");
+  expect(JSON.stringify(OTLP.spans())).toContain("GIZLI-YANIT");
+  // The log line stays free of content.
+  expect(log.mock.calls[0]?.[0]).not.toContain("GIZLI");
 });
 
 test.each<[string, OTLPSink]>([

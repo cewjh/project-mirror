@@ -53,6 +53,7 @@ export function Login({ onLogin }: { onLogin: () => void }) {
         <p className="hint breach" role="alert">
           {error}
         </p>
+        <p className="hint">Sorular ve cevaplar, hataları inceleyebilmek için kaydedilir.</p>
       </div>
     </main>
   );
