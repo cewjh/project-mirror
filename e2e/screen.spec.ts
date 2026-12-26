@@ -189,6 +189,33 @@ test("live answer: latest attempt, six charts, history", async ({ page }) => {
   await noSidewaysScroll(page);
 });
 
+test("a failed step says what was done next", async ({ page }) => {
+  await mockSession(page);
+  const followUp = { purpose: "Lead sayısını düzeltilmiş sorguyla topluyor", status: "done" };
+  await page.route("**/api/ask", (route) =>
+    route.fulfill(
+      sse([
+        attempt("live", "m"),
+        step("step-1", "marketing", "Lead sayısını topluyor", "failed", {
+          tool: "run_query",
+          followUp,
+        }),
+        step("step-2", "marketing", followUp.purpose),
+        step("step-3", "sales", "Satışı topluyor", "failed", { tool: "run_query" }),
+        ...text("a", "Tam cevap."),
+        { type: "finish" },
+      ]),
+    ),
+  );
+  await page.goto("/");
+  await askFree(page, "Lead arttı mı?");
+  await page.getByText("2 uzman, 3 adım, 1 sorgu yeniden denendi, 1 adım başarısız").click();
+  await expect(
+    page.getByText(`Sorgu hata verdi. Uzman yeni sorguyla devam etti: ${followUp.purpose}`),
+  ).toBeVisible();
+  await expect(page.getByText("bu bilgi cevapta eksik olabilir")).toBeVisible();
+});
+
 test("recorded answer can be asked again live", async ({ page }) => {
   await mockSession(page);
   const bodies: { rerun?: boolean; history?: unknown[] }[] = [];

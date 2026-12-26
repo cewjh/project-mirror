@@ -281,6 +281,14 @@ article {
   line-height: 1.2;
   text-align: center;
 }
+.retry-mark {
+  color: var(--muted);
+  line-height: 1.6;
+  text-align: center;
+}
+.after {
+  display: block;
+}
 .dot {
   width: 10px;
   height: 10px;

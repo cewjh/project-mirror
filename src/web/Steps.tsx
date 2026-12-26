@@ -1,5 +1,5 @@
 import type { Step } from "../shared/ask.ts";
-import { agentName, stepSummary } from "./lib/answer.ts";
+import { agentName, failureText, isRecovered, stepSummary } from "./lib/answer.ts";
 
 const Tick = () => (
   <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true" className="tick">
@@ -7,7 +7,7 @@ const Tick = () => (
   </svg>
 );
 
-function List({ steps }: { steps: Step[] }) {
+function List({ steps, running = false }: { steps: Step[]; running?: boolean }) {
   return (
     <ol className="steps">
       {steps.map((step) => (
@@ -15,8 +15,8 @@ function List({ steps }: { steps: Step[] }) {
           {step.status === "running" && <span className="dot" />}
           {step.status === "done" && <Tick />}
           {step.status === "failed" && (
-            <span className="cross-mark" aria-hidden="true">
-              ×
+            <span className={isRecovered(step) ? "retry-mark" : "cross-mark"} aria-hidden="true">
+              {isRecovered(step) ? "↻" : "×"}
             </span>
           )}
           <span>
@@ -24,7 +24,11 @@ function List({ steps }: { steps: Step[] }) {
             <br />
             {step.purpose}
             {step.status === "running" && <span className="hidden"> (sürüyor)</span>}
-            {step.status === "failed" && <span className="breach"> Başarısız.</span>}
+            {step.status === "failed" && (
+              <span className={isRecovered(step) ? "after small" : "after breach"}>
+                {failureText(step, running)}
+              </span>
+            )}
           </span>
         </li>
       ))}
@@ -37,7 +41,7 @@ export function Steps({ steps, running }: { steps: Step[]; running: boolean }) {
   if (steps.length === 0) {
     return running ? <p className="small waiting">Soru inceleniyor…</p> : null;
   }
-  if (running) return <List steps={steps} />;
+  if (running) return <List steps={steps} running />;
   return (
     <details className="sum">
       <summary className="fold">{stepSummary(steps)}</summary>

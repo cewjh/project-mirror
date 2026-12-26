@@ -155,13 +155,34 @@ export function formatCell(value: string | number | null, column = "") {
   });
 }
 
+/** A failed query after which the same expert got a result from a new one. */
+export const isRecovered = (step: Step) =>
+  step.status === "failed" && step.followUp?.status === "done";
+
+/** What happened after a step failed. The new query is named, because it may do another job. */
+export function failureText({ tool, followUp }: Step, running: boolean) {
+  if (tool === "ask_expert") {
+    // The coordinator may ask the same expert again, so this never says that the view is missing.
+    return `Uzman bu soruyu cevaplayamadı, diğer bilgilerle devam ${running ? "ediliyor" : "edildi"}.`;
+  }
+  if (tool !== "run_query") return "Başarısız.";
+  if (followUp?.status === "done") {
+    return `Sorgu hata verdi. Uzman yeni sorguyla devam etti: ${followUp.purpose}`;
+  }
+  if (followUp?.status === "failed") return "Yeniden denendi, yine sonuç alınamadı.";
+  if (!running) return "Sorgudan sonuç alınamadı, bu bilgi cevapta eksik olabilir.";
+  return followUp ? "Sorgu hata verdi, uzman yeniden deniyor." : "Sorgu hata verdi.";
+}
+
 /** The one line the finished steps collapse to, e.g. "6 uzman, 14 adım". */
 export function stepSummary(steps: readonly Step[]) {
   const experts = new Set(steps.map((s) => s.agent).filter((a) => a !== "orchestrator"));
-  const failed = steps.filter((s) => s.status === "failed").length;
+  const recovered = steps.filter(isRecovered).length;
+  const failed = steps.filter((s) => s.status === "failed").length - recovered;
   return [
     experts.size > 0 ? `${experts.size} uzman` : "",
     `${steps.length} adım`,
+    recovered > 0 ? `${recovered} sorgu yeniden denendi` : "",
     failed > 0 ? `${failed} adım başarısız` : "",
   ]
     .filter(Boolean)

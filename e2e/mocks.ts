@@ -39,10 +39,16 @@ export const attempt = (mode: string, model: string): Chunk => ({
   data: { mode, model, recordedAt: "2026-12-20T10:00:00Z" },
 });
 
-export const step = (id: string, agent: string, purpose: string, status = "done"): Chunk => ({
+export const step = (
+  id: string,
+  agent: string,
+  purpose: string,
+  status = "done",
+  more: Chunk = {},
+): Chunk => ({
   type: "data-step",
   id,
-  data: { id, agent, purpose, status },
+  data: { id, agent, purpose, status, ...more },
 });
 
 const chart = (id: string, data: Chunk): Chunk => ({ type: "data-chart", id, data });

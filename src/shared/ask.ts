@@ -29,6 +29,11 @@ export const stepSchema = z.object({
   agent: z.string(),
   purpose: z.string(),
   status: z.enum(["running", "done", "failed"]),
+  tool: z.string().optional(),
+  /** Only on a failed query: the query that the same expert ran next. It may do another job. */
+  followUp: z
+    .object({ purpose: z.string(), status: z.enum(["running", "done", "failed"]) })
+    .optional(),
 });
 
 /** `data-evidence`: what a query returned or a document says, exactly as the agent received it. */

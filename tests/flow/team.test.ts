@@ -1,8 +1,8 @@
 import { expect, test, vi } from "vitest";
 import { TOOLS_OFF } from "../../src/server/agents/run-budget.ts";
-import { RUN_LIMITS } from "../../src/server/config.ts";
+import { RUN_LIMITS, TOOL_CONCURRENCY } from "../../src/server/config.ts";
 import app from "../../src/server/index.ts";
-import { visibleParts } from "../../src/shared/ask.ts";
+import { type Step, visibleParts } from "../../src/shared/ask.ts";
 import { APP_DB, sessionOf } from "../helpers/app.ts";
 import {
   askExpert,
@@ -28,6 +28,14 @@ const once =
   (calls: ReturnType<typeof askExpert>[], text = FINAL): Script =>
   (options) =>
     resultsOf(options).length === 0 ? { calls } : { text };
+
+/** The last state of every step that failed. */
+const failedSteps = (chunks: Awaited<ReturnType<typeof run>>) => {
+  const steps = new Map(
+    ofType(chunks, "data-step").map((c) => [c.id, c.data as unknown as Step] as const),
+  );
+  return [...steps.values()].filter((step) => step.status === "failed");
+};
 
 const salesExpert: Script = (options) => {
   const [result] = resultsOf(options);
@@ -120,7 +128,66 @@ test("a SQL error goes back to the expert, which corrects it", async () => {
   const second = models.expert.doGenerateCalls[1];
   expect(resultsOf(second as never)[0]?.value).toMatch(/no such column/);
   expect(ofType(chunks, "data-evidence")).toHaveLength(1);
-  expect(ofType(chunks, "data-step").map((c) => c.data?.status)).toContain("failed");
+  expect(failedSteps(chunks)).toEqual([
+    expect.objectContaining({
+      tool: "run_query",
+      followUp: { purpose: "Sorgu çalıştırılıyor", status: "done" },
+    }),
+  ]);
+});
+
+test("a second failure keeps both queries waiting for the next one", async () => {
+  const bad = query("SELECT missing_column FROM sales_monthly");
+  const expert =
+    (last: ReturnType<typeof query>[]): Script =>
+    (options) => {
+      const turn = resultsOf(options).length;
+      const calls = turn < 2 ? [bad] : turn === 2 ? last : [];
+      return calls.length ? { calls } : { text: "Görüş" };
+    };
+  const outcomes = async (last: ReturnType<typeof query>[]) => {
+    const models = mockModels(once([askExpert("sales")]), expert(last)).settings;
+    return failedSteps(await run("finance", {}, { models })).map((step) => step.followUp?.status);
+  };
+  expect(await outcomes([query(SALES)])).toEqual(["done", "done"]);
+  expect(await outcomes([])).toEqual(["failed", undefined]);
+});
+
+test("parallel failures are each followed, by one new query or by one each", async () => {
+  const bad = query("SELECT missing_column FROM sales_monthly");
+  const good = (purpose: string): typeof bad => ["run_query", { sql: SALES, purpose }];
+  const purposes = async (next: (typeof bad)[]) => {
+    const expert: Script = (options) => {
+      const count = resultsOf(options).length;
+      if (count === 0) return { calls: [bad, bad] };
+      return count === 2 ? { calls: next } : { text: "Görüş" };
+    };
+    const { settings: models } = mockModels(once([askExpert("sales")]), expert);
+    return failedSteps(await run("finance", {}, { models })).map((step) => step.followUp);
+  };
+  expect(await purposes([good("ikisi")])).toEqual([
+    { purpose: "ikisi", status: "done" },
+    { purpose: "ikisi", status: "done" },
+  ]);
+  expect(await purposes([good("bir"), good("iki")])).toEqual([
+    { purpose: "bir", status: "done" },
+    { purpose: "iki", status: "done" },
+  ]);
+});
+
+test("queries of the same step are not a follow-up, even when they start after the failure", async () => {
+  // More than TOOL_CONCURRENCY, so the last ones wait until the first one has failed.
+  const calls = [
+    query("SELECT missing_column FROM sales_monthly"),
+    ...Array.from({ length: TOOL_CONCURRENCY + 2 }, () => query(SALES)),
+  ];
+  const models = mockModels(once([askExpert("sales")]), once(calls)).settings;
+  const chunks = await run("finance", {}, { models });
+  const [failed] = failedSteps(chunks);
+  const states = ofType(chunks, "data-step").map((c) => `${c.data?.status} ${c.id}`);
+  const failedAt = states.indexOf(`failed ${failed?.id}`);
+  expect(states.slice(failedAt).some((state) => state.startsWith("running"))).toBe(true);
+  expect(failed?.followUp).toBeUndefined();
 });
 
 /** Calls a tool for as long as it is offered one. */

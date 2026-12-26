@@ -77,24 +77,49 @@ type Output = Partial<Pick<Evidence, "columns" | "rows" | "truncated" | "text" |
   error?: string;
 };
 
-/** Adds the live step, and the evidence of a query or document, to every call of these tools. */
+/**
+ * Adds the live step, and the evidence of a query or document, to every call of these tools. A
+ * failed query also shows the query that the agent ran next.
+ */
 export function tracked(
   run: Pick<Run, "parts" | "observe">,
   agent: string,
   tools: ToolSet,
 ): ToolSet {
+  /** Failed queries without a follow-up. The steps of one entry share the outcome of the next query. */
+  const waiting: { turn: number; steps: Step[] }[] = [];
   const entries = Object.entries(tools).map(([name, definition]) => {
     const execute = definition.execute as (input: Input, options: unknown) => Promise<Output>;
     const wrapped = async (input: Input, options: unknown) => {
       const { parts } = run;
       const id = parts.nextId();
-      const step = { id, agent, purpose: input.purpose };
+      const step = { id, agent, purpose: input.purpose, tool: name };
+      // Grows with every model step. Queries of one step can wait for a free slot and start after
+      // another one failed: only a query of a later step is a reaction to the failure.
+      const turn = (options as { messages?: unknown[] } | undefined)?.messages?.length ?? 0;
+      const followed: Step[] = [];
+      const takeWaiting = () => {
+        const next = name === "run_query" ? waiting.findIndex((entry) => entry.turn < turn) : -1;
+        if (next < 0) return false;
+        followed.push(...(waiting.splice(next, 1)[0]?.steps ?? []));
+        return true;
+      };
+      takeWaiting();
+      const follow = (status: Step["status"]) => {
+        for (const failed of followed) {
+          parts.step({ ...failed, followUp: { purpose: input.purpose, status } });
+        }
+      };
       parts.used.tools[name] = (parts.used.tools[name] ?? 0) + 1;
       if (name === "ask_expert" && input.expert) parts.used.experts.add(input.expert);
       parts.step({ ...step, status: "running" });
+      follow("running");
       const fail = () => {
         parts.used.failedTools[name] = (parts.used.failedTools[name] ?? 0) + 1;
-        parts.step({ ...step, status: "failed" });
+        const failed: Step = { ...step, status: "failed" };
+        parts.step(failed);
+        follow("failed");
+        if (name === "run_query") waiting.push({ turn, steps: [...followed, failed] });
       };
       const call = { agent, tool: name, input, startedAt: Date.now() };
       const observe = (result: { output?: Output; error?: string }) =>
@@ -118,7 +143,12 @@ export function tracked(
       }
       observe({ output, error: output.error });
       if (output.error) fail();
-      else parts.step({ ...step, status: "done" });
+      else {
+        parts.step({ ...step, status: "done" });
+        // Failures that no query of this step took: one new query can replace several.
+        while (takeWaiting());
+        follow("done");
+      }
       return output;
     };
     return [name, { ...definition, execute: wrapped }];

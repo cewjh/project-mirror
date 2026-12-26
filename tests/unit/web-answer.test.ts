@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MAX_ANSWER_LENGTH, MAX_HISTORY } from "../../src/server/config.ts";
 import {
   buildHistory,
+  failureText,
   formatCell,
   groupEvidence,
   isComplete,
@@ -115,6 +116,41 @@ describe("history and labels", () => {
       "1 uzman, 2 adım, 1 adım başarısız",
     );
     expect(stepSummary([data("1", "orchestrator", "done")])).toBe("1 adım");
+    const again = {
+      ...data("3", "sales", "failed"),
+      tool: "run_query",
+      followUp: { purpose: "p", status: "done" as const },
+    };
+    expect(stepSummary([again])).toBe("1 uzman, 1 adım, 1 sorgu yeniden denendi");
+    expect(stepSummary([again, data("2", "sales", "failed")])).toBe(
+      "1 uzman, 2 adım, 1 sorgu yeniden denendi, 1 adım başarısız",
+    );
+  });
+
+  it("says what happened after a failed step", () => {
+    const text = (tool: string, followUp?: "running" | "done" | "failed", running = false) =>
+      failureText(
+        {
+          id: "1",
+          agent: "sales",
+          purpose: "p",
+          status: "failed",
+          tool,
+          followUp: followUp && { purpose: "Satışı topluyor", status: followUp },
+        },
+        running,
+      );
+    expect(text("run_query", "done")).toBe(
+      "Sorgu hata verdi. Uzman yeni sorguyla devam etti: Satışı topluyor",
+    );
+    expect(text("run_query", "failed")).toBe("Yeniden denendi, yine sonuç alınamadı.");
+    expect(text("run_query")).toContain("eksik olabilir");
+    // Stopped by the user while the new query was running.
+    expect(text("run_query", "running")).toContain("eksik olabilir");
+    expect(text("run_query", "running", true)).toBe("Sorgu hata verdi, uzman yeniden deniyor.");
+    expect(text("run_query", undefined, true)).toBe("Sorgu hata verdi.");
+    expect(text("ask_expert")).toContain("diğer bilgilerle devam edildi");
+    expect(text("show_chart")).toBe("Başarısız.");
   });
 
   it("names the source of an answer", () => {
