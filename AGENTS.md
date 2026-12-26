@@ -2,7 +2,7 @@
 
 > Read `docs/NOW.md` before non-trivial work. `docs/` is git-ignored: it exists only on the owner's machine, so a fresh clone does not have it.
 
-Project Mirror is a small decision-support agent for a case study. It answers management questions from the supplied company data with a reasoned, sourced recommendation. It never takes the decision or changes company data.
+Project Mirror is a multi-agent decision-support system for company data, built for a case study. An orchestrator and six department experts use tools to answer management questions from the supplied data with a reasoned, sourced recommendation. It never takes the decision or changes company data.
 
 ## 1. Commands (Source of Truth)
 - **Activate hooks (once per clone):** `git config core.hooksPath .githooks`
