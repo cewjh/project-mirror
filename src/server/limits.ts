@@ -1,9 +1,10 @@
 // Daily limits and counters in APP_DB. Days are UTC; the limit values come from `settings`.
-// Only runs of a live model are counted. Local development uses none of this.
+// Only runs of a live model are counted. Local development uses none of this. The column `neurons`
+// and the setting `gemma_daily_neurons` belong to a removed fallback model and are not used.
 import { LOGIN_FAILURES_PER_DAY, STALE_RUN_MS } from "./config.ts";
 
 export type Refusal = "daily" | "busy";
-export type Usage = { costUsd: number; neurons: number };
+export type Usage = { costUsd: number };
 export type Reservation = { release(usage: Usage): Promise<void> };
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
@@ -11,23 +12,22 @@ const setting = (key: string) => `(SELECT value FROM settings WHERE key = '${key
 
 export function createLimiter(db: D1Database, sessionId: string) {
   return {
-    /** Whether today's spending of each model is still below its limit. */
-    async budgets(): Promise<{ gemini: boolean; gemma: boolean }> {
+    /** Whether today's spending is still below its limit. */
+    async budgetLeft(): Promise<boolean> {
       const row = await db
         .prepare(
-          `SELECT COALESCE(SUM(cost_usd), 0) < ${setting("gemini_daily_budget_usd")} AS gemini,
-             COALESCE(SUM(neurons), 0) < ${setting("gemma_daily_neurons")} AS gemma
+          `SELECT COALESCE(SUM(cost_usd), 0) < ${setting("gemini_daily_budget_usd")} AS open
            FROM usage_daily WHERE day = ?`,
         )
         .bind(day(new Date()))
-        .first<{ gemini: number; gemma: number }>();
-      return { gemini: Boolean(row?.gemini), gemma: Boolean(row?.gemma) };
+        .first<{ open: number }>();
+      return Boolean(row?.open);
     },
 
     /**
      * Takes a place and counts the question in one transaction, so two requests cannot both take
      * the last one. The active runs are those of all sessions: new cookies cannot open more, which
-     * also bounds how far the daily budgets can be overrun by runs already under way.
+     * also bounds how far the daily budget can be overrun by runs already under way.
      */
     async reserve(): Promise<Reservation | { refused: Refusal }> {
       const now = new Date();
@@ -65,15 +65,14 @@ export function createLimiter(db: D1Database, sessionId: string) {
       }
 
       return {
-        async release({ costUsd, neurons }) {
+        async release({ costUsd }) {
           await db.batch([
             db.prepare("DELETE FROM active_runs WHERE id = ?").bind(id),
             db
               .prepare(
-                `UPDATE usage_daily SET cost_usd = cost_usd + ?, neurons = neurons + ?
-                 WHERE day = ? AND user_id = ?`,
+                "UPDATE usage_daily SET cost_usd = cost_usd + ? WHERE day = ? AND user_id = ?",
               )
-              .bind(costUsd, neurons, today, sessionId),
+              .bind(costUsd, today, sessionId),
           ]);
         },
       };

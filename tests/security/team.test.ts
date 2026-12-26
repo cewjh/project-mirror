@@ -2,9 +2,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import type { Role } from "../../src/server/access.ts";
-import { createParts } from "../../src/server/agents/run.ts";
-import { createRunBudget } from "../../src/server/agents/run-budget.ts";
-import { createSingleAgent } from "../../src/server/agents/single-agent.ts";
 import { root } from "../data/load.ts";
 import {
   askExpert,
@@ -103,30 +100,6 @@ test.each([
     }),
   );
   expect(offered).toEqual(expected);
-});
-
-test.each([
-  ["top_management", ["company", "finance"], 5],
-  ["finance", ["company", "finance"], 4],
-  ["department_employee", ["company"], 3],
-] as const)("%s: the single agent gets its own data only", async (role, dbs, documentCount) => {
-  const models = mockModels(
-    () => ({ text: "Tamam." }),
-    () => ({ text: "Tamam." }),
-  );
-  const budget = createRunBudget();
-  const parts = createParts(() => {});
-  const agent = createSingleAgent(
-    { role, databases, models: models.settings, budget, parts },
-    models.settings.expert,
-  );
-  await agent.generate({ prompt: "Soru" });
-  budget.close();
-  const [call] = models.expert.doGenerateCalls;
-  expect(toolNames(call as never).sort()).toEqual(["read_document", "run_query", "show_chart"]);
-  expect(enumOf(call as never, "run_query", "database")).toEqual(dbs);
-  expect(enumOf(call as never, "read_document", "name")).toHaveLength(documentCount);
-  expect(systemOf(call as never).includes("## cash_ledger")).toBe(dbs.length === 2);
 });
 
 const source = (path: string) => readFileSync(join(root, "data/source", path), "utf8");

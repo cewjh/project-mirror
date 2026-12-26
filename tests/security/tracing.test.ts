@@ -1,15 +1,15 @@
 import { memoryExporter, type OTLPSink } from "agents/observability";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { EXPERTS } from "../../src/server/access.ts";
 import { createTracing } from "../../src/server/agents/tracing.ts";
-import { FALLBACK_MODEL } from "../../src/server/config.ts";
 import { APP_DB, post, sessionOf } from "../helpers/app.ts";
-import { askExpert, mockModel, mockModels, query, resultsOf } from "../helpers/model.ts";
+import { fakeGemini, GEMINI } from "../helpers/gemini.ts";
+import { askExpert, mockModels, query, resultsOf } from "../helpers/model.ts";
 import { chunksOf, textOf } from "../helpers/stream.ts";
 import { databases, ofType, run } from "../helpers/team.ts";
-import { fakeAi } from "../helpers/workers-ai.ts";
 
 const log = vi.spyOn(console, "log").mockImplementation(() => {});
+afterEach(() => vi.unstubAllGlobals());
 
 /** A run in which every place that holds content holds the word GIZLI. */
 const team = () =>
@@ -62,7 +62,7 @@ test("a run is one trace of nested agents that carries the run id and no content
   }
 });
 
-test("a failed model call leaves no message in the trace, and the fallback is traced too", async () => {
+test("a failed model call is traced without its message", async () => {
   const exporter = memoryExporter();
   const tracing = createTracing(exporter, "run-2", "finance");
   const models = mockModels(
@@ -71,13 +71,10 @@ test("a failed model call leaves no message in the trace, and the fallback is tr
     },
     () => ({}),
   ).settings;
-  const model = mockModel(() => ({ text: "GIZLI-YANIT" }), FALLBACK_MODEL);
-  const fallback = { id: FALLBACK_MODEL, model };
-  await run("finance", QUESTION, { models, fallback, tracing });
+  await run("finance", QUESTION, { models, tracing });
   await vi.waitFor(() => expect(exporter.requests).toHaveLength(1));
   const names = exporter.spans().map((span) => span.name);
   expect(names).toContain("invoke_agent orchestrator");
-  expect(names).toContain("invoke_agent single_agent");
   expect(JSON.stringify(exporter.spans())).not.toContain("GIZLI");
 });
 
@@ -108,17 +105,18 @@ test("the trace of a question to all six experts leaves in one request", async (
 
 test("a question over HTTP reaches the binding with the run id of its summary line", async () => {
   const OTLP = memoryExporter();
-  const { AI } = fakeAi(() => ({ text: "GIZLI-YANIT" }));
-  const env = { APP_DB, COMPANY_DB: databases.company, FINANCE_DB: databases.finance, AI, OTLP };
+  fakeGemini(() => ({ text: "GIZLI-YANIT" }));
+  const { company: COMPANY_DB, finance: FINANCE_DB } = databases;
+  const env = { ...GEMINI, APP_DB, COMPANY_DB, FINANCE_DB, OTLP };
   const cookie = await sessionOf("finans", env);
   log.mockClear();
   const chunks = await chunksOf(await post("/api/ask", QUESTION, env, { cookie }));
   expect(textOf(chunks)).toBe("GIZLI-YANIT");
   const line = JSON.parse(log.mock.calls[0]?.[0]);
-  expect(line).toMatchObject({ role: "finance", path: "fallback", reason: "no_model" });
+  expect(line).toMatchObject({ role: "finance", path: "live", reason: null });
   await vi.waitFor(() => expect(OTLP.requests).toHaveLength(1));
   expect(OTLP.spans()).toHaveLength(2);
-  const agent = OTLP.spans().find((span) => span.name === "invoke_agent single_agent");
+  const agent = OTLP.spans().find((span) => span.name === "invoke_agent orchestrator");
   expect(agent?.attributes["cloudflare.agents.runtime_context.runId"]).toBe(line.runId);
   expect(JSON.stringify(OTLP.spans())).not.toContain("GIZLI");
 });

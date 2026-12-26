@@ -7,11 +7,10 @@ import {
   askRequestSchema,
 } from "../../shared/ask.ts";
 import type { Role } from "../access.ts";
-import type { AgentModel, Models } from "../agents/models.ts";
+import type { Models } from "../agents/models.ts";
 import { streamAnswer } from "../agents/orchestrator.ts";
 import { createParts, type Run } from "../agents/run.ts";
 import { createRunBudget } from "../agents/run-budget.ts";
-import { createSingleAgent } from "../agents/single-agent.ts";
 import type { Tracing } from "../agents/tracing.ts";
 import type { RunLimits } from "../config.ts";
 import type { Limiter, Refusal } from "../limits.ts";
@@ -49,8 +48,6 @@ type Outcome = "answered" | "failed" | "no_model" | "aborted" | keyof typeof LIM
 export type Options = {
   /** The Gemini team. Null or missing without a model key. */
   models?: Models | null;
-  /** The single agent that answers when the team cannot. */
-  fallback?: AgentModel | null;
   /** Counts live runs. Missing in local development and in the evals. */
   limiter?: Limiter;
   /** Aborted when the browser is gone. */
@@ -67,9 +64,8 @@ export type Options = {
   runId?: string;
   /** Missing outside production. */
   tracing?: Tracing;
-  /** For the evals only: see every tool call, or let another agent lead the answer. */
+  /** For the evals only: see every tool call. */
   observe?: Run["observe"];
-  lead?: Parameters<typeof streamAnswer>[3];
 };
 
 type Ready = { id: ReadyQuestionId; text: string } | undefined;
@@ -206,36 +202,24 @@ async function answerWithoutModel(
   return "explanation";
 }
 
-/** The live attempts: the team, then the fallback agent with a fresh conversation. */
+/** The live attempt: the Gemini team, if its budget and the limits allow one more question. */
 async function answerLive(
   role: Role,
   request: AskRequest,
   ready: Ready,
   databases: Databases,
   writer: Writer,
-  { models, fallback, limiter, signal, limits, observe, tracing, lead }: Options,
+  { models, limiter, signal, limits, observe, tracing }: Options,
   summary: RunSummary,
 ): Promise<Outcome> {
-  if (!models) summary.reason = "no_model";
-  if (!models && !fallback) return "no_model";
-  const open = limiter ? await limiter.budgets() : { gemini: true, gemma: true };
-  if (models && !open.gemini) summary.reason = "budget";
-  const candidates: { path: "live" | "fallback"; models: Models; lead: Options["lead"] }[] = [];
-  if (models && open.gemini) candidates.push({ path: "live", models, lead });
-  if (fallback && open.gemma) {
-    candidates.push({
-      path: "fallback",
-      models: { orchestrator: fallback, expert: fallback },
-      lead: (run) => createSingleAgent(run, fallback),
-    });
-  }
-  if (candidates.length === 0) return "budget";
-
+  const refuse = (reason: "no_model" | "budget" | Refusal) => {
+    summary.reason = reason;
+    return reason;
+  };
+  if (!models) return refuse("no_model");
+  if (limiter && !(await limiter.budgetLeft())) return refuse("budget");
   const reservation = await limiter?.reserve();
-  if (reservation && "refused" in reservation) {
-    summary.reason = reservation.refused;
-    return reservation.refused;
-  }
+  if (reservation && "refused" in reservation) return refuse(reservation.refused);
 
   const messages: ModelMessage[] = [
     ...request.history.flatMap(({ question, answer }): ModelMessage[] => [
@@ -247,56 +231,40 @@ async function answerLive(
   let answered = false;
 
   try {
-    for (const [index, candidate] of candidates.entries()) {
-      if (signal?.aborted) break;
-      // Each attempt has its own limits, so a slow failure does not leave the next without tools.
+    // The browser may have left while the limits were checked.
+    if (!signal?.aborted) {
       const budget = createRunBudget(limits, signal);
-      const parts = createParts((part) => writer.write(part), index ? "fallback-" : "");
-      const run: Run = {
-        role,
-        databases,
-        models: candidate.models,
-        budget,
-        parts,
-        tracing,
-        observe,
-      };
+      const parts = createParts((part) => writer.write(part));
+      const run: Run = { role, databases, models, budget, parts, tracing, observe };
       const text = {
         start: (id: string) => writer.write({ type: "text-start", id }),
         delta: (id: string, delta: string) => writer.write({ type: "text-delta", id, delta }),
         end: (id: string) => writer.write({ type: "text-end", id }),
       };
-      attempt(writer, { mode: "live", model: candidate.models.orchestrator.id });
+      attempt(writer, { mode: "live", model: models.orchestrator.id });
       try {
-        answered = await streamAnswer(run, messages, text, candidate.lead);
+        answered = await streamAnswer(run, messages, text);
         if (!answered) summary.error = "no_answer";
       } catch (error) {
         summary.error = nameOf(error);
       } finally {
         parts.close();
         budget.close();
-        summary.experts = [...new Set([...summary.experts, ...parts.used.experts])];
-        summary.models = [...new Set([...summary.models, ...budget.models])];
+        summary.experts = [...parts.used.experts];
+        summary.models = [...budget.models];
         addCounts(summary.tools, parts.used.tools);
         addCounts(summary.failedTools, parts.used.failedTools);
         addCounts(summary.failures, budget.failures);
-        for (const key of Object.keys(budget.totals) as (keyof typeof budget.totals)[]) {
-          summary[key] += budget.totals[key];
-        }
+        Object.assign(summary, budget.totals);
       }
-      if (answered) {
-        summary.path = candidate.path;
-        break;
-      }
-      summary.reason ??= "failed";
+      if (answered) summary.path = "live";
     }
   } finally {
     await reservation?.release(summary);
   }
   if (answered) return "answered";
-  if (!signal?.aborted) return "failed";
-  summary.reason = "disconnected";
-  return "aborted";
+  summary.reason = signal?.aborted ? "disconnected" : "failed";
+  return signal?.aborted ? "aborted" : "failed";
 }
 
 /** Checks the request and hands it, with the role of the session, to an object of its own. */

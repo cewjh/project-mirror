@@ -13,7 +13,7 @@ export const EXPERTS = [
 ] as const;
 export type Expert = (typeof EXPERTS)[number];
 
-export type Reader = Expert | "orchestrator" | "single_agent";
+export type Reader = Expert | "orchestrator";
 export type DatabaseName = "company" | "finance";
 
 const EXPERT_DATA = {
@@ -66,26 +66,21 @@ export function dataOf(expert: Expert): { database: DatabaseName; tables: readon
 
 /** The databases a reader may query for this role. The orchestrator queries none. */
 export function databasesFor(role: Role, reader: Reader): DatabaseName[] {
-  const experts = expertsFor(role);
-  const used = reader === "single_agent" ? experts : experts.filter((expert) => expert === reader);
-  return [...new Set(used.map((expert) => EXPERT_DATA[expert].database))];
+  const used = expertsFor(role).filter((expert) => expert === reader);
+  return used.map((expert) => EXPERT_DATA[expert].database);
 }
 
 /** The tables a reader may query for this role. */
 export function tablesFor(role: Role, reader: Reader): TableName[] {
-  const experts = expertsFor(role);
-  const used = reader === "single_agent" ? experts : experts.filter((expert) => expert === reader);
+  const used = expertsFor(role).filter((expert) => expert === reader);
   return used.flatMap((expert) => [...EXPERT_DATA[expert].tables]);
 }
 
 export function documentsFor(role: Role, reader: Reader): DocumentName[] {
-  const knownReader =
-    reader === "orchestrator" || reader === "single_agent" || expertsFor(role).includes(reader);
+  const knownReader = reader === "orchestrator" || expertsFor(role).includes(reader);
   if (!knownReader) return [];
   return (Object.keys(DOCUMENT_ACCESS) as DocumentName[]).filter((name) => {
     const document: { roles: readonly Role[]; reader: Reader } = DOCUMENT_ACCESS[name];
-    return (
-      document.roles.includes(role) && (reader === "single_agent" || document.reader === reader)
-    );
+    return document.roles.includes(role) && document.reader === reader;
   });
 }

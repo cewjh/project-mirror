@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
-import { tablesFor } from "../../src/server/access.ts";
+import { EXPERTS, tablesFor } from "../../src/server/access.ts";
 import { notesForDocument, notesForSql } from "../../src/server/data/freshness-notes.ts";
 
-const ALL = tablesFor("top_management", "single_agent");
+const ALL = EXPERTS.flatMap((expert) => tablesFor("top_management", expert));
 const sources = (notes: string[]) => notes.map((note) => note.split(":")[0]);
 
 test.each([

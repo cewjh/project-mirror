@@ -11,12 +11,13 @@ import type { Trace } from "./trace.ts";
 
 const env = process.env;
 const dryRun = env.EVAL_DRY_RUN === "1";
-const mode = env.EVAL_MODE === "single-agent" ? "single-agent" : "team";
 const thinking = env.EVAL_THINKING || "low";
 const repeats = Number(env.EVAL_REPEATS) || 1;
 const parallel = Number(env.EVAL_PARALLEL) || 1;
 const ids = env.EVAL_IDS?.split(",").filter(Boolean);
-const config = [dryRun ? "dry-run" : "", mode, thinking, env.EVAL_LABEL].filter(Boolean).join("-");
+const config = [dryRun ? "dry-run" : "", "team", thinking, env.EVAL_LABEL]
+  .filter(Boolean)
+  .join("-");
 const directory = join(import.meta.dirname, "results", config);
 
 const write = (text: string) => process.stdout.write(`${text}\n`);
@@ -45,7 +46,7 @@ test(`eval ${config}`, async () => {
   let stopped = false;
   const worker = async () => {
     for (let job = pending.shift(); job && !stopped; job = pending.shift()) {
-      const trace = await runCase(job.spec, { models, mode, thinking, config });
+      const trace = await runCase(job.spec, { models, thinking, config });
       if (trace.quota === "daily") stopped = true;
       if (isFinished(trace)) writeFileSync(job.file, `${JSON.stringify(trace, null, 2)}\n`);
       write(

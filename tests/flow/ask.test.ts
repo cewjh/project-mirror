@@ -194,7 +194,7 @@ test("after a failed live attempt the browser shows only the short answer and re
 
 test("at the daily limit the note above the short answer still names the report", async () => {
   const limiter: Limiter = {
-    budgets: async () => ({ gemini: true, gemma: true }),
+    budgetLeft: async () => true,
     reserve: async () => ({ refused: "daily" }),
   };
   const models = mockModels(
@@ -223,7 +223,7 @@ test("without the simulation option a failed live run ends in the rule report", 
 
 test("at the daily limit the note names the simulation", async () => {
   const limiter: Limiter = {
-    budgets: async () => ({ gemini: true, gemma: true }),
+    budgetLeft: async () => true,
     reserve: async () => ({ refused: "daily" }),
   };
   const models = mockModels(

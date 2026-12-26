@@ -107,7 +107,6 @@ export const buildHistory = (pairs: readonly Pair[]): Pair[] =>
 
 export const AGENTS: Record<string, string> = {
   orchestrator: "Koordinatör",
-  single_agent: "Tek ajan",
   marketing: "Pazarlama uzmanı",
   sales: "Satış uzmanı",
   operations: "Operasyon uzmanı",
@@ -158,9 +157,7 @@ export function formatCell(value: string | number | null, column = "") {
 
 /** The one line the finished steps collapse to, e.g. "6 uzman, 14 adım". */
 export function stepSummary(steps: readonly Step[]) {
-  const experts = new Set(
-    steps.map((s) => s.agent).filter((a) => a !== "orchestrator" && a !== "single_agent"),
-  );
+  const experts = new Set(steps.map((s) => s.agent).filter((a) => a !== "orchestrator"));
   const failed = steps.filter((s) => s.status === "failed").length;
   return [
     experts.size > 0 ? `${experts.size} uzman` : "",

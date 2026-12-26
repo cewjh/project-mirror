@@ -18,8 +18,6 @@ export type AppEnv = {
     SESSION_SECRET?: string;
     GEMINI_API_KEY?: string;
     GEMINI_BASE_URL?: string;
-    /** Workers AI, declared for production only. */
-    AI?: Ai;
     /** Agent traces, declared for production only. */
     OTLP?: OTLPSink;
   };
@@ -122,7 +120,7 @@ export const sessionRoutes = new Hono<AppEnv>()
       readyQuestions: readyQuestionsFor(role).map(({ id, text }) => ({ id, text })),
       lockedQuestions: lockedQuestionsFor(role),
       hidden: hiddenFrom(role),
-      freeTextEnabled: Boolean(c.env.GEMINI_API_KEY || c.env.AI),
+      freeTextEnabled: Boolean(c.env.GEMINI_API_KEY),
       mode: import.meta.env.DEV ? "local" : "production",
     });
   });

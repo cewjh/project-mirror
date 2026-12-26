@@ -3,7 +3,7 @@
 // user-facing text is Turkish.
 import type { UIMessageStreamWriter } from "ai";
 import type { AskMessage } from "../../shared/ask.ts";
-import { type DatabaseName, databasesFor, dataOf, type Expert, type Role } from "../access.ts";
+import { type DatabaseName, dataOf, type Expert, expertsFor, type Role } from "../access.ts";
 import { NEXT_MONTH } from "../config.ts";
 import { notesForReader, notesForSql } from "../data/freshness-notes.ts";
 import { queryDb } from "../data/query-db.ts";
@@ -290,7 +290,7 @@ export async function writeRuleReport(
 ): Promise<string> {
   const run = createRunner(databases, writer);
   const report: Report = { sections: [], checks: [] };
-  const seesFinance = databasesFor(role, "single_agent").includes("finance");
+  const seesFinance = expertsFor(role).includes("finance");
   let answer: ShortAnswer | null = null;
 
   switch (questionId) {

@@ -4,23 +4,25 @@ import { afterEach, expect, test, vi } from "vitest";
 import { root } from "../data/load.ts";
 import { appDatabase, cookieOf, post } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
+import { fakeGemini, GEMINI, resultsIn } from "../helpers/gemini.ts";
+import { askExpert, query } from "../helpers/model.ts";
 import { databases } from "../helpers/team.ts";
-import { fakeAi } from "../helpers/workers-ai.ts";
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
-async function production(ai: Ai, userId: string) {
+async function production(userId: string) {
   vi.spyOn(console, "log").mockImplementation(() => {});
   const db = appDatabase();
   const env = {
+    ...GEMINI,
     APP_DB: asD1(db),
     COMPANY_DB: databases.company,
     ACCESS_CODE: "open-sesame",
     SESSION_SECRET: "test-secret",
-    AI: ai,
   };
   vi.stubEnv("DEV", false);
   const url = (path: string) => `https://app.test${path}`;
@@ -31,13 +33,14 @@ async function production(ai: Ai, userId: string) {
   return { db, env, ask };
 }
 
-test("a department employee's Gemma run cannot reach finance data", async () => {
-  const { AI, requests } = fakeAi((_, turn) =>
-    turn === 0
-      ? { calls: [["run_query", { database: "finance", sql: "SELECT 1", purpose: "Sorgu" }]] }
-      : { text: "Finans verisi görünmüyor." },
-  );
-  const { env, ask } = await production(AI, "calisan");
+test("a department employee's question cannot reach finance data", async () => {
+  const { requests } = fakeGemini((input, agent) => {
+    if (resultsIn(input).length > 0) return { text: "Finans verisi görünmüyor." };
+    return agent === "orchestrator"
+      ? { calls: [askExpert("finance"), askExpert("sales")] }
+      : { calls: [query("SELECT * FROM finance_facts")] };
+  });
+  const { env, ask } = await production("calisan");
   // Reading the finance binding at all would break the request.
   Object.defineProperty(env, "FINANCE_DB", {
     get: () => {
@@ -47,8 +50,13 @@ test("a department employee's Gemma run cannot reach finance data", async () => 
   const body = await (await ask()).text();
   expect(body).toContain("Finans verisi");
   expect(body).not.toContain("finance was read");
-  const received = JSON.stringify(requests);
-  expect(received).not.toMatch(
+  expect(new Set(requests.map((request) => request.agent))).toEqual(
+    new Set(["orchestrator", "sales"]),
+  );
+  // The attempted query itself and its error name the table.
+  const received = JSON.stringify(requests).replaceAll("SELECT * FROM finance_facts", "");
+  expect(received).toContain("no such table: finance_facts");
+  expect(received.replaceAll("no such table: finance_facts", "")).not.toMatch(
     /meeting_notes|MTG-\d|cash_ledger|finance_facts|finance_assumptions|available_cash/,
   );
   const notes = readFileSync(join(root, "data/source/yonetim/meeting_notes.md"), "utf8")
@@ -60,9 +68,9 @@ test("a department employee's Gemma run cannot reach finance data", async () => 
 });
 
 test("the route counts a live question for the session and releases it", async () => {
-  const { AI } = fakeAi(() => ({ text: "Yanıt." }));
-  const { db, ask } = await production(AI, "yonetim");
-  await (await ask()).text();
+  fakeGemini(() => ({ text: "Yanıt." }));
+  const { db, ask } = await production("yonetim");
+  expect(await (await ask()).text()).toContain("Yanıt.");
   expect(
     db.prepare("SELECT questions FROM usage_daily WHERE user_id NOT LIKE 'login:%'").all(),
   ).toEqual([{ questions: 1 }]);
@@ -71,11 +79,11 @@ test("the route counts a live question for the session and releases it", async (
 
 test("a browser that disconnects ends the run", async () => {
   const browser = new AbortController();
-  const { AI, requests } = fakeAi(() => {
+  const { requests } = fakeGemini(() => {
     browser.abort();
-    return { calls: [["run_query", { database: "company", sql: "SELECT 1", purpose: "Sorgu" }]] };
+    return { calls: [askExpert("sales")] };
   });
-  const { db, ask } = await production(AI, "yonetim");
+  const { db, ask } = await production("yonetim");
   await (await ask({ signal: browser.signal })).text();
   await vi.waitFor(() => expect(db.prepare("SELECT * FROM active_runs").all()).toEqual([]));
   expect(requests).toHaveLength(1);

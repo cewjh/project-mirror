@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => {
         ACCESS_CODE: bindings.secret(),
         SESSION_SECRET: bindings.secret(),
         // Production only: a local binding would make `cf dev` ask for a Cloudflare login.
-        ...(mode !== "development" && { AI: bindings.ai(), OTLP: bindings.otlp() }),
+        ...(mode !== "development" && { OTLP: bindings.otlp() }),
       },
     },
   };

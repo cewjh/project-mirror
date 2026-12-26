@@ -2,7 +2,6 @@
 import { APICallError, wrapLanguageModel } from "ai";
 import type { AgentModel, Model, Models } from "../src/server/agents/models.ts";
 import { costOf, TOOLS_OFF } from "../src/server/agents/run-budget.ts";
-import { createSingleAgent } from "../src/server/agents/single-agent.ts";
 import { answerQuestion, type Options } from "../src/server/answer/answer-question.ts";
 import { THINKING_LEVEL } from "../src/server/config.ts";
 import { askRequestSchema } from "../src/shared/ask.ts";
@@ -13,7 +12,6 @@ import type { ModelCall, Trace } from "./trace.ts";
 
 export type Settings = {
   models: Models;
-  mode: "team" | "single-agent";
   thinking?: string;
   config: string;
 };
@@ -28,9 +26,8 @@ function recorded(setting: AgentModel, trace: Trace, thinking?: string): AgentMo
   const start = (params: Params) => {
     const system = params.prompt.find((message) => message.role === "system")?.content ?? "";
     const expert = String(system).match(/You are the (\w+) expert/)?.[1];
-    const single = String(system).includes("decision-support analyst");
     const call: ModelCall = {
-      agent: expert ?? (single ? "single_agent" : "orchestrator"),
+      agent: expert ?? "orchestrator",
       model: setting.id,
       startedAt: Date.now(),
       endedAt: Date.now(),
@@ -139,9 +136,6 @@ export async function runCase(spec: EvalCase, settings: Settings): Promise<Trace
     // No recordings: every case is answered live.
     recordings: {},
     observe: (call) => trace.tools.push(call),
-    ...(settings.mode === "single-agent" && {
-      lead: (run) => createSingleAgent(run, run.models.orchestrator),
-    }),
   };
   const request = askRequestSchema.parse({
     question: spec.question,

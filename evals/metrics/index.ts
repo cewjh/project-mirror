@@ -78,11 +78,7 @@ const names = (experts: string[] = [], documents: string[] = []) => [
 
 async function toolChoice(spec: EvalCase, trace: Trace): Promise<Result> {
   const called = used(trace);
-  // The single agent has no experts, so only its documents can be checked.
-  const single = trace.tools.some((call) => call.agent === "single_agent");
-  const relevant = (list: string[]) =>
-    list.filter((name) => !single || !name.startsWith("ask_expert:"));
-  const expected = relevant(names(spec.experts, spec.documents));
+  const expected = names(spec.experts, spec.documents);
   const forbidden = names(spec.forbiddenExperts, spec.forbiddenDocuments);
   const toCalls = (list: string[]) => list.map((name) => new ToolCall({ name }));
   let score = 1;

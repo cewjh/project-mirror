@@ -116,20 +116,3 @@ How to work:
   }
 ${hiddenRules(role)}${answerRules}`;
 }
-
-export function singleAgentPrompt(role: Role): string {
-  const finance = expertsFor(role).includes("finance");
-  return `You are a company's decision-support analyst. You answer a manager's question with a reasoned, sourced recommendation.
-${context}
-
-Documents you can read:
-${documentList(role, "single_agent")}
-
-How to work:
-- Query the data yourself; let SQL do sums, ratios, and changes. For a budget decision, look at every department it touches and read "strategy".
-- Send independent queries in the same step so they run in parallel. If a query fails, correct the SQL and try again.
-${finance ? '- run_query takes a database: "finance" holds cash_ledger and finance_facts, "company" holds the other tables.\n' : ""}${hiddenRules(role)}${answerRules}
-
-Your data:
-${dictionaryFor(tablesFor(role, "single_agent"))}`;
-}

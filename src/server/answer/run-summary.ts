@@ -2,7 +2,7 @@ import type { UIMessageStreamWriter } from "ai";
 import type { AskMessage } from "../../shared/ask.ts";
 
 /** Who wrote the answer the user keeps. `explanation`: only a text that says why there is none. */
-type Path = "live" | "fallback" | "recorded" | "rules" | "explanation" | "none";
+type Path = "live" | "recorded" | "rules" | "explanation" | "none";
 /** Why the Gemini team did not write it. */
 type Reason = "no_model" | "budget" | "daily" | "busy" | "failed" | "disconnected";
 
@@ -28,7 +28,6 @@ export function createRunSummary(start: { runId: string; role: string; question:
     inputTokens: 0,
     outputTokens: 0,
     costUsd: 0,
-    neurons: 0,
     /** Failed model calls by HTTP status or error name. */
     failures: {} as Record<string, number>,
   };

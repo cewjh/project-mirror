@@ -114,7 +114,7 @@ describe("history and labels", () => {
     expect(stepSummary([data("1", "orchestrator", "done"), data("2", "sales", "failed")])).toBe(
       "1 uzman, 2 adım, 1 adım başarısız",
     );
-    expect(stepSummary([data("1", "single_agent", "done")])).toBe("1 adım");
+    expect(stepSummary([data("1", "orchestrator", "done")])).toBe("1 adım");
   });
 
   it("names the source of an answer", () => {

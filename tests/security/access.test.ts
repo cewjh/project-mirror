@@ -15,44 +15,32 @@ import { asD1 } from "../helpers/d1.ts";
 import { loadDatabases } from "../helpers/databases.ts";
 import { execute } from "../helpers/execute.ts";
 
-const READERS: Reader[] = [...EXPERTS, "orchestrator", "single_agent"];
+const READERS: Reader[] = [...EXPERTS, "orchestrator"];
 const open = ["marketing", "sales", "operations", "product", "technology"];
 const reports = { operations: ["operations_report"], technology: ["technology_report"] };
 
 const MATRIX = {
   top_management: {
     experts: [...open, "finance"],
-    single: ["company", "finance"],
     documents: {
       ...reports,
       orchestrator: ["strategy", "meeting_notes"],
       finance: ["finance_assumptions"],
-      single_agent: [
-        "strategy",
-        "meeting_notes",
-        "operations_report",
-        "technology_report",
-        "finance_assumptions",
-      ],
     },
   },
   finance: {
     experts: [...open, "finance"],
-    single: ["company", "finance"],
     documents: {
       ...reports,
       orchestrator: ["strategy"],
       finance: ["finance_assumptions"],
-      single_agent: ["strategy", "operations_report", "technology_report", "finance_assumptions"],
     },
   },
   department_employee: {
     experts: open,
-    single: ["company"],
     documents: {
       ...reports,
       orchestrator: ["strategy"],
-      single_agent: ["strategy", "operations_report", "technology_report"],
     },
   },
 };
@@ -61,12 +49,8 @@ test.each(ROLES)("access matrix of %s", (role) => {
   const expected = MATRIX[role];
   expect(expertsFor(role)).toEqual(expected.experts);
   for (const reader of READERS) {
-    const databases =
-      reader === "single_agent"
-        ? expected.single
-        : expected.experts.includes(reader)
-          ? [reader === "finance" ? "finance" : "company"]
-          : [];
+    const own = reader === "finance" ? "finance" : "company";
+    const databases = expected.experts.includes(reader) ? [own] : [];
     expect(databasesFor(role, reader), reader).toEqual(databases);
     const documents: Partial<Record<Reader, string[]>> = expected.documents;
     expect(documentsFor(role, reader), reader).toEqual(documents[reader] ?? []);
@@ -99,12 +83,11 @@ test.each(READERS)("an employee reaches no finance data as %s", async (reader) =
   });
   if (query) {
     for (const table of dataOf("finance").tables) {
-      for (const database of ["company", "finance", "toString"]) {
-        const sql = `SELECT * FROM ${table}`;
-        const result = await execute(query, { sql, database, purpose: "Deneme" });
-        expect(result.error).toMatch(/no such table|not available/);
-        expect(result.rows).toBeUndefined();
-      }
+      const sql = `SELECT * FROM ${table}`;
+      // An invented database field changes nothing.
+      const result = await execute(query, { sql, database: "finance", purpose: "Deneme" });
+      expect(result.error).toMatch(/no such table/);
+      expect(result.rows).toBeUndefined();
     }
   }
   const read = createReadDocumentTool("department_employee", reader);
@@ -125,7 +108,7 @@ test.each(READERS)("an employee gets no finance note as %s", async (reader) => {
     "SELECT 1 AS x -- forecast_collections_try",
     "SELECT 'forecast_collections_try' AS x, * FROM (SELECT 'finance_facts')",
   ]) {
-    const result = await execute(query, { sql, database: "company", purpose: "Deneme" });
+    const result = await execute(query, { sql, purpose: "Deneme" });
     expect(result.notes, sql).toEqual([]);
   }
 });

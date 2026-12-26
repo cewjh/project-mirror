@@ -11,7 +11,6 @@ const { values } = parseArgs({
     critical: { type: "boolean" },
     repeats: { type: "string" },
     thinking: { type: "string" },
-    mode: { type: "string" },
     parallel: { type: "string" },
     label: { type: "string" },
     fresh: { type: "boolean" },

@@ -123,13 +123,13 @@ export const liveAnswer = () =>
     step("step-1", "marketing", "Harcamayı okuyor"),
     ...text("a", "BU METİN GÖRÜNMEMELİ"),
     attempt("live", "ikinci-model"),
-    step("fallback-step-1", "marketing", "Harcama ve lead sayısını aylara göre topluyor"),
-    step("fallback-step-2", "finance", "Aralık sonu nakdini iki bütçe için hesaplıyor"),
+    step("second-step-1", "marketing", "Harcama ve lead sayısını aylara göre topluyor"),
+    step("second-step-2", "finance", "Aralık sonu nakdini iki bütçe için hesaplıyor"),
     {
       type: "data-evidence",
-      id: "fallback-step-1",
+      id: "second-step-1",
       data: {
-        id: "fallback-step-1",
+        id: "second-step-1",
         agent: "marketing",
         kind: "query",
         sql: "SELECT month, SUM(spend_try) AS spend_try\nFROM marketing_monthly\nGROUP BY month",

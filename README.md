@@ -59,7 +59,7 @@ The payroll detail file is not part of this repository.
 | `src/server/agents/` | Orchestrator, experts, prompts, run limits |
 | `src/server/tools/` | `run_query`, `read_document`, `ask_expert`, `show_chart` |
 | `src/server/access.ts` | The only place that decides who may reach what |
-| `src/server/answer/` | Question flow, ready questions, fallbacks |
+| `src/server/answer/` | Question flow, ready questions, answers without a model |
 | `src/web/` | React screen |
 | `data/source/` | The supplied company data |
 | `evals/`, `tests/` | Agent evaluations, code tests |

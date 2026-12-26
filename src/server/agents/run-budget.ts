@@ -1,6 +1,6 @@
 // One object per question. Every model call of every agent passes through it, retries included.
 import { APICallError, type PrepareStepFunction, type ToolSet, wrapLanguageModel } from "ai";
-import { FALLBACK_MODEL, PRICES, RUN_LIMITS, type RunLimits, USD_PER_NEURON } from "../config.ts";
+import { PRICES, RUN_LIMITS, type RunLimits } from "../config.ts";
 import type { Model } from "./models.ts";
 
 export const TOOLS_OFF =
@@ -25,8 +25,7 @@ export function createRunBudget(limits: RunLimits = RUN_LIMITS, stop?: AbortSign
   const abort = () => controller.abort(stop?.reason);
   if (stop?.aborted) abort();
   stop?.addEventListener("abort", abort, { once: true });
-  // costUsd is the Gemini cost; the fallback model is counted in neurons.
-  const totals = { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0, neurons: 0 };
+  const totals = { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 };
   const models = new Set<string>();
   const failures: Record<string, number> = {};
   const elapsed = () => Date.now() - started;
@@ -45,9 +44,7 @@ export function createRunBudget(limits: RunLimits = RUN_LIMITS, stop?: AbortSign
     const output = usage.outputTokens.total ?? 0;
     totals.inputTokens += input;
     totals.outputTokens += output;
-    const cost = costOf(modelId, input, output);
-    if (modelId === FALLBACK_MODEL) totals.neurons += cost / USD_PER_NEURON;
-    else totals.costUsd += cost;
+    totals.costUsd += costOf(modelId, input, output);
   };
 
   // The status or name only: a message can quote the question.

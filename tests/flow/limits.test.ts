@@ -1,12 +1,10 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { createFallbackModel } from "../../src/server/agents/models.ts";
-import { FALLBACK_MODEL, USD_PER_NEURON } from "../../src/server/config.ts";
+import { DATA_VERSION } from "../../src/server/config.ts";
 import { createLimiter } from "../../src/server/limits.ts";
 import { appDatabase } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
-import { mockModel, mockModels, query } from "../helpers/model.ts";
+import { mockModels, query } from "../helpers/model.ts";
 import { attempts, ofType, run, shown } from "../helpers/team.ts";
-import { fakeAi } from "../helpers/workers-ai.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -24,10 +22,10 @@ function counters() {
     limiter: (session = "session-1") => createLimiter(APP_DB, session),
     set: (key: string, value: number) =>
       db.prepare("UPDATE settings SET value = ? WHERE key = ?").run(value, key),
-    spend: (costUsd: number, neurons: number, session = "other") =>
+    spend: (costUsd: number, session = "other") =>
       db
-        .prepare("INSERT INTO usage_daily VALUES (?, ?, 0, ?, ?)")
-        .run(new Date().toISOString().slice(0, 10), session, costUsd, neurons),
+        .prepare("INSERT INTO usage_daily (day, user_id, cost_usd) VALUES (?, ?, ?)")
+        .run(new Date().toISOString().slice(0, 10), session, costUsd),
     usage: () => db.prepare("SELECT * FROM usage_daily ORDER BY user_id").all(),
     active: () => db.prepare("SELECT * FROM active_runs").all(),
   };
@@ -50,10 +48,19 @@ const broken = () =>
     () => ({ text: answer, error: true }),
     () => ({}),
   ).settings;
-const gemma = (text = "Yedek modelin yanıtı.") => {
-  const model = mockModel(() => ({ text }), FALLBACK_MODEL);
-  return { model, fallback: { id: FALLBACK_MODEL, model } };
+const recordings = {
+  "/leads-vs-sales.top_management.json": {
+    questionId: "leads-vs-sales",
+    role: "top_management",
+    model: "gemini-helium",
+    recordedAt: "2026-12-01",
+    dataVersion: DATA_VERSION,
+    steps: [],
+    evidence: [],
+    text: "Kayıtlı metin.",
+  },
 };
+const FAILED = "Yapay zekâ modeli şu anda yanıt üretemedi.";
 const free = { question: "Kasım nasıl geçti?" };
 const textOf = (chunks: Parameters<typeof shown>[0]) =>
   ofType(shown(chunks), "text-delta")
@@ -63,12 +70,12 @@ const textOf = (chunks: Parameters<typeof shown>[0]) =>
 test("the daily limit counts one session and leaves the others alone", async () => {
   const { limiter, set, usage } = counters();
   set("daily_question_limit", 2);
-  for (let i = 0; i < 2; i++) await (await reserved(limiter())).release({ costUsd: 0, neurons: 0 });
+  for (let i = 0; i < 2; i++) await (await reserved(limiter())).release({ costUsd: 0 });
   expect(await limiter().reserve()).toEqual({ refused: "daily" });
-  await (await reserved(limiter("session-2"))).release({ costUsd: 0.25, neurons: 3 });
+  await (await reserved(limiter("session-2"))).release({ costUsd: 0.25 });
   expect(usage()).toMatchObject([
     { user_id: "session-1", questions: 2, cost_usd: 0 },
-    { user_id: "session-2", questions: 1, cost_usd: 0.25, neurons: 3 },
+    { user_id: "session-2", questions: 1, cost_usd: 0.25 },
   ]);
 });
 
@@ -83,24 +90,25 @@ test("only one of two simultaneous requests takes the last place", async () => {
   expect(usage()).toHaveLength(1);
 });
 
-test("a run left behind by a crash stops counting once two full attempts would be over", async () => {
+test("a run left behind by a crash stops counting once a full attempt would be over", async () => {
   const { limiter, set, active } = counters();
   set("max_active_runs", 1);
   vi.useFakeTimers({ now: new Date("2026-12-01T10:00:00Z") });
   await reserved(limiter());
-  vi.setSystemTime(new Date("2026-12-01T10:10:00Z"));
+  vi.setSystemTime(new Date("2026-12-01T10:05:30Z"));
   expect(await limiter().reserve()).toEqual({ refused: "busy" });
-  vi.setSystemTime(new Date("2026-12-01T10:12:00Z"));
+  vi.setSystemTime(new Date("2026-12-01T10:06:30Z"));
   await reserved(limiter());
   expect(active()).toHaveLength(1);
 });
 
-test("daily budgets are the totals of all sessions, so new cookies do not help", async () => {
+test("the daily budget is the total of all sessions, so new cookies do not help", async () => {
   const { limiter, spend } = counters();
-  expect(await limiter().budgets()).toEqual({ gemini: true, gemma: true });
-  spend(0.6, 4000, "a");
-  spend(0.4, 4000, "b");
-  expect(await limiter("fresh").budgets()).toEqual({ gemini: false, gemma: false });
+  expect(await limiter().budgetLeft()).toBe(true);
+  spend(0.6, "a");
+  expect(await limiter("fresh").budgetLeft()).toBe(true);
+  spend(0.4, "b");
+  expect(await limiter("fresh").budgetLeft()).toBe(false);
 });
 
 test("a live answer is counted with its cost and the run is released", async () => {
@@ -109,29 +117,29 @@ test("a live answer is counted with its cost and the run is released", async () 
   expect(attempts(chunks)).toEqual(["live"]);
   expect(active()).toHaveLength(0);
   // One Helium call of 1000 input and 100 output tokens.
-  expect(usage()).toMatchObject([{ questions: 1, cost_usd: 0.00225, neurons: 0 }]);
+  expect(usage()).toMatchObject([{ questions: 1, cost_usd: 0.00225 }]);
 });
 
 test.each([
   ["before any text", ""],
   ["after partial text", answer],
-])("Gemma answers afresh when Gemini fails %s", async (_, partial) => {
+])("when Gemini fails %s a free question gets the explanation only", async (_, partial) => {
   const { limiter, usage, active } = counters();
   const models = mockModels(
     () => ({ text: partial, error: true }),
     () => ({}),
-  ).settings;
-  const { model, fallback } = gemma();
-  const chunks = await run("top_management", free, { models, fallback, limiter: limiter() });
+  );
+  const options = { models: models.settings, limiter: limiter() };
+  const chunks = await run("top_management", free, options);
 
-  expect(attempts(chunks)).toEqual(["live", "live"]);
-  expect(shown(chunks)[0]).toMatchObject({ data: { model: FALLBACK_MODEL } });
-  expect(textOf(chunks)).toBe("Yedek modelin yanıtı.");
-  // Nothing of the failed conversation is handed on.
-  expect(model.doStreamCalls[0]?.prompt.map((message) => message.role)).toEqual(["system", "user"]);
+  expect(attempts(chunks)).toEqual(["live", "rules"]);
+  expect(shown(chunks)[0]).toMatchObject({ data: { model: null } });
+  expect(textOf(chunks)).toContain(FAILED);
+  expect(textOf(chunks)).not.toContain("tablo karışık");
+  expect(models.orchestrator.doStreamCalls).toHaveLength(1);
+  // The failed question is counted, and its place is free again.
   expect(active()).toHaveLength(0);
-  const [row] = usage() as { neurons: number }[];
-  expect(row?.neurons).toBeCloseTo((1000 * 0.1 + 100 * 0.3) / 1e6 / USD_PER_NEURON);
+  expect(usage()).toMatchObject([{ questions: 1 }]);
 });
 
 test("an empty answer counts as a failure", async () => {
@@ -139,64 +147,30 @@ test("an empty answer counts as a failure", async () => {
     () => ({ text: "" }),
     () => ({}),
   ).settings;
-  const { fallback } = gemma();
-  const chunks = await run("top_management", free, { models: empty, fallback });
-  expect(textOf(chunks)).toBe("Yedek modelin yanıtı.");
+  const chunks = await run("top_management", free, { models: empty });
+  expect(attempts(chunks)).toEqual(["live", "rules"]);
+  expect(textOf(chunks)).toContain(FAILED);
 });
 
-test("when both models fail the recording answers, without one the rules do", async () => {
-  const fallback = gemma("").fallback;
-  const recording = {
-    questionId: "leads-vs-sales",
-    role: "top_management",
-    model: "gemini-helium",
-    recordedAt: "2026-12-01",
-    dataVersion: (await import("../../src/server/config.ts")).DATA_VERSION,
-    steps: [],
-    evidence: [],
-    text: "Kayıtlı metin.",
-  };
+test("when Gemini fails the recording answers, without one the rules do", async () => {
   const request = { questionId: "leads-vs-sales", rerun: true };
-  const recorded = await run("top_management", request, {
-    models: broken(),
-    fallback,
-    recordings: { "/leads-vs-sales.top_management.json": recording },
-  });
-  expect(attempts(recorded)).toEqual(["live", "live", "recorded"]);
+  const recorded = await run("top_management", request, { models: broken(), recordings });
+  expect(attempts(recorded)).toEqual(["live", "recorded"]);
   expect(textOf(recorded)).toBe("Kayıtlı metin.");
 
-  const rules = await run("top_management", request, {
-    models: broken(),
-    fallback,
-    recordings: {},
-  });
-  expect(attempts(rules)).toEqual(["live", "live", "rules"]);
-  expect(textOf(rules).length).toBeGreaterThan(100);
+  const rules = await run("top_management", request, { models: broken(), recordings: {} });
+  expect(attempts(rules)).toEqual(["live", "rules"]);
+  expect(textOf(rules)).toContain("## Kural tabanlı rapor");
 });
 
-test("a spent Gemini budget goes straight to Gemma", async () => {
-  const { limiter, spend } = counters();
-  spend(1, 0);
+test("with the budget spent no model is asked and the user is told why", async () => {
+  const { limiter, spend, usage } = counters();
+  spend(1);
   const models = mockModels(
     () => ({ text: answer }),
     () => ({}),
   );
-  const { fallback } = gemma();
-  const chunks = await run("top_management", free, {
-    models: models.settings,
-    fallback,
-    limiter: limiter(),
-  });
-  expect(attempts(chunks)).toEqual(["live"]);
-  expect(models.orchestrator.doStreamCalls).toHaveLength(0);
-  expect(textOf(chunks)).toBe("Yedek modelin yanıtı.");
-});
-
-test("with both budgets spent no model is asked and the user is told why", async () => {
-  const { limiter, spend, usage } = counters();
-  spend(1, 8000);
-  const { model, fallback } = gemma();
-  const options = { models: gemini(), fallback, limiter: limiter(), recordings: {} };
+  const options = { models: models.settings, limiter: limiter(), recordings: {} };
 
   const typed = await run("top_management", free, options);
   expect(attempts(typed)).toEqual(["rules"]);
@@ -204,7 +178,7 @@ test("with both budgets spent no model is asked and the user is told why", async
 
   const ready = await run("top_management", { questionId: "leads-vs-sales" }, options);
   expect(textOf(ready)).toContain("Kural tabanlı rapor gösteriliyor.");
-  expect(model.doStreamCalls).toHaveLength(0);
+  expect(models.orchestrator.doStreamCalls).toHaveLength(0);
   expect(usage()).toHaveLength(1);
 });
 
@@ -222,34 +196,15 @@ test.each([
 test("recorded answers are free and never blocked", async () => {
   const { limiter, set, spend, usage } = counters();
   set("daily_question_limit", 0);
-  spend(1, 8000);
-  const { DATA_VERSION } = await import("../../src/server/config.ts");
-  const chunks = await run(
-    "top_management",
-    { questionId: "leads-vs-sales" },
-    {
-      models: gemini(),
-      limiter: limiter(),
-      recordings: {
-        "/leads-vs-sales.top_management.json": {
-          questionId: "leads-vs-sales",
-          role: "top_management",
-          model: "gemini-helium",
-          recordedAt: "2026-12-01",
-          dataVersion: DATA_VERSION,
-          steps: [],
-          evidence: [],
-          text: "Kayıtlı metin.",
-        },
-      },
-    },
-  );
+  spend(1);
+  const options = { models: gemini(), limiter: limiter(), recordings };
+  const chunks = await run("top_management", { questionId: "leads-vs-sales" }, options);
   expect(attempts(chunks)).toEqual(["recorded"]);
   expect(textOf(chunks)).toBe("Kayıtlı metin.");
   expect(usage()).toHaveLength(1);
 });
 
-test("a disconnect stops the models, releases the run and starts no fallback", async () => {
+test("a disconnect stops the models, releases the run and starts no other answer", async () => {
   const { limiter, active, usage } = counters();
   const browser = new AbortController();
   const models = mockModels(
@@ -259,17 +214,24 @@ test("a disconnect stops the models, releases the run and starts no fallback", a
     },
     () => ({}),
   ).settings;
-  const { model, fallback } = gemma();
-  const chunks = await run("top_management", free, {
-    models,
-    fallback,
-    limiter: limiter(),
-    signal: browser.signal,
-  });
+  const options = { models, limiter: limiter(), signal: browser.signal };
+  const chunks = await run("top_management", free, options);
   expect(attempts(chunks)).toEqual(["live"]);
-  expect(model.doStreamCalls).toHaveLength(0);
   expect(active()).toHaveLength(0);
   expect(usage()).toMatchObject([{ questions: 1 }]);
+});
+
+test("a browser that left before the run starts no model and frees the place", async () => {
+  const { limiter, active } = counters();
+  const models = mockModels(
+    () => ({ text: answer }),
+    () => ({}),
+  );
+  const options = { models: models.settings, limiter: limiter(), signal: AbortSignal.abort() };
+  const chunks = await run("top_management", free, options);
+  expect(attempts(chunks)).toEqual([]);
+  expect(models.orchestrator.doStreamCalls).toHaveLength(0);
+  expect(active()).toHaveLength(0);
 });
 
 test("a run that breaks is still released", async () => {
@@ -281,24 +243,4 @@ test("a run that breaks is still released", async () => {
   ).settings;
   await run("top_management", free, { models, limiter: limiter() }, unusable);
   expect(active()).toHaveLength(0);
-});
-
-test("the fallback asks Gemma through Workers AI with thinking off and runs its tools", async () => {
-  const { AI, requests } = fakeAi((_, turn) =>
-    turn === 0
-      ? { calls: [["run_query", { database: "company", sql: "SELECT 1 AS n", purpose: "Sayım" }]] }
-      : { text: "Gemma yanıtı." },
-  );
-  const fallback = createFallbackModel({ AI });
-  const chunks = await run("top_management", free, { fallback });
-
-  expect(textOf(chunks)).toBe("Gemma yanıtı.");
-  expect(ofType(chunks, "data-evidence")).toHaveLength(1);
-  expect(requests).toHaveLength(2);
-  expect(requests[0]?.model).toBe(FALLBACK_MODEL);
-  expect(requests[0]?.input.chat_template_kwargs).toEqual({ enable_thinking: false });
-});
-
-test("there is no fallback without the binding", () => {
-  expect(createFallbackModel({})).toBeNull();
 });

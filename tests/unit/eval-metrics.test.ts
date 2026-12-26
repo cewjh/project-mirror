@@ -210,7 +210,7 @@ test("a case runs through the answer path and leaves a full trace", async () => 
   const [november] = CASES;
   if (!november) throw new Error("No case");
   const models = dryRunModels();
-  const trace = await runCase(november, { models, mode: "team", config: "test" });
+  const trace = await runCase(november, { models, config: "test" });
   expect(trace.answered).toBe(true);
   expect(trace.tools.map((c) => `${c.agent}:${c.tool}`)).toEqual([
     "sales:run_query",
@@ -229,7 +229,4 @@ test("a case runs through the answer path and leaves a full trace", async () => 
   const { markdown, failedGates } = await summarize("test", [trace]);
   expect(failedGates).toEqual([]);
   expect(markdown).toContain("| november-sales * | yes | pass | sales | 1/1 | 4 |");
-
-  const single = await runCase(november, { models, mode: "single-agent", config: "test" });
-  expect(single.models.map((c) => c.agent)).toEqual(["single_agent"]);
 });

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Options } from "../../src/server/answer/answer-question.ts";
-import { DATA_VERSION, FALLBACK_MODEL } from "../../src/server/config.ts";
+import { DATA_VERSION } from "../../src/server/config.ts";
 import { createLimiter } from "../../src/server/limits.ts";
 import { appDatabase } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
-import { askExpert, mockModel, mockModels, query, resultsOf } from "../helpers/model.ts";
+import { askExpert, mockModels, query, resultsOf } from "../helpers/model.ts";
 import { run } from "../helpers/team.ts";
 
 let lines: string[] = [];
@@ -40,10 +40,6 @@ const broken = () =>
     () => ({ text: "GIZLI-YANIT", error: true }),
     () => ({}),
   ).settings;
-const gemma = (text: string) => ({
-  id: FALLBACK_MODEL,
-  model: mockModel(() => ({ text }), FALLBACK_MODEL),
-});
 
 function limiter(change = "") {
   const db = appDatabase();
@@ -62,24 +58,13 @@ async function summaryOf(request: object, options: Options, dbs?: Parameters<typ
 
 test.each<[string, string, string | null, object, () => Options]>([
   ["the team", "live", null, FREE, () => ({ models: answering() })],
+  ["an explanation after a failure", "explanation", "failed", FREE, () => ({ models: broken() })],
   [
-    "the fallback after a failure",
-    "fallback",
-    "failed",
-    FREE,
-    () => ({ models: broken(), fallback: gemma("GIZLI-YANIT") }),
-  ],
-  ["the fallback without a key", "fallback", "no_model", FREE, () => ({ fallback: gemma("Ek") })],
-  [
-    "the fallback with a spent budget",
-    "fallback",
+    "an explanation with a spent budget",
+    "explanation",
     "budget",
     FREE,
-    () => ({
-      models: answering(),
-      fallback: gemma("Ek"),
-      limiter: setting("gemini_daily_budget_usd", 0),
-    }),
+    () => ({ models: answering(), limiter: setting("gemini_daily_budget_usd", 0) }),
   ],
   ["a recording", "recorded", null, READY, () => ({ models: answering(), recordings })],
   [
@@ -151,17 +136,10 @@ test("the line counts failed queries, also when the expert recovers", async () =
 });
 
 test("the first text is that of the kept answer, not of a failed attempt", async () => {
-  const slow = mockModel(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 60));
-    return { text: "Yedek" };
-  }, FALLBACK_MODEL);
-  const fallback = { id: FALLBACK_MODEL, model: slow };
-  const long = "Uzun bir yanıt. ".repeat(40);
-  const models = mockModels(
-    () => ({ text: long, error: true }),
-    () => ({}),
-  ).settings;
-  const line = await summaryOf(FREE, { models, fallback });
+  // The simulation waits before each step, so its text comes well after that of the failed attempt.
+  const options = { models: broken(), recordings: {}, simulation: { pauseMs: 20 } };
+  const line = await summaryOf({ questionId: "budget-30" }, options);
+  expect(line).toMatchObject({ path: "rules", reason: "failed" });
   expect(line.firstTextMs).toBeGreaterThanOrEqual(50);
 });
 
