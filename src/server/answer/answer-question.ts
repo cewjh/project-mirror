@@ -226,7 +226,10 @@ async function answerLive(
   }
   if (answered) return "answered";
   summary.reason = signal?.aborted ? "disconnected" : "failed";
-  return signal?.aborted ? "aborted" : "failed";
+  if (signal?.aborted) return "aborted";
+  // Names and status codes only. Workers Issues collects this line.
+  console.error("live answer failed:", summary.error, ...Object.keys(summary.failures));
+  return "failed";
 }
 
 /** Checks the request and hands it, with the role of the session, to an object of its own. */

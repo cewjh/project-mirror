@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
         runWorkerFirst: ["/api/*"],
       },
       // Logs only. Workers traces would record the SQL of every query.
-      observability: { enabled: true },
+      observability: { enabled: true, issues: { enabled: true } },
       exports: { AnswerRunner: exports.durableObject({ storage: "sqlite" }) },
       env: {
         ANSWER_RUNNER: bindings.durableObject({

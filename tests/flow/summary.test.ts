@@ -84,6 +84,9 @@ test.each<[string, string, string | null, object, () => Options]>([
   expect(line.firstTextMs).toBeGreaterThanOrEqual(0);
   expect(line.durationMs).toBeGreaterThanOrEqual(line.firstTextMs);
   expect(lines[0]).not.toContain("GIZLI");
+  // Workers Issues collects error lines: one for a failed live answer, none for a reached limit.
+  const errors = vi.mocked(console.error).mock.calls;
+  expect(errors).toEqual(reason === "failed" ? [["live answer failed:", "no_answer"]] : []);
 });
 
 test("the line counts failed queries, also when the expert recovers", async () => {
@@ -132,6 +135,7 @@ test("a gone browser and a broken report still write the line", async () => {
   ).settings;
   const gone = await summaryOf(FREE, { models, signal: browser.signal });
   expect(gone).toMatchObject({ path: "none", reason: "disconnected" });
+  expect(console.error).not.toHaveBeenCalled();
 
   lines = [];
   const unusable = { company: null, finance: null } as never;

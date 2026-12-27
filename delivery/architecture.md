@@ -83,5 +83,5 @@ flowchart LR
 | **Ekran** | React, Vite | Canlı adımlar, grafikler ve açılabilen kaynaklar tek sayfada |
 | **Agent testleri** | DeepEval, 20 Türkçe soru | Araç seçimini, rakamları ve yetkiyi kod puanlıyor |
 | **Kod testleri** | Vitest, Playwright, Biome | Birim, güvenlik ve tarayıcı testleri, kod denetimi |
-| **İzleme** | Cloudflare Workers Observability | Yanlış bir cevapta hangi agent'ın ne sorguladığı adım adım görülüyor |
+| **İzleme** | Cloudflare Workers Observability | Yanlış bir cevapta hangi agent'ın ne sorguladığı Agent Traces'te adım adım görülüyor. Canlıdaki hatalar Workers Issues'ta gruplanıyor |
 | **Yayın** | GitHub Actions, Cloudflare CLI (`cf`) | Testler geçmeden canlıya çıkmıyor |

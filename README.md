@@ -138,7 +138,7 @@ The agent loop and the tools do not depend on this company, but the descriptions
 
 After that, a push to `main` deploys code changes once the checks pass. This needs the GitHub secret `CLOUDFLARE_API_TOKEN` (role Workers Editor, limited to this Worker) and the variable `CLOUDFLARE_ACCOUNT_ID`. In a copy of this repository, also replace the address (`SITE`) and the database ids (`D1_IDS`) in `.github/workflows/ci.yml` with your own.
 
-To see agent traces, turn on agent tracing in the Observability settings of the Cloudflare account.
+To see agent traces, turn on agent tracing in the Observability settings of the Cloudflare account. Errors of the live app are grouped on the Issues page of the Worker.
 
 ## Limits
 
