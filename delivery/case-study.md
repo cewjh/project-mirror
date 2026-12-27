@@ -145,7 +145,9 @@ Her uzman kendi tablolarının açıklamasını görüyor, soruya göre SQL yaz�
 
 **Roller: Departmanların uzmanlıkları nasıl temsil edilecek?**
 
-Her departmanın kendi verisi ve talimatı olan bir uzman agent'ı var. Orchestrator sorunun hangi departmanları ilgilendirdiğine karar verip yalnızca onlara soruyor. Her uzmana yalnızca kendi verisini açtım: alakasız bilgi kafasını karıştırmıyor, her çağrı daha küçük bir context'le daha hızlı ve ucuz çalışıyor, yetki de net ayrılıyor.
+Her departmanın kendi verisi ve talimatı olan bir uzman agent'ı var. Orchestrator sorunun hangi departmanları ilgilendirdiğine karar verip yalnızca onlara soruyor. Her uzmana yalnızca kendi tablolarını tanıttım: alakasız bilgi kafasını karıştırmıyor, her çağrı daha küçük bir context'le daha hızlı ve ucuz çalışıyor.
+
+Finans verisini ayrı bir tabloya değil, ayrı bir veritabanına koydum. SQL'i agent'lar yazdığı için, aynı veritabanındaki bir tabloyu başka bir uzman da sorgulayabilirdi. Ayrı veritabanına ise yalnızca finans uzmanı bağlanabiliyor. Kullanıcının finans yetkisi yoksa bu uzman hiç çalışmıyor.
 
 **İletişim ve hafıza: Bilgi nasıl aktarılacak, ne hatırlanacak?**
 
