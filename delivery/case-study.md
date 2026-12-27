@@ -1,6 +1,6 @@
 # Project Mirror: Aday Çalışması
 
-**Aday:** Semih Işık | **Kod:** [GitHub](https://github.com/cewjh/project-mirror) ([kurulum](../README.md)) | **Örnek çıktı:** [sample-output.md](sample-output.md) | **Canlı demo:** https://project-mirror.cewjh-i.workers.dev (erişim kodu ayrıca iletilir)
+**Aday:** Semih Işık | **Kod:** [GitHub](https://github.com/cewjh/project-mirror) ([kurulum](../README.md)) | **Örnek çıktı:** [sample-output.md](sample-output.md) | **Mimari:** [architecture.md](architecture.md) | **Canlı demo:** https://project-mirror.cewjh-i.workers.dev (erişim kodu ayrıca iletilir)
 
 Project Mirror, yönetimin sorularını şirket verileriyle cevaplayan çok agent'lı bir karar destek sistemi. Bir orchestrator soruyu altı departman uzmanına dağıtıyor, uzmanlar kendi verilerini sorguluyor, orchestrator görüşleri karşılaştırıp kaynaklarıyla tek bir öneri yazıyor. Kararı yönetici veriyor.
 
@@ -202,6 +202,8 @@ Sistem gerekçeli öneriyi ve kaynaklarını sunduğu yerde duruyor, kararı yö
 | **Vercel AI SDK** | Agent döngüsü, araç kullanımı ve akışlı cevap hazır geliyor. Hafif, model sağlayıcısını değiştirmek de kolay |
 | **TypeScript** | Sunucu ve ekran tek dilde. Hızlı geliştiriliyor, yapay zeka kütüphanelerinin desteği iyi |
 | **Cloudflare (Workers, D1)** | Hazır hesabımla canlı demoyu hızlıca yayınlayabildim. Veritabanı ve izleme aynı yerde, maliyeti düşük |
+
+Kullandığım bütün teknolojiler ve nedenleri [mimari sayfasında](architecture.md#4-tech-stack).
 
 ### 2.3 Elediğim alternatifler
 

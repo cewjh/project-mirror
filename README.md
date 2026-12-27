@@ -6,6 +6,7 @@ It was built for a case study about a fictional education technology company. Al
 
 - **Live demo:** https://project-mirror.cewjh-i.workers.dev (needs an access code)
 - **Case study answers (Turkish):** [delivery/case-study.md](delivery/case-study.md)
+- **Architecture and tech stack (Turkish):** [delivery/architecture.md](delivery/architecture.md)
 - **Sample output (Turkish):** [delivery/sample-output.md](delivery/sample-output.md)
 
 <img src="delivery/images/live-answer.png" width="480" alt="Live answer to the question whether to raise the marketing budget by 30%: a recommendation, a cash threshold check, and a chart of the contribution after marketing in three cases">
@@ -117,7 +118,7 @@ The ready question about cash is locked for a department employee. A free questi
 | `src/server/answer/` | Question flow, ready questions, answers without a model |
 | `src/web/` | React screen |
 | `data/source/` | The supplied company data |
-| `delivery/` | The case study answers, design reasons, and sample output, in Turkish |
+| `delivery/` | The case study answers, architecture, and sample output, in Turkish |
 | `evals/`, `tests/`, `e2e/` | Agent evaluations, code tests, browser tests |
 
 ### Using other data
