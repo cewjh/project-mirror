@@ -1,13 +1,14 @@
 /// <reference types="vite/client" />
 import { createGoogle } from "@ai-sdk/google";
 import type { wrapLanguageModel } from "ai";
-import { FREE_KEY_CALLS_PER_MINUTE, MODEL_IDS, THINKING_LEVEL } from "../config.ts";
+import { FREE_KEY_CALLS_PER_MINUTE, MODEL_IDS, RETRIES, THINKING_LEVEL } from "../config.ts";
 import { paced } from "./pace.ts";
 
 export type Model = Parameters<typeof wrapLanguageModel>[0]["model"];
 export type AgentModel = {
   id: string;
   model: Model;
+  maxRetries?: number;
   providerOptions?: { google: { thinkingConfig: { thinkingLevel: string } } };
 };
 export type Models = { orchestrator: AgentModel; expert: AgentModel };
@@ -28,6 +29,7 @@ export function createModels(env: {
   const agentModel = (id: string): AgentModel => ({
     id,
     model: FREE_KEY ? paced(id, google(id), FREE_KEY_CALLS_PER_MINUTE) : google(id),
+    maxRetries: FREE_KEY ? RETRIES.free : RETRIES.paid,
     providerOptions: {
       google: { thinkingConfig: { thinkingLevel: THINKING_LEVEL[id] ?? "low" } },
     },
