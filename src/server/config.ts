@@ -46,6 +46,9 @@ export const FREE_KEY_CALLS_PER_MINUTE = 14;
 /** Per model call. At busy times Google answered up to a quarter of the calls with 503 (2026-12-28). */
 export const MAX_RETRIES = 3;
 
+/** For a stream that breaks after its first output. Only that step runs again, with its own `MAX_RETRIES`. */
+export const STREAM_RETRIES = 2;
+
 /** Before each step of the simulated answer; its queries are too fast to follow. About 4 s in all. */
 export const SIMULATION_PAUSE_MS = 500;
 

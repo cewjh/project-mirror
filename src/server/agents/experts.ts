@@ -5,7 +5,7 @@ import { createReadDocumentTool } from "../tools/read-document.ts";
 import { createRunQueryTool } from "../tools/run-query.ts";
 import type { AgentModel } from "./models.ts";
 import { expertPrompt } from "./prompts.ts";
-import { createQueryLog, markContinued, type Run, tracked } from "./run.ts";
+import { createQueryLog, markContinued, type QueryLog, type Run, tracked } from "./run.ts";
 
 /** Every agent of a question shares its budget, limits, and retry rule. */
 export function createAgent(
@@ -14,7 +14,7 @@ export function createAgent(
   model: AgentModel,
   instructions: string,
   tools: ToolSet,
-  log = createQueryLog(),
+  { log = createQueryLog(), streaming = {} }: { log?: QueryLog; streaming?: object } = {},
 ) {
   return new ToolLoopAgent({
     model: run.budget.wrap(model.model),
@@ -28,6 +28,7 @@ export function createAgent(
     // The default prints the whole error, which can hold the question. One log line is written instead.
     onError: () => {},
     ...run.tracing?.settings(name),
+    ...streaming,
   });
 }
 
@@ -40,7 +41,7 @@ export async function runExpert(run: Run, expert: Expert, question: string) {
   if (document) tools.read_document = document;
   const instructions = expertPrompt(run.role, expert);
   const log = createQueryLog();
-  const agent = createAgent(run, expert, run.models.expert, instructions, tools, log);
+  const agent = createAgent(run, expert, run.models.expert, instructions, tools, { log });
   const { text } = await agent.generate({ prompt: question, abortSignal: run.budget.signal });
   if (text.trim()) markContinued(run.parts, log);
   return text;

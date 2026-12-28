@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { MAX_RETRIES } from "../../src/server/config.ts";
+import { STREAM_RETRIES } from "../../src/server/config.ts";
 import { createLimiter } from "../../src/server/limits.ts";
 import { appDatabase } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
@@ -108,10 +108,9 @@ test("a live answer is counted with its cost and the run is released", async () 
   expect(usage()).toMatchObject([{ questions: 1, cost_usd: 0.00225 }]);
 });
 
-// Only a text that breaks halfway is written again here: earlier breaks are retried by the model itself.
 test.each([
-  ["before any text", "", 1],
-  ["after partial text", answer, MAX_RETRIES + 1],
+  ["before any text", "", STREAM_RETRIES + 1],
+  ["after partial text", answer, STREAM_RETRIES + 1],
 ])("when Gemini fails %s a free question gets the explanation only", async (_, partial, calls) => {
   const { limiter, usage, active } = counters();
   const models = mockModels(

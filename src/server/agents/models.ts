@@ -3,7 +3,6 @@ import { createGoogle } from "@ai-sdk/google";
 import type { wrapLanguageModel } from "ai";
 import { FREE_KEY_CALLS_PER_MINUTE, MODEL_IDS, THINKING_LEVEL } from "../config.ts";
 import { paced } from "./pace.ts";
-import { retryableStream } from "./retryable-stream.ts";
 
 export type Model = Parameters<typeof wrapLanguageModel>[0]["model"];
 export type AgentModel = {
@@ -27,7 +26,7 @@ export function createModels(env: {
     baseURL: env.GEMINI_BASE_URL || undefined,
   });
   const create = (id: string) => {
-    const model = retryableStream(google(id));
+    const model = google(id);
     return FREE_KEY ? paced(id, model, FREE_KEY_CALLS_PER_MINUTE) : model;
   };
   const agentModel = (id: string): AgentModel => ({

@@ -1,5 +1,11 @@
 // One object per question. Every model call of every agent passes through it, retries included.
-import { APICallError, type PrepareStepFunction, type ToolSet, wrapLanguageModel } from "ai";
+import {
+  APICallError,
+  type PrepareStepFunction,
+  StreamProviderError,
+  type ToolSet,
+  wrapLanguageModel,
+} from "ai";
 import { PRICES, RUN_LIMITS, type RunLimits } from "../config.ts";
 import type { Model } from "./models.ts";
 
@@ -49,7 +55,8 @@ export function createRunBudget(limits: RunLimits = RUN_LIMITS, stop?: AbortSign
 
   // The status or name only: a message can quote the question.
   const note = (error: unknown, prefix = "") => {
-    const status = APICallError.isInstance(error) ? error.statusCode : undefined;
+    const known = APICallError.isInstance(error) || StreamProviderError.isInstance(error);
+    const status = known ? error.statusCode : undefined;
     const reason = prefix + String(status ?? (error instanceof Error ? error.name : "Error"));
     failures[reason] = (failures[reason] ?? 0) + 1;
   };

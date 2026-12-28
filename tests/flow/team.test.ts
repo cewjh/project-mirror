@@ -1,7 +1,12 @@
 import { APICallError } from "ai";
 import { expect, test, vi } from "vitest";
 import { TOOLS_OFF } from "../../src/server/agents/run-budget.ts";
-import { MAX_RETRIES, RUN_LIMITS, TOOL_CONCURRENCY } from "../../src/server/config.ts";
+import {
+  MAX_RETRIES,
+  RUN_LIMITS,
+  STREAM_RETRIES,
+  TOOL_CONCURRENCY,
+} from "../../src/server/config.ts";
 import app from "../../src/server/index.ts";
 import { type Step, visibleParts } from "../../src/shared/ask.ts";
 import { APP_DB, sessionOf } from "../helpers/app.ts";
@@ -437,9 +442,22 @@ test("an answer that breaks halfway is written again without asking the experts 
   expect(parts).not.toContain(LONG.trim());
 });
 
+test("a step that breaks after its tool calls runs them only once", async () => {
+  let steps = 0;
+  const models = mockModels((options) => {
+    if (resultsOf(options).length > 0) return { text: FINAL };
+    return { calls: [askExpert("sales")], error: ++steps === 1 };
+  }, salesExpert);
+  const chunks = await run("top_management", {}, { models: models.settings });
+  expect(steps).toBe(2);
+  expect(models.expert.doGenerateCalls).toHaveLength(2);
+  expect(textOf(shown(chunks))).toBe(FINAL);
+  expect(failedSteps(chunks)).toEqual([]);
+});
+
 test("an answer that always breaks halfway ends after the last retry", async () => {
   const models = mockModels(() => ({ text: LONG, error: true }), salesExpert);
   const chunks = await run("top_management", {}, { models: models.settings });
-  expect(models.orchestrator.doStreamCalls).toHaveLength(MAX_RETRIES + 1);
+  expect(models.orchestrator.doStreamCalls).toHaveLength(STREAM_RETRIES + 1);
   expect(attempts(chunks)).toEqual(["live", "rules"]);
 });

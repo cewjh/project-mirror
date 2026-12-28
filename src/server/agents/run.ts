@@ -88,7 +88,7 @@ export const createQueryLog = () => ({
   gotResult: false,
   failedAgain: false,
 });
-type QueryLog = ReturnType<typeof createQueryLog>;
+export type QueryLog = ReturnType<typeof createQueryLog>;
 
 /**
  * After an expert's answer: its failed queries that no later query followed, for example because the

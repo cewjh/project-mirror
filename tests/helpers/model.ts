@@ -5,7 +5,7 @@ import type { Models } from "../../src/server/agents/models.ts";
 
 type Options = MockLanguageModelV4["doStreamCalls"][number];
 export type Call = [tool: string, input: object];
-/** `error` breaks the stream after the text. */
+/** `error` breaks the stream after the text and the tool calls. */
 type Turn = { text?: string; calls?: Call[]; error?: boolean };
 export type Script = (options: Options) => Turn | Promise<Turn>;
 
@@ -51,12 +51,14 @@ function mockModel(script: Script, modelId?: string) {
           ]
         : [];
       const end = turn.error
-        ? [{ type: "error" as const, error: new Error("broken stream") }]
+        ? [...toolCalls(turn), { type: "error" as const, error: new Error("broken stream") }]
         : [
             ...toolCalls(turn),
             { type: "finish" as const, usage, finishReason: finishReason(turn) },
           ];
       return {
+        // Only takes the waiting out of a retry.
+        response: { headers: { "retry-after-ms": "0" } },
         stream: simulateReadableStream({
           chunks: [{ type: "stream-start" as const, warnings: [] }, ...text, ...end],
           initialDelayInMs: null,

@@ -87,7 +87,7 @@ test.each<[string, string, string | null, object, () => Options]>([
   // Workers Issues collects error lines: one for a failed live answer, none for a reached limit.
   const errors = vi.mocked(console.error).mock.calls;
   expect(errors).toEqual(
-    reason === "failed" ? [["live answer failed:", "no_answer", "error:Error"]] : [],
+    reason === "failed" ? [["live answer failed:", "no_answer", "stream:Error"]] : [],
   );
 });
 
