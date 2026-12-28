@@ -1,6 +1,7 @@
+import { APICallError } from "ai";
 import { expect, test, vi } from "vitest";
 import { TOOLS_OFF } from "../../src/server/agents/run-budget.ts";
-import { RUN_LIMITS, TOOL_CONCURRENCY } from "../../src/server/config.ts";
+import { MAX_RETRIES, RUN_LIMITS, TOOL_CONCURRENCY } from "../../src/server/config.ts";
 import app from "../../src/server/index.ts";
 import { type Step, visibleParts } from "../../src/shared/ask.ts";
 import { APP_DB, sessionOf } from "../helpers/app.ts";
@@ -373,4 +374,48 @@ test("the session offers free text only with a model key", async () => {
   };
   expect(await session({})).toBe(false);
   expect(await session({ GEMINI_API_KEY: "test-key" })).toBe(true);
+});
+
+/** Google at a busy time. The header only takes the waiting out of the test. */
+const overloaded = () => {
+  throw new APICallError({
+    message: "high demand",
+    url: "",
+    requestBodyValues: {},
+    statusCode: 503,
+    responseHeaders: { "retry-after-ms": "0" },
+  });
+};
+
+test("an agent never sees an overload that a retry solved", async () => {
+  let expertCalls = 0;
+  const models = mockModels(once([askExpert("sales")]), (options) =>
+    ++expertCalls <= MAX_RETRIES ? overloaded() : salesExpert(options),
+  );
+  const chunks = await run("top_management", {}, { models: models.settings });
+  expect(expertCalls).toBe(MAX_RETRIES + 2);
+  expect(textOf(chunks)).toBe(FINAL);
+  expect(failedSteps(chunks)).toEqual([]);
+  expect(models.orchestrator.doStreamCalls).toHaveLength(2);
+});
+
+test("an expert without retries left reaches the orchestrator as one missing view", async () => {
+  let seen = "";
+  const models = mockModels((options) => {
+    seen = resultsOf(options)[0]?.value ?? "";
+    return seen ? { text: FINAL } : { calls: [askExpert("sales")] };
+  }, overloaded);
+  const chunks = await run("top_management", {}, { models: models.settings });
+  expect(models.expert.doGenerateCalls).toHaveLength(MAX_RETRIES + 1);
+  expect(seen).toContain("The sales expert could not answer. This view is missing.");
+  expect(attempts(chunks)).toEqual(["live"]);
+  expect(textOf(chunks)).toBe(FINAL);
+});
+
+test("an orchestrator without retries left gives way to the answer without a model", async () => {
+  const models = mockModels(overloaded, overloaded);
+  const request = { questionId: "leads-vs-sales" };
+  const chunks = await run("top_management", request, { models: models.settings });
+  expect(models.orchestrator.doStreamCalls).toHaveLength(MAX_RETRIES + 1);
+  expect(attempts(chunks)).toEqual(["live", "rules"]);
 });
