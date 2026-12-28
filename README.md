@@ -4,6 +4,8 @@ A multi-agent decision-support system for company data. A manager asks a questio
 
 It was built for a case study about a fictional education technology company. All data is synthetic. The screen and the answers are in Turkish.
 
+> **This is the `next` branch: work done after the submission.** The submitted version is the tag [`submission`](https://github.com/cewjh/project-mirror/tree/submission), which is also what `main` and the live demo below run.
+
 - **Live demo:** https://project-mirror.cewjh-i.workers.dev (needs an access code)
 - **Case study answers (Turkish):** [delivery/case-study.md](delivery/case-study.md)
 - **Architecture and tech stack (Turkish):** [delivery/architecture.md](delivery/architecture.md)
@@ -137,6 +139,10 @@ The agent loop and the tools do not depend on this company, but the descriptions
 `pnpm run release` creates the three D1 databases, loads the data, deploys the Worker, and checks the result. It needs `pnpm exec cf auth login` once and, for the first release, a git-ignored `.env.production` file with `GEMINI_API_KEY`, `ACCESS_CODE`, and `SESSION_SECRET`. `pnpm run release --dry-run` only prints the steps.
 
 After that, a push to `main` deploys code changes once the checks pass. This needs the GitHub secret `CLOUDFLARE_API_TOKEN` (role Workers Editor, limited to this Worker) and the variable `CLOUDFLARE_ACCOUNT_ID`. In a copy of this repository, also replace the address (`SITE`) and the database ids (`D1_IDS`) in `.github/workflows/ci.yml` with your own.
+
+### The test site of the `next` branch
+
+`pnpm run release --staging` releases a second Worker, `project-mirror-next`, with its own databases and with the secrets in `.env.staging`. It shares nothing with the live demo. It is meant for a free Gemini key: all agents use Flash-Lite and calls wait for the limit per minute, as in a local run. Without `--staging` the script refuses to run outside `main`.
 
 To see agent traces, turn on agent tracing in the Observability settings of the Cloudflare account. Errors of the live app are grouped on the Issues page of the Worker.
 

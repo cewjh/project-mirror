@@ -8,6 +8,7 @@ function fake({
   secretNames = null as Record<string, boolean> | null,
   existing = names,
   status = 200,
+  branch = "main",
 } = {}) {
   const commands: string[] = [];
   const lines: string[] = [];
@@ -29,6 +30,7 @@ function fake({
     },
     fetch: async (url) => ({ status: url.endsWith("/api/session") ? 401 : status }),
     secretNames: () => secretNames,
+    branch: () => branch,
     writeSeeds: () => seeds++,
     log: (line) => lines.push(line),
   };
@@ -62,6 +64,28 @@ test("a first release creates what is missing and uploads the secrets file", asy
     "cf d1 migrations apply new-project-mirror-app --dir migrations/app",
     "cf deploy --secrets-file .env.production",
   ]);
+});
+
+test("a staging release touches only the Worker and databases of the test site", async () => {
+  const { io, commands } = fake({ secretNames: secrets, branch: "next" });
+  await release({ dryRun: false, staging: true }, io);
+  expect(commands).toEqual([
+    "cf d1 list --name project-mirror-next",
+    "pnpm run verify",
+    "cf d1 create --name project-mirror-next-company",
+    "cf d1 create --name project-mirror-next-finance",
+    "cf d1 create --name project-mirror-next-app",
+    "cf d1 migrations apply new-project-mirror-next-company --dir migrations/company",
+    "cf d1 migrations apply new-project-mirror-next-finance --dir migrations/finance",
+    "cf d1 migrations apply new-project-mirror-next-app --dir migrations/app",
+    "cf deploy --mode staging --secrets-file .env.staging",
+  ]);
+});
+
+test("a production release from another branch stops before any command", async () => {
+  const { io, commands } = fake({ secretNames: secrets, branch: "next" });
+  await expect(release({ dryRun: false }, io)).rejects.toThrow("from main only");
+  expect(commands).toEqual([]);
 });
 
 test("missing secrets stop the release before anything changes", async () => {
