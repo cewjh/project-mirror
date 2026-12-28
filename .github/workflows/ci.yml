@@ -61,11 +61,11 @@ jobs:
           check / 200
           check /api/session 401
 
-  # The test site: own Worker, databases, and token. Runs once the variable DEPLOY_NEXT is "true".
+  # The test site: own Worker and databases, same token as the demo.
   # Databases and secrets change through `pnpm run release --staging`.
   deploy-next:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/next' && vars.DEPLOY_NEXT == 'true'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/next' && vars.CLOUDFLARE_ACCOUNT_ID != ''
     runs-on: ubuntu-latest
     concurrency: deploy-next
     env:
@@ -82,9 +82,14 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build --mode staging
+      # The token could also deploy the submitted demo, so its names must not be in this build.
+      - name: Only the test site
+        run: |
+          grep -rq '"project-mirror-next"' .cloudflare/output
+          ! grep -rlE '"project-mirror(-company|-finance|-app)?"' .cloudflare/output
       - run: pnpm exec cf deploy --prebuilt --mode staging --no-provision
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_NEXT }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       - name: Smoke test
         run: |
