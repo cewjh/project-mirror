@@ -43,8 +43,8 @@ export const STALE_RUN_MS = RUN_LIMITS.hardMs + 60_000;
 /** A free Gemini key allows 15 calls per minute and model, so runs with one wait instead of failing. */
 export const FREE_KEY_CALLS_PER_MINUTE = 14;
 
-/** Google turns away up to a quarter of the calls of a free key with 503 at busy times (2026-12-28). */
-export const RETRIES = { free: 3, paid: 1 };
+/** Per model call. At busy times Google answered up to a quarter of the calls with 503 (2026-12-28). */
+export const MAX_RETRIES = 3;
 
 /** Before each step of the simulated answer; its queries are too fast to follow. About 4 s in all. */
 export const SIMULATION_PAUSE_MS = 500;

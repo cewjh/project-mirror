@@ -1,6 +1,6 @@
 import { isStepCount, ToolLoopAgent, type ToolSet } from "ai";
 import type { Expert } from "../access.ts";
-import { RETRIES, RUN_LIMITS, TOOL_CONCURRENCY } from "../config.ts";
+import { MAX_RETRIES, RUN_LIMITS, TOOL_CONCURRENCY } from "../config.ts";
 import { createReadDocumentTool } from "../tools/read-document.ts";
 import { createRunQueryTool } from "../tools/run-query.ts";
 import type { AgentModel } from "./models.ts";
@@ -21,7 +21,7 @@ export function createAgent(
     providerOptions: model.providerOptions,
     instructions,
     tools: tracked(run, name, tools, log),
-    maxRetries: model.maxRetries ?? RETRIES.paid,
+    maxRetries: MAX_RETRIES,
     stopWhen: isStepCount(RUN_LIMITS.agentSteps),
     toolCallConcurrency: TOOL_CONCURRENCY,
     prepareStep: run.budget.prepareStep(instructions),
