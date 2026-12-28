@@ -7,6 +7,7 @@ import {
   groupEvidence,
   isComplete,
   readAnswer,
+  retryText,
   type ScreenPart,
   sourceLabel,
   splitAnswer,
@@ -167,6 +168,40 @@ describe("history and labels", () => {
     );
     expect(text("ask_expert")).toContain("diğer bilgilerle devam edildi");
     expect(text("show_chart")).toBe("Başarısız.");
+  });
+
+  it("says why a model call is tried again", () => {
+    expect(retryText({ reason: "busy", attempt: 1 })).toBe("Model yoğun, yeniden deneniyor (1/3)");
+    expect(retryText({ reason: "quota", attempt: 3 })).toBe(
+      "İstek sınırına takıldı, yeniden deneniyor (3/3)",
+    );
+    expect(retryText({ reason: "interrupted" })).toBe(
+      "Modelin yanıtı yarıda kesildi, yeniden deneniyor",
+    );
+    expect(retryText({ reason: "unknown" })).toBe("Modelden yanıt alınamadı, yeniden deneniyor");
+  });
+
+  it("names the reason when an expert ran out of retries", () => {
+    const step = { id: "1", agent: "orchestrator", purpose: "p", tool: "ask_expert" };
+    const text = (failure?: "busy" | "quota" | "unknown") =>
+      failureText({ ...step, status: "failed", failure }, false);
+    expect(text("busy")).toBe(
+      "Model yoğun olduğu için uzmandan cevap alınamadı, diğer bilgilerle devam edildi.",
+    );
+    expect(text("quota")).toContain("İstek sınırı dolduğu için");
+    // Nothing is guessed.
+    expect(text("unknown")).toBe(text());
+  });
+
+  it("keeps the coordinator's retry only until a call works again", () => {
+    const part = (retry: object | null) =>
+      ({ type: "data-retry", id: "retry", data: { retry } }) as ScreenPart;
+    const waiting = { reason: "busy", attempt: 1 };
+    expect(readAnswer([part(waiting)]).retry).toEqual(waiting);
+    expect(readAnswer([part(null)]).retry).toBeNull();
+    // A new attempt starts clean.
+    const next = { type: "data-attempt", data: { mode: "rules", model: null } } as ScreenPart;
+    expect(readAnswer([part(waiting), next]).retry).toBeNull();
   });
 
   it("names the source of an answer", () => {

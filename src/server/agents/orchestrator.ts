@@ -10,8 +10,8 @@ import { orchestratorPrompt } from "./prompts.ts";
 import type { Run } from "./run.ts";
 
 function createOrchestrator(run: Run, onCall: () => void) {
-  const ask = createAskExpertTool(expertsFor(run.role), (expert, question) =>
-    runExpert(run, expert, question),
+  const ask = createAskExpertTool(expertsFor(run.role), (expert, question, onRetry) =>
+    runExpert(run, expert, question, onRetry),
   );
   const tools: ToolSet = {
     ask_expert: ask,
@@ -31,6 +31,8 @@ function createOrchestrator(run: Run, onCall: () => void) {
   };
   return createAgent(run, "orchestrator", run.models.orchestrator, instructions, tools, {
     streaming,
+    // Without a retry left the whole attempt ends, so only the waiting is shown.
+    onRetry: ({ waiting }) => run.parts.retry(waiting ?? null),
   });
 }
 
@@ -96,16 +98,21 @@ export async function streamAnswer(
       close();
       return false;
     }
+    if (["text-start", "tool-input-start", "tool-call"].includes(part.type)) {
+      // A new call in the same step: the text so far broke off.
+      if (text && attempt !== textAttempt) {
+        const wasSent = openId !== null;
+        close();
+        text = "";
+        // An empty text takes the broken one off the screen at once.
+        if (wasSent) send("");
+      }
+    }
     if (part.type === "start-step") {
       text = "";
       tools = [];
       finished = false;
     } else if (part.type === "text-start") {
-      // A new call in the same step: the text so far broke off.
-      if (text && attempt !== textAttempt) {
-        close();
-        text = "";
-      }
       textAttempt = attempt;
     } else if (part.type === "text-delta") {
       text += part.text;

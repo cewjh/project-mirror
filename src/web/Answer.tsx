@@ -4,6 +4,7 @@ import {
   type AnswerView,
   hiddenText,
   isLongLead,
+  retryText,
   type Section,
   sourceLabel,
   splitAnswer,
@@ -48,19 +49,24 @@ function Sections({ sections }: { sections: Section[] }) {
   ));
 }
 
+/** What the coordinator does while no step runs, so that the list never looks frozen. */
+function coordinatorText({ retry, steps, text }: AnswerView) {
+  if (retry) return retryText(retry);
+  if (text !== "") return "Cevap yazılıyor…";
+  return steps.length > 0 ? "Cevap hazırlanıyor…" : "Soru inceleniyor…";
+}
+
 export function Answer({ view, state, unanswered, onRetry }: Props) {
   const running = state === "running";
   const incomplete = state === "stopped" || state === "failed";
   const { lead, intro, sections, leadReady } = splitAnswer(view.text, running && !view.textDone);
-  // While an agent still works, a text is only a remark on the way.
-  const busy = running && view.steps.some((step) => step.status === "running");
-  const show = !busy && view.text !== "" && leadReady;
+  // While an agent still works, a text is only a remark on the way. During a retry it broke off.
+  const working = running && view.steps.some((step) => step.status === "running");
+  const show = !working && !(running && view.retry) && view.text !== "" && leadReady;
   return (
     <>
       <Steps steps={view.steps} running={running && !show} />
-      {running && !show && view.text !== "" && !busy && (
-        <p className="small waiting">Cevap yazılıyor…</p>
-      )}
+      {running && !show && !working && <p className="small waiting">{coordinatorText(view)}</p>}
       {incomplete && (
         <div className="problem" role="alert">
           <p>

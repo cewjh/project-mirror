@@ -1,7 +1,8 @@
 import { APICallError, asSchema, generateText } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { expect, test } from "vitest";
-import { costOf, createRunBudget } from "../../src/server/agents/run-budget.ts";
+import { costOf, createRunBudget, type OnRetry } from "../../src/server/agents/run-budget.ts";
+import { MAX_RETRIES } from "../../src/server/config.ts";
 import { createShowChartTool } from "../../src/server/tools/show-chart.ts";
 import { chartSchema } from "../../src/shared/chart.ts";
 
@@ -42,6 +43,54 @@ test("the budget counts retries and adds up tokens and cost", async () => {
   budget.close();
   expect(budget.totals).toMatchObject({ calls: 2, inputTokens: 2000, outputTokens: 1000 });
   expect(budget.totals.costUsd).toBeCloseTo(0.0105);
+});
+
+/** What is reported when every call fails with this error. */
+async function reported(error: Partial<ConstructorParameters<typeof APICallError>[0]> | Error) {
+  const events: Parameters<OnRetry>[0][] = [];
+  const model = new MockLanguageModelV4({
+    async doGenerate() {
+      if (error instanceof Error) throw error;
+      throw new APICallError({
+        message: "SECRET",
+        url: "test",
+        requestBodyValues: {},
+        responseHeaders: { "retry-after-ms": "0" },
+        ...error,
+      });
+    },
+  });
+  const budget = createRunBudget();
+  const wrapped = budget.wrap(model, (event) => events.push(event));
+  await expect(
+    generateText({ model: wrapped, prompt: "x", maxRetries: MAX_RETRIES }),
+  ).rejects.toThrow();
+  budget.close();
+  return events;
+}
+
+test.each([
+  ["busy", { statusCode: 503 }],
+  ["quota", { statusCode: 429 }],
+  ["server", { statusCode: 500 }],
+  ["server", { statusCode: 504 }],
+  ["connection", { isRetryable: true }],
+  ["unknown", { statusCode: 408 }],
+])("a retry is reported as %s for %o", async (reason, error) => {
+  const events = await reported(error);
+  const waiting = [1, 2, 3].map((attempt) => ({ waiting: { reason, attempt } }));
+  // One report for each retry the SDK really makes, then the end. Google's text is never part of it.
+  expect(events).toEqual([...waiting, { gaveUp: reason }]);
+});
+
+test.each([
+  [{ statusCode: 400 }],
+  [{ statusCode: 401 }],
+  [{ statusCode: 403 }],
+  [{ statusCode: 404 }],
+  [new Error("no status")],
+])("an error that is not tried again is no retry: %o", async (error) => {
+  expect(await reported(error)).toEqual([]);
 });
 
 const title = "Başlık";

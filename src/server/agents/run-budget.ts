@@ -6,7 +6,8 @@ import {
   type ToolSet,
   wrapLanguageModel,
 } from "ai";
-import { PRICES, RUN_LIMITS, type RunLimits } from "../config.ts";
+import type { Retry, RetryReason } from "../../shared/ask.ts";
+import { MAX_RETRIES, PRICES, RUN_LIMITS, type RunLimits } from "../config.ts";
 import type { Model } from "./models.ts";
 
 export const TOOLS_OFF =
@@ -16,6 +17,47 @@ export function costOf(modelId: string, inputTokens: number, outputTokens: numbe
   const price = PRICES[modelId];
   if (!price) return 0;
   return (inputTokens * price.input + outputTokens * price.output) / 1_000_000;
+}
+
+/** `waiting`: the call is tried again. `gaveUp`: no retry is left. Neither: a call works again. */
+export type OnRetry = (event: { waiting?: Retry; gaveUp?: RetryReason }) => void;
+
+function reasonOf({ statusCode }: APICallError): RetryReason {
+  if (statusCode === undefined) return "connection";
+  if (statusCode === 503) return "busy";
+  if (statusCode === 429) return "quota";
+  return statusCode >= 500 ? "server" : "unknown";
+}
+
+/** The first of these shows that a stream works. */
+const OUTPUT = ["text-start", "tool-input-start", "tool-call", "finish"];
+
+/** Follows the calls of one agent, which come one after another, and reports the SDK's retries. */
+function followRetries(onRetry: OnRetry) {
+  let failed = 0; // in a row
+  let shown = false;
+  const wait = (retry: Retry) => {
+    shown = true;
+    onRetry({ waiting: retry });
+  };
+  return {
+    callFailed(error: unknown) {
+      // The SDK gives up at once on anything else, such as an invalid key.
+      if (!APICallError.isInstance(error) || !error.isRetryable) return;
+      const reason = reasonOf(error);
+      if (++failed > MAX_RETRIES) onRetry({ gaveUp: reason });
+      else wait({ reason, attempt: failed });
+    },
+    streamBroke(afterOutput: boolean) {
+      failed = 0;
+      wait({ reason: afterOutput ? "interrupted" : "unknown" });
+    },
+    works() {
+      failed = 0;
+      if (shown) onRetry({});
+      shown = false;
+    },
+  };
 }
 
 type Usage = {
@@ -72,31 +114,44 @@ export function createRunBudget(limits: RunLimits = RUN_LIMITS, stop?: AbortSign
     signal: controller.signal,
     /** Counts a failure that no model call reports, such as a stream that breaks halfway. */
     note,
-    wrap: (model: Model) =>
-      wrapLanguageModel({
+    wrap: (model: Model, onRetry: OnRetry = () => {}) => {
+      const retries = followRetries(onRetry);
+      const failCall = (error: unknown) => {
+        retries.callFailed(error);
+        return fail(error);
+      };
+      return wrapLanguageModel({
         model,
         middleware: {
           specificationVersion: "v4",
           async wrapGenerate({ doGenerate, model: { modelId } }) {
             count(modelId);
-            const result = await doGenerate().then(null, fail);
+            const result = await doGenerate().then(null, failCall);
+            retries.works();
             add(modelId, result.usage);
             return result;
           },
           async wrapStream({ doStream, model: { modelId } }) {
             count(modelId);
-            const { stream, ...rest } = await doStream().then(null, fail);
+            const { stream, ...rest } = await doStream().then(null, failCall);
+            let output = false;
             type Part = typeof stream extends ReadableStream<infer P> ? P : never;
             const counted = new TransformStream<Part, Part>({
-              transform(part, output) {
+              transform(part, controller) {
                 if (part.type === "finish") add(modelId, part.usage);
-                output.enqueue(part);
+                if (part.type === "error") retries.streamBroke(output);
+                else if (!output && OUTPUT.includes(part.type)) {
+                  output = true;
+                  retries.works();
+                }
+                controller.enqueue(part);
               },
             });
             return { ...rest, stream: stream.pipeThrough(counted) };
           },
         },
-      }),
+      });
+    },
     /** Turns the tools off once the run or this agent is near its limit. */
     prepareStep: (instructions: string): PrepareStepFunction<ToolSet> => {
       return ({ stepNumber }) => {

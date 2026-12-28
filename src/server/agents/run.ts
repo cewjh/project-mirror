@@ -1,11 +1,18 @@
 // What the agents of one question share, and the live parts their tool calls write.
 import type { ToolSet, UIMessageStreamWriter } from "ai";
-import type { AskMessage, Evidence, HiddenData, Step } from "../../shared/ask.ts";
+import type {
+  AskMessage,
+  Evidence,
+  HiddenData,
+  Retry,
+  RetryReason,
+  Step,
+} from "../../shared/ask.ts";
 import type { Chart } from "../../shared/chart.ts";
 import type { DatabaseName, Role } from "../access.ts";
 import { notesForReader } from "../data/freshness-notes.ts";
 import type { Models } from "./models.ts";
-import type { RunBudget } from "./run-budget.ts";
+import type { OnRetry, RunBudget } from "./run-budget.ts";
 import type { Tracing } from "./tracing.ts";
 
 type DataPart = Extract<
@@ -62,6 +69,10 @@ export function createParts(write: (part: DataPart) => void, prefix = "") {
     },
     step(data: Step) {
       this.write({ type: "data-step", id: data.id, data });
+    },
+    /** The coordinator's own retry; an expert's stands on its step. */
+    retry(retry: Retry | null) {
+      this.write({ type: "data-retry", id: "retry", data: { retry } });
     },
     chart(data: Chart) {
       const id = `chart-${++count}`;
@@ -139,9 +150,14 @@ export function tracked(
       if (name === "ask_expert" && input.expert) parts.used.experts.add(input.expert);
       parts.step({ ...step, status: "running" });
       follow("running");
+      let failure: RetryReason | undefined;
+      const onRetry: OnRetry = ({ waiting, gaveUp }) => {
+        failure = gaveUp;
+        if (!gaveUp) parts.step({ ...step, status: "running", ...(waiting && { retry: waiting }) });
+      };
       const fail = () => {
         parts.used.failedTools[name] = (parts.used.failedTools[name] ?? 0) + 1;
-        const failed: Step = { ...step, status: "failed" };
+        const failed: Step = { ...step, status: "failed", ...(failure && { failure }) };
         parts.step(failed);
         follow("failed");
         if (name === "run_query") waiting.push({ turn, steps: [...followed, failed] });
@@ -152,7 +168,11 @@ export function tracked(
         run.observe?.({ ...call, ...result, endedAt: Date.now() });
       let output: Output;
       try {
-        output = await execute(input, options);
+        // Only `ask_expert` starts model calls of its own, and it reports their retries here.
+        output = await execute(
+          input,
+          name === "ask_expert" ? { ...(options as object), onRetry } : options,
+        );
       } catch (error) {
         observe({ error: error instanceof Error ? error.message : String(error) });
         fail();

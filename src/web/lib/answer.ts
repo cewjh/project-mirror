@@ -1,11 +1,13 @@
 // Pure helpers that turn the parts of one answer into what the screen shows.
 
-import { MAX_ANSWER_LENGTH, MAX_HISTORY } from "../../server/config.ts";
+import { MAX_ANSWER_LENGTH, MAX_HISTORY, MAX_RETRIES } from "../../server/config.ts";
 import {
   type AskMessage,
   type Attempt,
   type Evidence,
   type HiddenData,
+  type Retry,
+  type RetryReason,
   type Step,
   visibleParts,
 } from "../../shared/ask.ts";
@@ -20,6 +22,8 @@ export type ScreenPart =
 export type AnswerView = {
   attempt?: Attempt;
   steps: Step[];
+  /** The coordinator's model call that is being tried again right now. */
+  retry: Retry | null;
   evidence: Evidence[];
   charts: Chart[];
   hidden: HiddenData[];
@@ -33,6 +37,7 @@ export type AnswerView = {
 export function readAnswer(parts: readonly ScreenPart[]): AnswerView {
   const view: AnswerView = {
     steps: [],
+    retry: null,
     evidence: [],
     charts: [],
     hidden: [],
@@ -44,6 +49,7 @@ export function readAnswer(parts: readonly ScreenPart[]): AnswerView {
   for (const part of visibleParts(parts as AskMessage["parts"]) as ScreenPart[]) {
     if (part.type === "data-attempt") view.attempt = part.data;
     else if (part.type === "data-step") view.steps.push(part.data);
+    else if (part.type === "data-retry") view.retry = part.data.retry;
     else if (part.type === "data-evidence") view.evidence.push(part.data);
     else if (part.type === "data-hidden") view.hidden.push(part.data);
     else if (part.type === "data-note") view.note = part.data;
@@ -170,11 +176,34 @@ export function formatCell(value: string | number | null, column = "") {
 export const isRecovered = (step: Step) =>
   step.status === "failed" && step.followUp?.status === "done";
 
+const RETRYING: Record<RetryReason, string> = {
+  busy: "Model yoğun",
+  quota: "İstek sınırına takıldı",
+  server: "Model servisi hata verdi",
+  connection: "Modele bağlanılamadı",
+  interrupted: "Modelin yanıtı yarıda kesildi",
+  unknown: "Modelden yanıt alınamadı",
+};
+
+/** Shown only while a failed model call is tried again. */
+export const retryText = ({ reason, attempt }: Retry) =>
+  `${RETRYING[reason]}, yeniden deneniyor${attempt ? ` (${attempt}/${MAX_RETRIES})` : ""}`;
+
+/** Why an expert ran out of retries. The other reasons say nothing that helps the reader. */
+const GAVE_UP: Partial<Record<RetryReason, string>> = {
+  busy: "Model yoğun olduğu için",
+  quota: "İstek sınırı dolduğu için",
+  server: "Model servisi hata verdiği için",
+  connection: "Modele bağlanılamadığı için",
+};
+
 /** What happened after a step failed. The new query is named, because it may do another job. */
-export function failureText({ tool, followUp, continued }: Step, running: boolean) {
+export function failureText({ tool, followUp, continued, failure }: Step, running: boolean) {
   if (tool === "ask_expert") {
     // The coordinator may ask the same expert again, so this never says that the view is missing.
-    return `Uzman bu soruyu cevaplayamadı, diğer bilgilerle devam ${running ? "ediliyor" : "edildi"}.`;
+    const why = failure && GAVE_UP[failure];
+    const what = why ? `${why} uzmandan cevap alınamadı` : "Uzman bu soruyu cevaplayamadı";
+    return `${what}, diğer bilgilerle devam ${running ? "ediliyor" : "edildi"}.`;
   }
   if (tool !== "run_query") return "Başarısız.";
   if (followUp?.status === "done") {

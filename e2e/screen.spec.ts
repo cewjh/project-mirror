@@ -223,6 +223,74 @@ test("a failed step says what was done next", async ({ page }) => {
   await expect(page.getByText("Uzman diğer sonuçlarla devam etti.")).toBeVisible();
 });
 
+test("a retry is shown while it lasts and leaves nothing behind", async ({ page }) => {
+  await mockSession(page);
+  // The answer stays open, so that each state can be seen while the question runs.
+  await page.addInitScript(() => {
+    const original = globalThis.fetch;
+    const encoder = new TextEncoder();
+    let open: ReadableStreamDefaultController<Uint8Array>;
+    const send = (chunks: object[]) => {
+      for (const chunk of chunks)
+        open.enqueue(encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`));
+    };
+    Object.assign(globalThis, { send, end: () => open.close() });
+    globalThis.fetch = async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (!url.endsWith("/api/ask")) return original(input, init);
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          open = controller;
+        },
+      });
+      return new Response(body, { headers: { "content-type": "text/event-stream" } });
+    };
+  });
+  const send = (...chunks: object[]) =>
+    page.evaluate(
+      (all) => (globalThis as unknown as { send(chunks: object[]): void }).send(all),
+      chunks,
+    );
+  const expert = (status: string, more = {}) =>
+    step("step-1", "orchestrator", "Satışı soruyor", status, { tool: "ask_expert", ...more });
+  const retry = (value: object | null) => ({
+    type: "data-retry",
+    id: "retry",
+    data: { retry: value },
+  });
+  const waiting = page.getByText("yeniden deneniyor");
+
+  await page.goto("/");
+  await askFree(page, "Satış arttı mı?");
+  await expect(page.getByText("Soru inceleniyor…")).toBeVisible();
+
+  await send({ type: "start" }, attempt("live", "m"), retry({ reason: "quota", attempt: 1 }));
+  await expect(waiting).toHaveText("İstek sınırına takıldı, yeniden deneniyor (1/3)");
+  await send(retry(null), expert("running", { retry: { reason: "busy", attempt: 2 } }));
+  await expect(page.locator(".steps li")).toContainText("Model yoğun, yeniden deneniyor (2/3)");
+  await expect(waiting).toHaveCount(1);
+  await send(expert("running"));
+  await expect(waiting).toHaveCount(0);
+  await expect(page.getByText("Cevap hazırlanıyor…")).toHaveCount(0);
+  await send(expert("done"));
+  await expect(page.getByText("Cevap hazırlanıyor…")).toBeVisible();
+
+  // A text that breaks off is taken away until the new one comes.
+  await send(...text("a", "Yarım kalan cevap.\n\nDevamı").slice(0, 2));
+  await expect(page.locator(".rec")).toHaveText("Yarım kalan cevap.");
+  await send(retry({ reason: "interrupted" }));
+  await expect(waiting).toHaveText("Modelin yanıtı yarıda kesildi, yeniden deneniyor");
+  await expect(page.locator(".rec")).toHaveCount(0);
+  await send(retry(null), { type: "text-end", id: "a" }, ...text("b", "Tam cevap."), {
+    type: "finish",
+  });
+  await page.evaluate(() => (globalThis as unknown as { end(): void }).end());
+
+  await expect(page.locator(".rec")).toHaveText("Tam cevap.");
+  await expect(waiting).toHaveCount(0);
+  await expect(page.getByText("1 adım", { exact: true })).toBeVisible();
+});
+
 test("data that the user may not see is named right below the headline", async ({ page }) => {
   await mockSession(page);
   await page.route("**/api/ask", (route) =>

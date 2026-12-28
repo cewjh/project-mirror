@@ -6,6 +6,7 @@ import { createRunQueryTool } from "../tools/run-query.ts";
 import type { AgentModel } from "./models.ts";
 import { expertPrompt } from "./prompts.ts";
 import { createQueryLog, markContinued, type QueryLog, type Run, tracked } from "./run.ts";
+import type { OnRetry } from "./run-budget.ts";
 
 /** Every agent of a question shares its budget, limits, and retry rule. */
 export function createAgent(
@@ -14,10 +15,14 @@ export function createAgent(
   model: AgentModel,
   instructions: string,
   tools: ToolSet,
-  { log = createQueryLog(), streaming = {} }: { log?: QueryLog; streaming?: object } = {},
+  {
+    log = createQueryLog(),
+    streaming = {},
+    onRetry,
+  }: { log?: QueryLog; streaming?: object; onRetry?: OnRetry } = {},
 ) {
   return new ToolLoopAgent({
-    model: run.budget.wrap(model.model),
+    model: run.budget.wrap(model.model, onRetry),
     providerOptions: model.providerOptions,
     instructions,
     tools: tracked(run, name, tools, log),
@@ -33,7 +38,7 @@ export function createAgent(
 }
 
 /** Runs one expert on one question and returns its answer. */
-export async function runExpert(run: Run, expert: Expert, question: string) {
+export async function runExpert(run: Run, expert: Expert, question: string, onRetry?: OnRetry) {
   const tools: ToolSet = {};
   const query = createRunQueryTool(run.role, expert, run.databases);
   if (query) tools.run_query = query;
@@ -41,7 +46,10 @@ export async function runExpert(run: Run, expert: Expert, question: string) {
   if (document) tools.read_document = document;
   const instructions = expertPrompt(run.role, expert);
   const log = createQueryLog();
-  const agent = createAgent(run, expert, run.models.expert, instructions, tools, { log });
+  const agent = createAgent(run, expert, run.models.expert, instructions, tools, {
+    log,
+    onRetry,
+  });
   const { text } = await agent.generate({ prompt: question, abortSignal: run.budget.signal });
   if (text.trim()) markContinued(run.parts, log);
   return text;

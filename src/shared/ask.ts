@@ -22,6 +22,15 @@ export type Attempt = { mode: "live" | "rules" | "simulation"; model: string | n
 
 type StepStatus = "running" | "done" | "failed";
 
+/**
+ * Why a model call failed: `busy` 503, `quota` 429, `server` any other 5xx, `connection` no answer
+ * at all, `interrupted` the answer broke off. Never the error text, which can quote the question.
+ */
+export type RetryReason = "busy" | "quota" | "server" | "connection" | "interrupted" | "unknown";
+
+/** A failed model call that is being tried again. `attempt` is missing where the SDK does not say it. */
+export type Retry = { reason: RetryReason; attempt?: number };
+
 /** `data-step`: writing the same id again updates the step. */
 export type Step = {
   id: string;
@@ -33,6 +42,10 @@ export type Step = {
   followUp?: { purpose: string; status: StepStatus };
   /** Only on a failed query without a follow-up: the expert answered with its other query results. */
   continued?: true;
+  /** Only on a running `ask_expert`, and only while a model call of that expert is tried again. */
+  retry?: Retry;
+  /** Only on a failed `ask_expert`: why the expert's last retry failed. */
+  failure?: RetryReason;
 };
 
 /** `data-evidence`: what a query returned or a document says, exactly as the agent received it. */
@@ -51,10 +64,19 @@ export type Evidence = {
 
 /** `data-hidden`: data the question needed but this user may not see. */
 export type HiddenData = { area: "finance" | "management_meetings"; unchecked: string };
+/** `data-retry`: the coordinator's own retry. It has no step. Null once a call works again. */
+export type CoordinatorRetry = { retry: Retry | null };
 /** `data-chart` carries one block of chart.ts. */
 export type AskMessage = UIMessage<
   never,
-  { attempt: Attempt; step: Step; evidence: Evidence; chart: Chart; hidden: HiddenData }
+  {
+    attempt: Attempt;
+    step: Step;
+    retry: CoordinatorRetry;
+    evidence: Evidence;
+    chart: Chart;
+    hidden: HiddenData;
+  }
 >;
 
 /**

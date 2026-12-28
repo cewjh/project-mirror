@@ -8,7 +8,7 @@ import {
   TOOL_CONCURRENCY,
 } from "../../src/server/config.ts";
 import app from "../../src/server/index.ts";
-import { type Step, visibleParts } from "../../src/shared/ask.ts";
+import { type CoordinatorRetry, type Step, visibleParts } from "../../src/shared/ask.ts";
 import { APP_DB, sessionOf } from "../helpers/app.ts";
 import {
   askExpert,
@@ -460,4 +460,76 @@ test("an answer that always breaks halfway ends after the last retry", async () 
   const chunks = await run("top_management", {}, { models: models.settings });
   expect(models.orchestrator.doStreamCalls).toHaveLength(STREAM_RETRIES + 1);
   expect(attempts(chunks)).toEqual(["live", "rules"]);
+});
+
+/** What the screen was told about retries, in order: on expert steps, then by the coordinator. */
+const retriesOf = (chunks: Parameters<typeof ofType>[0]) => ({
+  steps: ofType(chunks, "data-step")
+    .map((chunk) => chunk.data as unknown as Step)
+    .filter((step) => step.tool === "ask_expert"),
+  coordinator: ofType(chunks, "data-retry").map(
+    (chunk) => (chunk.data as unknown as CoordinatorRetry).retry,
+  ),
+});
+
+test("an expert's retries stand on its own step and leave no trace", async () => {
+  let salesCalls = 0;
+  const models = mockModels(once([askExpert("sales"), askExpert("marketing")]), (options) => {
+    if (expertOf(options) !== "sales") return { text: "Pazarlama özeti." };
+    return ++salesCalls <= 2 ? overloaded() : { text: "Satış özeti." };
+  });
+  const { steps, coordinator } = retriesOf(
+    await run("top_management", {}, { models: models.settings }),
+  );
+  const states = (purpose: string) =>
+    steps.filter((s) => s.purpose === purpose).map((s) => [s.status, s.retry]);
+  expect(states("sales soruluyor")).toEqual([
+    ["running", undefined],
+    ["running", { reason: "busy", attempt: 1 }],
+    ["running", { reason: "busy", attempt: 2 }],
+    ["running", undefined],
+    ["done", undefined],
+  ]);
+  expect(states("marketing soruluyor")).toEqual([
+    ["running", undefined],
+    ["done", undefined],
+  ]);
+  expect(coordinator).toEqual([]);
+});
+
+test("an expert without retries left says why on its step", async () => {
+  const models = mockModels(once([askExpert("sales")]), overloaded);
+  const { steps } = retriesOf(await run("top_management", {}, { models: models.settings }));
+  expect(steps.at(-1)).toMatchObject({ status: "failed", failure: "busy" });
+  expect(steps.at(-1)).not.toHaveProperty("retry");
+});
+
+test("the coordinator reports its own retry and that it is over", async () => {
+  let calls = 0;
+  const answer = once([askExpert("sales")]);
+  const models = mockModels(
+    (options) => (++calls === 1 ? overloaded() : answer(options)),
+    salesExpert,
+  );
+  const chunks = await run("top_management", {}, { models: models.settings });
+  expect(retriesOf(chunks).coordinator).toEqual([{ reason: "busy", attempt: 1 }, null]);
+  expect(textOf(chunks)).toBe(FINAL);
+  // Reasons only: the error text can quote the question.
+  expect(JSON.stringify(chunks)).not.toContain("high demand");
+});
+
+test("a broken answer is reported and leaves the screen before the new one is written", async () => {
+  let answers = 0;
+  const models = mockModels(
+    () => (++answers === 1 ? { text: LONG, error: true } : { text: FINAL }),
+    salesExpert,
+  );
+  const chunks = await run("top_management", {}, { models: models.settings });
+  expect(retriesOf(chunks).coordinator).toEqual([{ reason: "interrupted" }, null]);
+  // At no moment after the retry does the browser show the broken text.
+  const over = chunks.findLastIndex((chunk) => chunk.type === "data-retry");
+  const next = chunks.findIndex((chunk, i) => i > over && chunk.type === "text-start");
+  const between = chunks.slice(over + 1, next).map((chunk) => chunk.type);
+  expect(between.filter((type) => type !== "text-end")).toEqual([]);
+  expect(chunks[next + 1]).toMatchObject({ type: "text-delta", delta: "" });
 });

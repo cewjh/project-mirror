@@ -1,5 +1,5 @@
 import type { Step } from "../shared/ask.ts";
-import { agentName, failureText, isRecovered, stepSummary } from "./lib/answer.ts";
+import { agentName, failureText, isRecovered, retryText, stepSummary } from "./lib/answer.ts";
 
 const Tick = () => (
   <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true" className="tick">
@@ -30,6 +30,9 @@ function List({ steps, running = false }: { steps: Step[]; running?: boolean }) 
             <br />
             {step.purpose}
             {step.status === "running" && <span className="hidden"> (sürüyor)</span>}
+            {running && step.status === "running" && step.retry && (
+              <span className="after small">{retryText(step.retry)}</span>
+            )}
             {step.status === "failed" && (
               <span className={failureMark(step) === "×" ? "after breach" : "after small"}>
                 {failureText(step, running)}
@@ -44,9 +47,7 @@ function List({ steps, running = false }: { steps: Step[]; running?: boolean }) 
 
 /** Live list while the answer is prepared, one line that reopens afterwards. */
 export function Steps({ steps, running }: { steps: Step[]; running: boolean }) {
-  if (steps.length === 0) {
-    return running ? <p className="small waiting">Soru inceleniyor…</p> : null;
-  }
+  if (steps.length === 0) return null;
   if (running) return <List steps={steps} running />;
   return (
     <details className="sum">
