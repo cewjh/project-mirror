@@ -22,8 +22,7 @@ export function costOf(modelId: string, inputTokens: number, outputTokens: numbe
 /** `waiting`: the call is tried again. `gaveUp`: no retry is left. Neither: a call works again. */
 export type OnRetry = (event: { waiting?: Retry; gaveUp?: RetryReason }) => void;
 
-function reasonOf({ statusCode }: APICallError): RetryReason {
-  if (statusCode === undefined) return "connection";
+function reasonOf(statusCode: number): RetryReason {
   if (statusCode === 503) return "busy";
   if (statusCode === 429) return "quota";
   return statusCode >= 500 ? "server" : "unknown";
@@ -40,17 +39,23 @@ function followRetries(onRetry: OnRetry) {
     shown = true;
     onRetry({ waiting: retry });
   };
+  const failAgain = (reason: RetryReason) => {
+    if (++failed > MAX_RETRIES) onRetry({ gaveUp: reason });
+    else wait({ reason, attempt: failed });
+  };
   return {
     callFailed(error: unknown) {
       // The SDK gives up at once on anything else, such as an invalid key.
       if (!APICallError.isInstance(error) || !error.isRetryable) return;
-      const reason = reasonOf(error);
-      if (++failed > MAX_RETRIES) onRetry({ gaveUp: reason });
-      else wait({ reason, attempt: failed });
+      failAgain(error.statusCode === undefined ? "connection" : reasonOf(error.statusCode));
     },
-    streamBroke(afterOutput: boolean) {
+    streamBroke(error: unknown, afterOutput: boolean) {
+      const { statusCode, isRetryable } = Object(error) as Partial<APICallError>;
+      const reason = statusCode === undefined ? "unknown" : reasonOf(statusCode);
+      // Before any output the SDK treats it like a failed call, as long as such a retry is left.
+      if (!afterOutput && isRetryable && failed < MAX_RETRIES) return failAgain(reason);
       failed = 0;
-      wait({ reason: afterOutput ? "interrupted" : "unknown" });
+      wait({ reason: afterOutput ? "interrupted" : reason });
     },
     works() {
       failed = 0;
@@ -139,7 +144,7 @@ export function createRunBudget(limits: RunLimits = RUN_LIMITS, stop?: AbortSign
             const counted = new TransformStream<Part, Part>({
               transform(part, controller) {
                 if (part.type === "finish") add(modelId, part.usage);
-                if (part.type === "error") retries.streamBroke(output);
+                if (part.type === "error") retries.streamBroke(part.error, output);
                 else if (!output && OUTPUT.includes(part.type)) {
                   output = true;
                   retries.works();

@@ -24,6 +24,8 @@ export type AnswerView = {
   steps: Step[];
   /** The coordinator's model call that is being tried again right now. */
   retry: Retry | null;
+  /** The text broke off and is being written again. */
+  broken: boolean;
   evidence: Evidence[];
   charts: Chart[];
   hidden: HiddenData[];
@@ -38,6 +40,7 @@ export function readAnswer(parts: readonly ScreenPart[]): AnswerView {
   const view: AnswerView = {
     steps: [],
     retry: null,
+    broken: false,
     evidence: [],
     charts: [],
     hidden: [],
@@ -49,8 +52,10 @@ export function readAnswer(parts: readonly ScreenPart[]): AnswerView {
   for (const part of visibleParts(parts as AskMessage["parts"]) as ScreenPart[]) {
     if (part.type === "data-attempt") view.attempt = part.data;
     else if (part.type === "data-step") view.steps.push(part.data);
-    else if (part.type === "data-retry") view.retry = part.data.retry;
-    else if (part.type === "data-evidence") view.evidence.push(part.data);
+    else if (part.type === "data-retry") {
+      view.retry = part.data.retry;
+      view.broken = part.data.broken ?? false;
+    } else if (part.type === "data-evidence") view.evidence.push(part.data);
     else if (part.type === "data-hidden") view.hidden.push(part.data);
     else if (part.type === "data-note") view.note = part.data;
     else if (part.type === "data-finished") view.finished = true;
@@ -65,6 +70,13 @@ export function readAnswer(parts: readonly ScreenPart[]): AnswerView {
   }
   return view;
 }
+
+/** While an agent still works, a text is only a remark on the way. */
+export const isWorking = (view: AnswerView) => view.steps.some((step) => step.status === "running");
+
+/** Whether the text may be shown while the question still runs. */
+export const isTextShown = (view: AnswerView) =>
+  view.text !== "" && !isWorking(view) && !view.broken;
 
 export const isComplete = (view: AnswerView) =>
   view.finished && view.textDone && view.text.trim() !== "";

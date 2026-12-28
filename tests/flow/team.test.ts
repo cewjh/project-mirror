@@ -9,6 +9,7 @@ import {
 } from "../../src/server/config.ts";
 import app from "../../src/server/index.ts";
 import { type CoordinatorRetry, type Step, visibleParts } from "../../src/shared/ask.ts";
+import { isTextShown, readAnswer, type ScreenPart } from "../../src/web/lib/answer.ts";
 import { APP_DB, sessionOf } from "../helpers/app.ts";
 import {
   askExpert,
@@ -518,18 +519,126 @@ test("the coordinator reports its own retry and that it is over", async () => {
   expect(JSON.stringify(chunks)).not.toContain("high demand");
 });
 
-test("a broken answer is reported and leaves the screen before the new one is written", async () => {
+/** The text on the screen after each part of a running answer, as the browser builds it. */
+async function screens(chunks: Awaited<ReturnType<typeof run>>) {
+  const texts: string[] = [];
+  for (let end = 1; end <= chunks.length; end++) {
+    const view = readAnswer((await messageParts(chunks.slice(0, end))) as ScreenPart[]);
+    texts.push(isTextShown(view) ? view.text : "");
+  }
+  return texts;
+}
+
+test.each<[string, object]>([
+  ["a text", { text: FINAL }],
+  ["a long text", { text: "Yeni ve uzun cevap. ".repeat(20) }],
+  ["a tool call", { calls: [askExpert("sales")] }],
+  ["nothing", { text: "" }],
+])("a broken answer never comes back when the new try starts with %s", async (_, next) => {
   let answers = 0;
-  const models = mockModels(
-    () => (++answers === 1 ? { text: LONG, error: true } : { text: FINAL }),
-    salesExpert,
-  );
+  const models = mockModels(() => {
+    answers++;
+    if (answers === 1) return { text: LONG, error: true };
+    return answers === 2 ? next : { text: FINAL };
+  }, salesExpert);
   const chunks = await run("top_management", {}, { models: models.settings });
   expect(retriesOf(chunks).coordinator).toEqual([{ reason: "interrupted" }, null]);
-  // At no moment after the retry does the browser show the broken text.
-  const over = chunks.findLastIndex((chunk) => chunk.type === "data-retry");
-  const next = chunks.findIndex((chunk, i) => i > over && chunk.type === "text-start");
-  const between = chunks.slice(over + 1, next).map((chunk) => chunk.type);
-  expect(between.filter((type) => type !== "text-end")).toEqual([]);
-  expect(chunks[next + 1]).toMatchObject({ type: "text-delta", delta: "" });
+  const texts = await screens(chunks);
+  const broke = chunks.findIndex((chunk) => chunk.type === "data-retry");
+  expect(texts.slice(0, broke).some((text) => LONG.startsWith(text) && text)).toBe(true);
+  expect(texts.slice(broke).filter((text) => text && LONG.startsWith(text))).toEqual([]);
+});
+
+test("a broken answer stays away when its new try fails as well", async () => {
+  let answers = 0;
+  const models = mockModels(() => {
+    answers++;
+    if (answers === 1) return { text: LONG, error: true };
+    return answers === 2 ? overloaded() : { text: FINAL };
+  }, salesExpert);
+  const chunks = await run("top_management", {}, { models: models.settings });
+  expect(retriesOf(chunks).coordinator).toEqual([
+    { reason: "interrupted" },
+    { reason: "busy", attempt: 1 },
+    null,
+  ]);
+  const broke = chunks.findIndex((chunk) => chunk.type === "data-retry");
+  const texts = (await screens(chunks)).slice(broke);
+  expect(texts.filter((text) => text && LONG.startsWith(text))).toEqual([]);
+  expect(texts.at(-1)).toBe(FINAL);
+});
+
+test("a complete answer stays on the screen while the call after its chart is tried again", async () => {
+  const chart = { type: "bar", title: "Satış", bars: [{ label: "Kasım", value: 1 }] };
+  let calls = 0;
+  const models = mockModels(() => {
+    calls++;
+    if (calls === 1) {
+      return { text: LONG, calls: [["show_chart", { block: chart, purpose: "Çiziyor" }]] };
+    }
+    return calls === 2 ? overloaded() : { text: "" };
+  }, salesExpert);
+  const chunks = await run("top_management", {}, { models: models.settings });
+  const retry = chunks.findIndex((chunk) => chunk.type === "data-retry");
+  expect(retriesOf(chunks).coordinator).toEqual([{ reason: "busy", attempt: 1 }, null]);
+  expect((await screens(chunks)).slice(retry).every((text) => text === LONG)).toBe(true);
+});
+
+test("a stream that fails before its first output counts and names its reason like a call", async () => {
+  const inStream = { type: "UNAVAILABLE", message: "SECRET", statusCode: 503, isRetryable: true };
+  let calls = 0;
+  const models = mockModels(() => {
+    calls++;
+    if (calls === 1 || calls === 3) return overloaded();
+    return calls === 2 ? { error: inStream } : { text: FINAL };
+  }, salesExpert);
+  const chunks = await run("top_management", {}, { models: models.settings });
+  expect(retriesOf(chunks).coordinator).toEqual([
+    { reason: "busy", attempt: 1 },
+    { reason: "busy", attempt: 2 },
+    { reason: "busy", attempt: 3 },
+    null,
+  ]);
+  expect(textOf(chunks)).toBe(FINAL);
+  expect(JSON.stringify(chunks)).not.toContain("SECRET");
+});
+
+test("a short remark after a broken answer is held back like any other", async () => {
+  const remark = "Önce satışa bakıyorum.";
+  let calls = 0;
+  const models = mockModels(() => {
+    calls++;
+    if (calls === 1) return { text: LONG, error: true };
+    return calls === 2 ? { text: remark, calls: [askExpert("sales")] } : { text: FINAL };
+  }, salesExpert);
+  const chunks = await run("top_management", {}, { models: models.settings });
+  expect(JSON.stringify(chunks)).not.toContain(remark.slice(0, 10));
+  expect((await screens(chunks)).at(-1)).toBe(FINAL);
+});
+
+test("the same expert asked twice at once shows a retry only on the step it belongs to", async () => {
+  const ask = (purpose: string): ReturnType<typeof askExpert> => [
+    "ask_expert",
+    { expert: "sales", question: purpose, purpose },
+  ];
+  let failed = false;
+  const models = mockModels(once([ask("birinci"), ask("ikinci")]), (options) => {
+    if (failed || !JSON.stringify(options.prompt).includes("ikinci")) return { text: "Özet." };
+    failed = true;
+    return overloaded();
+  });
+  const { steps } = retriesOf(await run("top_management", {}, { models: models.settings }));
+  expect(steps.filter((step) => step.retry).map((step) => step.purpose)).toEqual(["ikinci"]);
+  expect(steps.at(-1)?.status).toBe("done");
+});
+
+test("a retry followed by an error that is not tried again names no reason", async () => {
+  let calls = 0;
+  const models = mockModels(once([askExpert("sales")]), () => {
+    if (++calls === 1) return overloaded();
+    throw new APICallError({ message: "key", url: "", requestBodyValues: {}, statusCode: 401 });
+  });
+  const { steps } = retriesOf(await run("top_management", {}, { models: models.settings }));
+  expect(steps.at(-1)?.status).toBe("failed");
+  expect(steps.at(-1)).not.toHaveProperty("failure");
 });

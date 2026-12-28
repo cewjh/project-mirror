@@ -5,8 +5,8 @@ import type { Models } from "../../src/server/agents/models.ts";
 
 type Options = MockLanguageModelV4["doStreamCalls"][number];
 export type Call = [tool: string, input: object];
-/** `error` breaks the stream after the text and the tool calls. */
-type Turn = { text?: string; calls?: Call[]; error?: boolean };
+/** `error` breaks the stream after the text and the tool calls; an object is the error itself. */
+type Turn = { text?: string; calls?: Call[]; error?: boolean | object };
 export type Script = (options: Options) => Turn | Promise<Turn>;
 
 const usage = {
@@ -51,7 +51,13 @@ function mockModel(script: Script, modelId?: string) {
           ]
         : [];
       const end = turn.error
-        ? [...toolCalls(turn), { type: "error" as const, error: new Error("broken stream") }]
+        ? [
+            ...toolCalls(turn),
+            {
+              type: "error" as const,
+              error: turn.error === true ? new Error("broken stream") : turn.error,
+            },
+          ]
         : [
             ...toolCalls(turn),
             { type: "finish" as const, usage, finishReason: finishReason(turn) },

@@ -64,8 +64,11 @@ export type Evidence = {
 
 /** `data-hidden`: data the question needed but this user may not see. */
 export type HiddenData = { area: "finance" | "management_meetings"; unchecked: string };
-/** `data-retry`: the coordinator's own retry. It has no step. Null once a call works again. */
-export type CoordinatorRetry = { retry: Retry | null };
+/**
+ * `data-retry`: the coordinator's own retry. It has no step. Null once a call works again.
+ * `broken`: the text so far broke off, so it is no answer.
+ */
+export type CoordinatorRetry = { retry: Retry | null; broken?: true };
 /** `data-chart` carries one block of chart.ts. */
 export type AskMessage = UIMessage<
   never,

@@ -4,6 +4,8 @@ import {
   type AnswerView,
   hiddenText,
   isLongLead,
+  isTextShown,
+  isWorking,
   retryText,
   type Section,
   sourceLabel,
@@ -60,9 +62,8 @@ export function Answer({ view, state, unanswered, onRetry }: Props) {
   const running = state === "running";
   const incomplete = state === "stopped" || state === "failed";
   const { lead, intro, sections, leadReady } = splitAnswer(view.text, running && !view.textDone);
-  // While an agent still works, a text is only a remark on the way. During a retry it broke off.
-  const working = running && view.steps.some((step) => step.status === "running");
-  const show = !working && !(running && view.retry) && view.text !== "" && leadReady;
+  const working = running && isWorking(view);
+  const show = (running ? isTextShown(view) : view.text !== "") && leadReady;
   return (
     <>
       <Steps steps={view.steps} running={running && !show} />
@@ -123,6 +124,8 @@ export function Answer({ view, state, unanswered, onRetry }: Props) {
           <Sections sections={sections} />
         </div>
       )}
+      {/* Below the text, so that the text does not move while someone reads it. */}
+      {running && show && view.retry && <p className="small waiting">{retryText(view.retry)}</p>}
       {!running && <EvidenceList evidence={view.evidence} steps={view.steps} />}
     </>
   );

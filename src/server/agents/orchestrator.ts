@@ -8,8 +8,9 @@ import { createShowChartTool } from "../tools/show-chart.ts";
 import { createAgent, runExpert } from "./experts.ts";
 import { orchestratorPrompt } from "./prompts.ts";
 import type { Run } from "./run.ts";
+import type { OnRetry } from "./run-budget.ts";
 
-function createOrchestrator(run: Run, onCall: () => void) {
+function createOrchestrator(run: Run, onCall: () => void, onRetry: OnRetry) {
   const ask = createAskExpertTool(expertsFor(run.role), (expert, question, onRetry) =>
     runExpert(run, expert, question, onRetry),
   );
@@ -31,8 +32,7 @@ function createOrchestrator(run: Run, onCall: () => void) {
   };
   return createAgent(run, "orchestrator", run.models.orchestrator, instructions, tools, {
     streaming,
-    // Without a retry left the whole attempt ends, so only the waiting is shown.
-    onRetry: ({ waiting }) => run.parts.retry(waiting ?? null),
+    onRetry,
   });
 }
 
@@ -44,6 +44,9 @@ type AnswerText = {
 
 /** Tools that only add to the screen, so an answer written before them stays the answer. */
 const SCREEN_TOOLS = ["show_chart", "report_hidden_data"];
+
+/** Parts that a step's output can begin with, or that end it. */
+const STEP_OUTPUT = ["text-start", "tool-input-start", "tool-call", "finish-step"];
 
 /** A step's text is held back this long, so a short remark before a tool call is never sent. */
 const HOLDBACK_CHARACTERS = 200;
@@ -60,9 +63,21 @@ export async function streamAnswer(
   answer: AnswerText,
 ): Promise<boolean> {
   let attempt = 0; // model calls so far, retries included
-  const orchestrator = createOrchestrator(run, () => {
-    attempt++;
-  });
+  let broken = false; // the current text broke off and is not replaced yet
+  let worksAgain = false;
+  const orchestrator = createOrchestrator(
+    run,
+    () => {
+      attempt++;
+    },
+    // Without a retry left the whole attempt ends, so only the waiting is shown.
+    ({ waiting }) => {
+      worksAgain = !waiting;
+      if (!waiting) return;
+      if (waiting.reason === "interrupted") broken = true;
+      run.parts.retry(waiting, broken);
+    },
+  );
   const result = await orchestrator.stream({
     messages,
     abortSignal: run.budget.signal,
@@ -98,14 +113,23 @@ export async function streamAnswer(
       close();
       return false;
     }
-    if (["text-start", "tool-input-start", "tool-call"].includes(part.type)) {
+    if (STEP_OUTPUT.includes(part.type)) {
       // A new call in the same step: the text so far broke off.
       if (text && attempt !== textAttempt) {
         const wasSent = openId !== null;
         close();
         text = "";
-        // An empty text takes the broken one off the screen at once.
-        if (wasSent) send("");
+        // An empty text takes the broken one off the screen.
+        if (wasSent) {
+          send("");
+          close();
+        }
+      }
+      // Only now: earlier, the browser would show the broken text again.
+      if (worksAgain) {
+        run.parts.retry(null);
+        worksAgain = false;
+        broken = false;
       }
     }
     if (part.type === "start-step") {

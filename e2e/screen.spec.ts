@@ -253,10 +253,10 @@ test("a retry is shown while it lasts and leaves nothing behind", async ({ page 
     );
   const expert = (status: string, more = {}) =>
     step("step-1", "orchestrator", "Satışı soruyor", status, { tool: "ask_expert", ...more });
-  const retry = (value: object | null) => ({
+  const retry = (value: object | null, more = {}) => ({
     type: "data-retry",
     id: "retry",
-    data: { retry: value },
+    data: { retry: value, ...more },
   });
   const waiting = page.getByText("yeniden deneniyor");
 
@@ -278,7 +278,11 @@ test("a retry is shown while it lasts and leaves nothing behind", async ({ page 
   // A text that breaks off is taken away until the new one comes.
   await send(...text("a", "Yarım kalan cevap.\n\nDevamı").slice(0, 2));
   await expect(page.locator(".rec")).toHaveText("Yarım kalan cevap.");
-  await send(retry({ reason: "interrupted" }));
+  // A text that did not break stays, with the retry below it.
+  await send(retry({ reason: "server", attempt: 1 }));
+  await expect(waiting).toHaveText("Model servisi hata verdi, yeniden deneniyor (1/3)");
+  await expect(page.locator(".rec")).toHaveText("Yarım kalan cevap.");
+  await send(retry({ reason: "interrupted" }, { broken: true }));
   await expect(waiting).toHaveText("Modelin yanıtı yarıda kesildi, yeniden deneniyor");
   await expect(page.locator(".rec")).toHaveCount(0);
   await send(retry(null), { type: "text-end", id: "a" }, ...text("b", "Tam cevap."), {

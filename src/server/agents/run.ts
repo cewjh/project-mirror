@@ -71,8 +71,9 @@ export function createParts(write: (part: DataPart) => void, prefix = "") {
       this.write({ type: "data-step", id: data.id, data });
     },
     /** The coordinator's own retry; an expert's stands on its step. */
-    retry(retry: Retry | null) {
-      this.write({ type: "data-retry", id: "retry", data: { retry } });
+    retry(retry: Retry | null, broken = false) {
+      const data = { retry, ...(broken && { broken }) };
+      this.write({ type: "data-retry", id: "retry", data });
     },
     chart(data: Chart) {
       const id = `chart-${++count}`;
