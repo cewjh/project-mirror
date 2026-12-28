@@ -1,35 +1,54 @@
-// The SDK retries a call that fails, but not a stream that was opened and then breaks. As long as no
-// content has arrived, nothing was shown yet, so such a stream is turned into a failed call.
+// The SDK retries a call that fails, but not a stream that was opened and then breaks. Until the first
+// text nothing was shown and no tool has run, so such a break is turned into a failed call. A break
+// after that is the orchestrator's to handle (`streamAnswer`).
 import { APICallError, wrapLanguageModel } from "ai";
 import type { Model } from "./models.ts";
 
-/** Parts that a provider sends before any content. */
-const PREAMBLE = ["stream-start", "response-metadata", "raw"];
+const statusOf = (error: unknown) => {
+  const status = (error as { statusCode?: unknown } | null)?.statusCode;
+  return typeof status === "number" ? status : undefined;
+};
 
-async function failEarly<Part extends { type: string }>(stream: ReadableStream<Part>) {
+/** Tool calls are held until the stream has ended well: a step that breaks never runs a tool. */
+async function holdUntilSafe<Part extends { type: string }>(stream: ReadableStream<Part>) {
   const reader = stream.getReader();
-  const first: Part[] = [];
+  let held: Part[] = [];
   for (;;) {
     const { done, value } = await reader.read();
-    if (value?.type === "error") {
+    if (done) break;
+    if (value.type === "error") {
+      const { error } = value as { error?: unknown };
       await reader.cancel().catch(() => {});
       throw new APICallError({
-        message: "The stream broke before its first content",
+        message: "The stream broke before its first text",
         url: "",
         requestBodyValues: {},
+        statusCode: statusOf(error),
         isRetryable: true,
       });
     }
-    if (value) first.push(value);
-    if (done || !PREAMBLE.includes(value.type)) break;
+    held.push(value);
+    if (value.type === "text-delta") break;
   }
+  let holding = held.some((part) => part.type.startsWith("tool-"));
   return new ReadableStream<Part>({
     async pull(output) {
-      const next = first.shift();
-      if (next) return output.enqueue(next);
-      const { done, value } = await reader.read();
-      if (done) output.close();
-      else output.enqueue(value);
+      for (;;) {
+        if (!holding && held.length > 0) {
+          for (const part of held) output.enqueue(part);
+          held = [];
+          return;
+        }
+        const { done, value } = await reader.read();
+        if (done) {
+          for (const part of held) output.enqueue(part);
+          return output.close();
+        }
+        if (value.type === "error") held = [];
+        else if (value.type.startsWith("tool-")) holding = true;
+        if (!holding || value.type === "error") return output.enqueue(value);
+        held.push(value);
+      }
     },
     cancel: (reason) => reader.cancel(reason),
   });
@@ -42,7 +61,7 @@ export const retryableStream = (model: Model): Model =>
       specificationVersion: "v4",
       async wrapStream({ doStream }) {
         const { stream, ...rest } = await doStream();
-        return { ...rest, stream: await failEarly(stream) };
+        return { ...rest, stream: await holdUntilSafe(stream) };
       },
     },
   });

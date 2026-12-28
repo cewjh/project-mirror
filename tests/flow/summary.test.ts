@@ -86,7 +86,9 @@ test.each<[string, string, string | null, object, () => Options]>([
   expect(lines[0]).not.toContain("GIZLI");
   // Workers Issues collects error lines: one for a failed live answer, none for a reached limit.
   const errors = vi.mocked(console.error).mock.calls;
-  expect(errors).toEqual(reason === "failed" ? [["live answer failed:", "no_answer"]] : []);
+  expect(errors).toEqual(
+    reason === "failed" ? [["live answer failed:", "no_answer", "error:Error"]] : [],
+  );
 });
 
 test("the line counts failed queries, also when the expert recovers", async () => {

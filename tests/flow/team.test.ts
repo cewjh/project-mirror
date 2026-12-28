@@ -419,3 +419,27 @@ test("an orchestrator without retries left gives way to the answer without a mod
   expect(models.orchestrator.doStreamCalls).toHaveLength(MAX_RETRIES + 1);
   expect(attempts(chunks)).toEqual(["live", "rules"]);
 });
+
+test("an answer that breaks halfway is written again without asking the experts again", async () => {
+  let answers = 0;
+  const models = mockModels((options) => {
+    if (resultsOf(options).length === 0) return { calls: [askExpert("sales")] };
+    return ++answers === 1 ? { text: LONG, error: true } : { text: FINAL };
+  }, salesExpert);
+  const chunks = await run("top_management", {}, { models: models.settings });
+  expect(attempts(chunks)).toEqual(["live"]);
+  expect(models.orchestrator.doStreamCalls).toHaveLength(3);
+  expect(models.expert.doGenerateCalls).toHaveLength(2);
+  // The new call sees the finished step only, not the broken text.
+  expect(JSON.stringify(models.orchestrator.doStreamCalls[2]?.prompt)).not.toContain(LONG.trim());
+  const parts = JSON.stringify(visibleParts(await messageParts(chunks)));
+  expect(parts).toContain(FINAL);
+  expect(parts).not.toContain(LONG.trim());
+});
+
+test("an answer that always breaks halfway ends after the last retry", async () => {
+  const models = mockModels(() => ({ text: LONG, error: true }), salesExpert);
+  const chunks = await run("top_management", {}, { models: models.settings });
+  expect(models.orchestrator.doStreamCalls).toHaveLength(MAX_RETRIES + 1);
+  expect(attempts(chunks)).toEqual(["live", "rules"]);
+});

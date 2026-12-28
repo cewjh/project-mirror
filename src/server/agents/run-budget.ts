@@ -48,10 +48,13 @@ export function createRunBudget(limits: RunLimits = RUN_LIMITS, stop?: AbortSign
   };
 
   // The status or name only: a message can quote the question.
-  const fail = (error: unknown): never => {
+  const note = (error: unknown, prefix = "") => {
     const status = APICallError.isInstance(error) ? error.statusCode : undefined;
-    const reason = String(status ?? (error instanceof Error ? error.name : "Error"));
+    const reason = prefix + String(status ?? (error instanceof Error ? error.name : "Error"));
     failures[reason] = (failures[reason] ?? 0) + 1;
+  };
+  const fail = (error: unknown): never => {
+    note(error);
     throw error;
   };
 
@@ -60,6 +63,8 @@ export function createRunBudget(limits: RunLimits = RUN_LIMITS, stop?: AbortSign
     models,
     failures,
     signal: controller.signal,
+    /** Counts a failure that no model call reports, such as a stream that breaks halfway. */
+    note,
     wrap: (model: Model) =>
       wrapLanguageModel({
         model,

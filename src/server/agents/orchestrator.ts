@@ -1,5 +1,6 @@
 import type { ModelMessage, ToolSet } from "ai";
 import { expertsFor, hiddenFrom } from "../access.ts";
+import { MAX_RETRIES } from "../config.ts";
 import { createAskExpertTool } from "../tools/ask-expert.ts";
 import { createReadDocumentTool } from "../tools/read-document.ts";
 import { createReportHiddenDataTool } from "../tools/report-hidden-data.ts";
@@ -39,17 +40,24 @@ const HOLDBACK_CHARACTERS = 200;
 /**
  * Runs the orchestrator and writes its answer while it arrives. Only the final text is the answer:
  * if a tool call follows text that was already sent, the next text replaces it in the browser.
- * False when the model failed or gave no answer.
+ * A text that breaks halfway is written again from the last finished step, so the experts' answers
+ * are kept. False when the model failed or gave no answer.
  */
 export async function streamAnswer(
   run: Run,
   messages: ModelMessage[],
   answer: AnswerText,
 ): Promise<boolean> {
-  const result = await createOrchestrator(run).stream({
-    messages,
-    abortSignal: run.budget.signal,
-  });
+  const orchestrator = createOrchestrator(run);
+  const finishedSteps: ModelMessage[] = [];
+  const open = () =>
+    orchestrator.stream({
+      messages: [...messages, ...finishedSteps],
+      abortSignal: run.budget.signal,
+      onStepEnd: ({ finishReason, response }) => {
+        if (finishReason !== "error") finishedSteps.push(...response.messages);
+      },
+    });
 
   let texts = 0;
   let sent = ""; // the last text sent, which is the one the browser shows
@@ -58,6 +66,7 @@ export async function streamAnswer(
   let tools: string[] = []; // tool calls of the current step
   let beforeChart = ""; // text of a step that only drew charts or notes
   let finished = false;
+  let ending = "no-step:"; // how the last step ended, for the log
 
   const send = (delta: string) => {
     if (!openId) {
@@ -73,38 +82,55 @@ export async function streamAnswer(
     openId = null;
   };
 
-  for await (const part of result.stream) {
-    if (part.type === "error" || part.type === "abort") {
-      close();
-      return false;
-    }
-    if (part.type === "start-step") {
-      text = "";
-      tools = [];
-      finished = false;
-    } else if (part.type === "text-delta") {
-      text += part.text;
-      if (openId) send(part.text);
-      else if (tools.length === 0 && text.trim().length >= HOLDBACK_CHARACTERS) send(text);
-    } else if (part.type === "tool-input-start") {
-      tools.push(part.toolName);
-    } else if (part.type === "tool-call") {
-      tools.push(part.toolName);
-    } else if (part.type === "finish-step") {
-      if (tools.length === 0) {
-        if (text.trim() && !openId) send(text);
-        finished = text.trim() !== "" && !["error", "content-filter"].includes(part.finishReason);
-      } else {
-        // A model may write the answer and then draw: kept in case nothing else follows.
-        const onlyCharts = tools.every((name) => SCREEN_TOOLS.includes(name));
-        beforeChart = onlyCharts && text.trim() ? text : "";
+  /** Reads one stream: "broken" when it stopped in the middle of a text. */
+  const read = async (): Promise<"ended" | "broken" | "failed"> => {
+    const result = await open();
+    for await (const part of result.stream) {
+      if (part.type === "error" || part.type === "abort") {
+        run.budget.note(part.type === "error" ? part.error : undefined, `${part.type}:`);
+        close();
+        return part.type === "error" && text ? "broken" : "failed";
       }
-      close();
+      if (part.type === "start-step") {
+        text = "";
+        tools = [];
+        finished = false;
+      } else if (part.type === "text-delta") {
+        text += part.text;
+        if (openId) send(part.text);
+        else if (tools.length === 0 && text.trim().length >= HOLDBACK_CHARACTERS) send(text);
+      } else if (part.type === "tool-input-start") {
+        tools.push(part.toolName);
+      } else if (part.type === "tool-call") {
+        tools.push(part.toolName);
+      } else if (part.type === "finish-step") {
+        ending = `${tools.length ? "tools" : "text"}-${part.finishReason}:`;
+        if (tools.length === 0) {
+          if (text.trim() && !openId) send(text);
+          finished = text.trim() !== "" && !["error", "content-filter"].includes(part.finishReason);
+        } else {
+          // A model may write the answer and then draw: kept in case nothing else follows.
+          const onlyCharts = tools.every((name) => SCREEN_TOOLS.includes(name));
+          beforeChart = onlyCharts && text.trim() ? text : "";
+        }
+        close();
+        text = "";
+      }
     }
-  }
+    return "ended";
+  };
 
+  let state = await read();
+  for (let retry = 0; state === "broken" && retry < MAX_RETRIES; retry++) {
+    text = "";
+    state = await read();
+  }
+  if (state !== "ended") return false;
   if (finished) return true;
-  if (!beforeChart) return false;
+  if (!beforeChart) {
+    run.budget.note(undefined, ending);
+    return false;
+  }
   // The last step was empty after a chart: the text before the chart is the answer.
   if (sent !== beforeChart) {
     send(beforeChart);
