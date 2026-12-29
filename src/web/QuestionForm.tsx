@@ -5,11 +5,13 @@ type Props = {
   label: string;
   placeholder: string;
   enabled: boolean;
+  /** A question that was typed before but not asked. */
+  draft?: string;
   onAsk: (question: string) => void;
 };
 
-export function QuestionForm({ label, placeholder, enabled, onAsk }: Props) {
-  const [value, setValue] = useState("");
+export function QuestionForm({ label, placeholder, enabled, draft = "", onAsk }: Props) {
+  const [value, setValue] = useState(draft);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const question = value.trim();

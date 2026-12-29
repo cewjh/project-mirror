@@ -1,13 +1,19 @@
 import { useChat } from "@ai-sdk/react";
 import { useEffect, useRef, useState } from "react";
+import { MAX_TURNS } from "../server/config.ts";
 import { Answer, type TurnState } from "./Answer.tsx";
-import { buildHistory, isComplete, readAnswer, splitAnswer } from "./lib/answer.ts";
-import { AskTransport, type ScreenMessage } from "./lib/transport.ts";
+import { ChatList } from "./ChatList.tsx";
+import { loadTurn, type ScreenMessage, stopTurn, withSaved, withStatus } from "./chats.ts";
+import { isComplete, readAnswer, splitAnswer } from "./lib/answer.ts";
+import { AskTransport } from "./lib/transport.ts";
 import { Markdown } from "./Markdown.tsx";
 import { QuestionForm } from "./QuestionForm.tsx";
 import type { Restricted, Session } from "./session.ts";
 
 type Request = { question: string; questionId?: string };
+
+/** How often the page asks for an answer that is written without it. */
+const POLL_MS = 2000;
 
 const ANNOUNCE: Record<TurnState, string> = {
   running: "Yanıt hazırlanıyor.",
@@ -31,42 +37,93 @@ const accessNote = ({ user, hidden }: Session) =>
     ? `${user.name} olarak sistemdeki tüm verileri görebilirsiniz.`
     : `${user.name} olarak ${hidden.map((name) => HIDDEN[name]).join(" ve ")} göremezsiniz. Cevaplar bunlar kullanılmadan hazırlanır.`;
 
-type Props = { session: Session; onUnauthorized: () => void; onHome: () => void };
+type Props = {
+  session: Session;
+  chatId: string;
+  /** The saved messages, empty for a new chat. */
+  initial: ScreenMessage[];
+  onUnauthorized: () => void;
+  /** The first question of a new chat was asked. */
+  onStart: () => void;
+  /** The server knows this chat differently, so it has to be loaded again. */
+  onOutdated: (question: string) => void;
+  /** The question that found the chat outdated. */
+  draft?: string;
+  onOpen: (chatId: string) => void;
+  onHome: () => void;
+};
 
-/** One chat of one user. It is remounted, and so emptied, when the user changes. */
-export function Chat({ session, onUnauthorized, onHome }: Props) {
-  const [transport] = useState(() => new AskTransport(onUnauthorized));
+/** One chat of one user. It is remounted when the user or the chat changes. */
+export function Chat(props: Props) {
+  const { session, chatId, initial, onUnauthorized, onStart, onOpen, onHome } = props;
+  const [transport] = useState(() => new AskTransport(props));
   const { messages, sendMessage, setMessages, status, stop } = useChat<ScreenMessage>({
+    id: chatId,
+    messages: initial,
     transport,
     throttle: 60,
   });
-  const requests = useRef(new Map<string, Request>());
-  const count = useRef(0);
   const [stopped, setStopped] = useState<ReadonlySet<string>>(new Set());
-  const busy = status === "submitted" || status === "streaming";
+  const [draft, setDraft] = useState(props.draft);
+  const [stopping, setStopping] = useState(false);
+  const asking = status === "submitted" || status === "streaming";
 
+  // Leaving the page only closes the connection. The server finishes the answer and saves it.
   const stopRef = useRef(stop);
   stopRef.current = stop;
   useEffect(() => () => void stopRef.current(), []);
 
   const turns = messages.flatMap((message, index) => {
-    const request = requests.current.get(message.id);
-    if (!request) return [];
+    if (message.role !== "user") return [];
+    const question = message.parts.find((part) => part.type === "text")?.text ?? "";
+    const { questionId, status: saved } = message.metadata ?? {};
+    const request: Request = { question, ...(questionId && { questionId }) };
     const next = messages[index + 1];
     const view = readAnswer(next?.role === "assistant" ? next.parts : []);
-    const running = busy && !messages.slice(index + 1).some((m) => m.role === "user");
-    const state: TurnState = running
-      ? "running"
-      : isComplete(view)
-        ? "done"
-        : stopped.has(message.id)
-          ? "stopped"
-          : "failed";
-    const unanswered = view.attempt?.mode === "rules" && !request.questionId;
-    return [{ id: message.id, index, request, view, state, unanswered }];
+    const here = asking && !messages.slice(index + 1).some((m) => m.role === "user");
+    let state: TurnState = "running";
+    if (!here) {
+      if (saved === "done") state = "done";
+      else if (saved === "stopped" || stopped.has(message.id)) state = "stopped";
+      else if (isComplete(view)) state = "done";
+      else if (saved === "failed") state = "failed";
+    }
+    // The server still works on it, or the connection broke and only the server knows how it ended.
+    const waiting = state === "running" && !here;
+    const unanswered = view.attempt?.mode === "rules" && !questionId;
+    return [{ id: message.id, index, request, saved, view, state, waiting, unanswered }];
   });
   const current = turns.at(-1);
   const earlier = turns.slice(0, -1);
+  const running = current?.state === "running";
+  const busy = running || stopping;
+
+  const waitingFor = current?.waiting ? current.id : undefined;
+  // Something of the answer has arrived, or was loaded: the server has the question.
+  const known = current?.saved !== undefined || current?.view.attempt !== undefined;
+  useEffect(() => {
+    if (!waitingFor) return;
+    let gone = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const check = async () => {
+      const loaded = await loadTurn(chatId, waitingFor);
+      if (gone) return;
+      if (typeof loaded === "object" && loaded.turn.status !== "running") {
+        setMessages((before) => withSaved(before, loaded.turn));
+      } else if (loaded === "unauthorized") {
+        onUnauthorized();
+      } else if (loaded === "missing" || (loaded === "offline" && !known)) {
+        setMessages((before) => withStatus(before, waitingFor, "failed"));
+      } else {
+        timer = setTimeout(check, POLL_MS);
+      }
+    };
+    void check();
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+    };
+  }, [chatId, waitingFor, known, setMessages, onUnauthorized]);
 
   const lastTurn = useRef<HTMLElement>(null);
   const followUp = earlier.length > 0;
@@ -83,34 +140,42 @@ export function Chat({ session, onUnauthorized, onHome }: Props) {
     </p>
   );
 
-  function ask(request: Request, keep = turns) {
+  function ask(request: Request, retryOf?: string) {
     if (busy) return;
-    const id = `question-${++count.current}`;
-    requests.current.set(id, request);
-    const history = buildHistory(
-      keep
-        // History goes to the model, which must never see a rule-based answer.
-        .filter(
-          (turn) =>
-            turn.state === "done" &&
-            turn.view.attempt?.mode !== "simulation" &&
-            turn.view.attempt?.mode !== "rules",
-        )
-        .map((turn) => ({ question: turn.request.question, answer: turn.view.text })),
-    );
+    const id = crypto.randomUUID();
+    // As long as no answer has started, the server may never have seen the chat.
+    const newChat = initial.length === 0 && turns.every(({ view }) => !view.attempt);
+    setDraft(undefined);
+    if (turns.length === 0) onStart();
     void sendMessage(
-      { id, role: "user", parts: [{ type: "text", text: request.question }] },
-      { body: { ...request, history } },
+      {
+        id,
+        role: "user",
+        parts: [{ type: "text", text: request.question }],
+        metadata: request.questionId ? { questionId: request.questionId } : {},
+      },
+      { body: { ...request, chatId, turnId: id, newChat, retryOf } },
     );
   }
 
-  /** Replaces a turn that did not finish. */
-  function retry(index: number, request: Request) {
-    setMessages(messages.slice(0, index));
-    ask(
-      request,
-      turns.filter((turn) => turn.index < index),
-    );
+  /** Replaces the last question, which did not finish. */
+  function retry(turn: { id: string; index: number; request: Request }) {
+    if (busy) return;
+    setMessages(messages.slice(0, turn.index));
+    ask(turn.request, turn.id);
+  }
+
+  async function stopAnswer(id: string) {
+    setStopped((ids) => new Set(ids).add(id));
+    setStopping(true);
+    void stop();
+    await stopTurn(chatId, id);
+    // The answer can have been finished already; then it counts, also for the next question.
+    const loaded = await loadTurn(chatId, id);
+    if (typeof loaded === "object" && loaded.turn.status === "done") {
+      setMessages((before) => withSaved(before, loaded.turn));
+    }
+    setStopping(false);
   }
 
   if (!current) {
@@ -146,6 +211,7 @@ export function Chat({ session, onUnauthorized, onHome }: Props) {
                 </li>
               ))}
             </ul>
+            <ChatList onOpen={onOpen} />
             <p className="small">
               Küçük bir prototip. Haziran-Kasım 2026 şirket verisini kullanır ve yanılabilir. Karar
               sizindir.
@@ -185,25 +251,36 @@ export function Chat({ session, onUnauthorized, onHome }: Props) {
         })}
         <article key={current.id} ref={lastTurn}>
           <h1 className="asked">{request.question}</h1>
-          <Answer
-            view={view}
-            state={state}
-            unanswered={current.unanswered}
-            onRetry={() => retry(current.index, request)}
-          />
+          {current.waiting ? (
+            <p className="small waiting">Cevap hazırlanıyor. Hazır olunca burada görünecek.</p>
+          ) : (
+            <Answer
+              view={view}
+              state={state}
+              unanswered={current.unanswered}
+              onRetry={stopping ? undefined : () => retry(current)}
+            />
+          )}
         </article>
         {busy ? (
           <div className="next running">
             <button
               type="button"
               className="quiet"
-              onClick={() => {
-                setStopped((ids) => new Set(ids).add(current.id));
-                void stop();
-              }}
+              disabled={stopping}
+              onClick={() => void stopAnswer(current.id)}
             >
-              Durdur
+              {stopping ? "Durduruluyor…" : "Durdur"}
             </button>
+          </div>
+        ) : turns.length >= MAX_TURNS ? (
+          <div className="next still">
+            <p className="small">
+              Bu sohbet {MAX_TURNS} soruya ulaştı.{" "}
+              <button type="button" className="link" onClick={onHome}>
+                Yeni sohbet açın
+              </button>
+            </p>
           </div>
         ) : (
           <div className={session.freeTextEnabled ? "next" : "next still"}>
@@ -211,6 +288,7 @@ export function Chat({ session, onUnauthorized, onHome }: Props) {
               label="Devam sorunuz"
               placeholder="Devam sorunuzu yazın"
               enabled={session.freeTextEnabled}
+              draft={draft}
               onAsk={(question) => ask({ question })}
             />
             {!session.freeTextEnabled && (

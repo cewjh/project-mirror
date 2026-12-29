@@ -1,6 +1,6 @@
 // Pure helpers that turn the parts of one answer into what the screen shows.
 
-import { MAX_ANSWER_LENGTH, MAX_HISTORY, MAX_RETRIES } from "../../server/config.ts";
+import { MAX_RETRIES } from "../../server/config.ts";
 import {
   type AskMessage,
   type Attempt,
@@ -12,12 +12,6 @@ import {
   visibleParts,
 } from "../../shared/ask.ts";
 import { type Chart, chartSchema } from "../../shared/chart.ts";
-
-/** The server's parts, plus the two that the transport adds. */
-export type ScreenPart =
-  | AskMessage["parts"][number]
-  | { type: "data-note"; id?: string; data: string }
-  | { type: "data-finished"; id?: string; data: true };
 
 export type AnswerView = {
   attempt?: Attempt;
@@ -36,7 +30,7 @@ export type AnswerView = {
   finished: boolean;
 };
 
-export function readAnswer(parts: readonly ScreenPart[]): AnswerView {
+export function readAnswer(parts: AskMessage["parts"]): AnswerView {
   const view: AnswerView = {
     steps: [],
     retry: null,
@@ -49,7 +43,7 @@ export function readAnswer(parts: readonly ScreenPart[]): AnswerView {
     textDone: false,
     finished: false,
   };
-  for (const part of visibleParts(parts as AskMessage["parts"]) as ScreenPart[]) {
+  for (const part of visibleParts(parts)) {
     if (part.type === "data-attempt") view.attempt = part.data;
     else if (part.type === "data-step") view.steps.push(part.data);
     else if (part.type === "data-retry") {
@@ -118,14 +112,6 @@ export function splitAnswer(source: string, streaming: boolean): Split {
 
 /** Over this length the first paragraph uses the smaller size. */
 export const isLongLead = (lead: string) => lead.length > 220;
-
-type Pair = { question: string; answer: string };
-
-/** The last finished pairs of the open chat, in the limits the server accepts. */
-export const buildHistory = (pairs: readonly Pair[]): Pair[] =>
-  pairs
-    .slice(-MAX_HISTORY)
-    .map(({ question, answer }) => ({ question, answer: answer.slice(0, MAX_ANSWER_LENGTH) }));
 
 export const AGENTS: Record<string, string> = {
   orchestrator: "Koordinatör",

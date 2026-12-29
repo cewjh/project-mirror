@@ -15,9 +15,10 @@ import type { Models } from "./models.ts";
 import type { OnRetry, RunBudget } from "./run-budget.ts";
 import type { Tracing } from "./tracing.ts";
 
-type DataPart = Extract<
-  Parameters<UIMessageStreamWriter<AskMessage>["write"]>[0],
-  { type: `data-${string}` }
+/** What the agents write. The two others belong to `answer-question.ts`. */
+type DataPart = Exclude<
+  Extract<Parameters<UIMessageStreamWriter<AskMessage>["write"]>[0], { type: `data-${string}` }>,
+  { type: "data-note" | "data-finished" }
 >;
 
 export type Run = {

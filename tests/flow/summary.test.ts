@@ -126,7 +126,7 @@ test("the first text is that of the kept answer, not of a failed attempt", async
   expect(line.firstTextMs).toBeGreaterThanOrEqual(50);
 });
 
-test("a gone browser and a broken report still write the line", async () => {
+test("a stopped question and a broken report still write the line", async () => {
   const browser = new AbortController();
   const models = mockModels(
     () => {
@@ -136,7 +136,7 @@ test("a gone browser and a broken report still write the line", async () => {
     () => ({}),
   ).settings;
   const gone = await summaryOf(FREE, { models, signal: browser.signal });
-  expect(gone).toMatchObject({ path: "none", reason: "disconnected" });
+  expect(gone).toMatchObject({ path: "none", reason: "stopped" });
   expect(console.error).not.toHaveBeenCalled();
 
   lines = [];

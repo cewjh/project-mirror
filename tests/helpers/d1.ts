@@ -14,7 +14,11 @@ export function asD1(db: DatabaseSync): D1Database {
       return this.runNow();
     },
     runNow() {
-      return { meta: { changes: Number(db.prepare(sql).run(...params).changes) } };
+      const statement = db.prepare(sql);
+      if (statement.columns().length > 0) {
+        return { results: statement.all(...params), meta: { changes: 0 } };
+      }
+      return { results: [], meta: { changes: Number(statement.run(...params).changes) } };
     },
     async raw() {
       // Like D1, and unlike node:sqlite's prepare, run every statement in the text.

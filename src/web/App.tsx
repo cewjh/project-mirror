@@ -1,11 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Chat } from "./Chat.tsx";
 import { Login } from "./Login.tsx";
+import { OpenChat } from "./OpenChat.tsx";
 import { type Loaded, loadSession, post } from "./session.ts";
+
+/** The address of a chat; every other address is the start page. */
+const addressOf = (chatId: string) => `/chat/${chatId}`;
+
+type Shown = { id: string; saved: boolean; draft?: string };
+
+/** The chat of the address, or a new one. The server hears of a new one with its first question. */
+function chatToShow(): Shown {
+  const id = /^\/chat\/([\w-]+)$/.exec(location.pathname)?.[1];
+  return id ? { id, saved: true } : { id: crypto.randomUUID(), saved: false };
+}
+
+const goTo = (address: string) => {
+  if (location.pathname !== address) history.pushState(null, "", address);
+};
 
 export function App() {
   const [state, setState] = useState<Loaded>({ status: "loading" });
-  const [chat, setChat] = useState(0);
+  const [chat, setChat] = useState(chatToShow);
+  const [loads, setLoads] = useState(0);
   const [problem, setProblem] = useState("");
   const [switchingTo, setSwitchingTo] = useState("");
   const changes = useRef(0);
@@ -16,6 +32,12 @@ export function App() {
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  useEffect(() => {
+    const show = () => setChat(chatToShow());
+    window.addEventListener("popstate", show);
+    return () => window.removeEventListener("popstate", show);
+  }, []);
 
   // The user can be changed in another tab; this tab then starts over as that user.
   const ready = state.status === "ready";
@@ -36,8 +58,9 @@ export function App() {
     if (switchingTo) return;
     changes.current++;
     setProblem("");
-    // Drops the chat first, which also stops a running answer. The select stays, and keeps the focus.
+    // Drops the chat first: it belongs to the user before. The select stays, and keeps the focus.
     setSwitchingTo(userId);
+    home();
     try {
       const response = await post("/api/user", { userId });
       if (!response.ok && response.status !== 401) {
@@ -52,10 +75,12 @@ export function App() {
     setSwitchingTo("");
   }
 
-  const home = () => {
-    setChat((n) => n + 1);
+  const open = (address: string) => {
+    goTo(address);
+    setChat(chatToShow());
     window.scrollTo(0, 0);
   };
+  const home = () => open("/");
   const session = state.status === "ready" ? state.session : null;
 
   return (
@@ -64,6 +89,11 @@ export function App() {
         <button type="button" className="name" onClick={home}>
           Project Mirror
         </button>
+        {session && chat.saved && (
+          <button type="button" className="link small new" onClick={home}>
+            Yeni sohbet
+          </button>
+        )}
         {session && (
           <label className="role">
             <span>Kullanıcı</span>
@@ -86,15 +116,34 @@ export function App() {
         </p>
       )}
       {session && !switchingTo && (
-        <Chat
-          // A new user or a new chat starts from nothing.
-          key={`${session.user.id}-${chat}`}
+        <OpenChat
+          key={`${session.user.id}-${chat.id}-${loads}`}
           session={session}
+          chatId={chat.id}
+          saved={chat.saved}
           onUnauthorized={toLogin}
+          onStart={() => {
+            goTo(addressOf(chat.id));
+            setChat({ ...chat, saved: true });
+          }}
+          draft={chat.draft}
+          onOutdated={(draft) => {
+            setChat({ ...chat, saved: true, draft });
+            setLoads((n) => n + 1);
+          }}
+          onOpen={(id) => open(addressOf(id))}
           onHome={home}
         />
       )}
-      {state.status === "login" && <Login onLogin={reload} />}
+      {state.status === "login" && (
+        <Login
+          onLogin={() => {
+            // A login starts a new session, which cannot open the chats of the one before.
+            home();
+            return reload();
+          }}
+        />
+      )}
       {(state.status === "loading" || switchingTo) && (
         <p className="wrap small" role="status">
           Yükleniyor…

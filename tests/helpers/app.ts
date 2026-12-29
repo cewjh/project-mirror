@@ -18,22 +18,37 @@ export const APP_DB = asD1(appDatabase());
 export const cookieOf = (response: Response) =>
   response.headers.getSetCookie().at(-1)?.split(";")[0] ?? "";
 
-/** Adds the object that answers questions. Getters stay getters: some tests fail when one is read. */
+/** The objects of each environment, so that a later request reaches the same one, as in production. */
+const objects = new WeakMap<object, Map<string, AnswerRunner>>();
+
+/** Adds the objects that answer questions. Getters stay getters: some tests fail when one is read. */
 export function withRunner(env: object): object {
   const bindings = Object.defineProperties({}, Object.getOwnPropertyDescriptors(env));
-  const get = () => ({
-    fetch: (url: string, init: RequestInit) =>
-      new AnswerRunner(null, bindings as never).fetch(new Request(url, init)),
-  });
-  return Object.assign(bindings, { ANSWER_RUNNER: { newUniqueId: () => "id", get } });
+  const known = objects.get(env) ?? new Map<string, AnswerRunner>();
+  objects.set(env, known);
+  const get = (name: string) => {
+    const state = { waitUntil: (work: Promise<unknown>) => void work };
+    const runner = known.get(name) ?? new AnswerRunner(state, bindings as never);
+    known.set(name, runner);
+    return { fetch: (url: string, init: RequestInit) => runner.fetch(new Request(url, init)) };
+  };
+  return Object.assign(bindings, { ANSWER_RUNNER: { idFromName: (name: string) => name, get } });
 }
+
+/** A valid body of /api/ask: the first question of a new chat, unless `body` says otherwise. */
+export const askBody = (body: object = {}) => ({
+  chatId: crypto.randomUUID() as string,
+  turnId: crypto.randomUUID() as string,
+  newChat: true,
+  question: "Soru",
+  ...body,
+});
 
 export function post(
   path: string,
   body: unknown,
   env: object,
   headers: Record<string, string> = {},
-  init: { signal?: AbortSignal } = {},
 ) {
   return app.request(
     path,
@@ -41,7 +56,6 @@ export function post(
       method: "POST",
       headers: { "content-type": "application/json", ...headers },
       body: JSON.stringify(body),
-      ...init,
     },
     withRunner(env),
   );
@@ -51,3 +65,12 @@ export function post(
 export async function sessionOf(userId: string, env: object): Promise<string> {
   return cookieOf(await post("/api/user", { userId }, env));
 }
+
+/** A request without a body. A browser names its origin on a DELETE, and the server asks for it. */
+export const request = (
+  method: string,
+  path: string,
+  env: object,
+  cookie: string,
+  origin = "http://localhost",
+) => app.request(path, { method, headers: { cookie, origin } }, withRunner(env));

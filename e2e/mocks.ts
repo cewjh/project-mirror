@@ -34,6 +34,9 @@ export const text = (id: string, delta: string): Chunk[] => [
   { type: "text-end", id },
 ];
 
+/** A complete answer ends like this. */
+export const END: Chunk[] = [{ type: "data-finished", data: true }, { type: "finish" }];
+
 export const attempt = (mode: string, model: string): Chunk => ({
   type: "data-attempt",
   data: { mode, model },
@@ -162,5 +165,5 @@ export const liveAnswer = () =>
     })),
     ...charts,
     ...text("b", ANSWER),
-    { type: "finish" },
+    ...END,
   ]);

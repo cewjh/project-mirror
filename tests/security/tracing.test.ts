@@ -2,7 +2,7 @@ import { memoryExporter, type OTLPSink } from "agents/observability";
 import { afterEach, expect, test, vi } from "vitest";
 import { EXPERTS } from "../../src/server/access.ts";
 import { createTracing } from "../../src/server/agents/tracing.ts";
-import { APP_DB, post, sessionOf } from "../helpers/app.ts";
+import { APP_DB, askBody, post, sessionOf } from "../helpers/app.ts";
 import { fakeGemini, GEMINI } from "../helpers/gemini.ts";
 import { askExpert, mockModels, query, resultsOf } from "../helpers/model.ts";
 import { chunksOf, textOf } from "../helpers/stream.ts";
@@ -141,7 +141,9 @@ test("a question over HTTP reaches the binding with the run id of its summary li
   const env = { ...GEMINI, APP_DB, COMPANY_DB, FINANCE_DB, OTLP };
   const cookie = await sessionOf("finans", env);
   log.mockClear();
-  const chunks = await chunksOf(await post("/api/ask", QUESTION, env, { cookie }));
+  const chunks = await chunksOf(
+    await post("/api/ask", askBody({ question: "GIZLI-SORU" }), env, { cookie }),
+  );
   expect(textOf(chunks)).toBe("GIZLI-YANIT");
   const line = JSON.parse(log.mock.calls[0]?.[0]);
   expect(line).toMatchObject({ role: "finance", path: "live", reason: null });

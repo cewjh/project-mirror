@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { MAX_ANSWER_LENGTH, MAX_HISTORY } from "../../src/server/config.ts";
+import type { AskMessage } from "../../src/shared/ask.ts";
 import {
-  buildHistory,
   failureText,
   formatCell,
   groupEvidence,
   isComplete,
   readAnswer,
   retryText,
-  type ScreenPart,
   sourceLabel,
   splitAnswer,
   stepSummary,
 } from "../../src/web/lib/answer.ts";
+
+type ScreenPart = AskMessage["parts"][number];
 
 describe("splitAnswer", () => {
   it("separates the first paragraph, the intro, and the sections", () => {
@@ -94,18 +94,7 @@ describe("readAnswer", () => {
   });
 });
 
-describe("history and labels", () => {
-  it("keeps the last pairs and cuts long answers", () => {
-    const pairs = Array.from({ length: MAX_HISTORY + 2 }, (_, i) => ({
-      question: `q${i}`,
-      answer: "a".repeat(MAX_ANSWER_LENGTH + 1),
-    }));
-    const history = buildHistory(pairs);
-    expect(history).toHaveLength(MAX_HISTORY);
-    expect(history[0]?.question).toBe("q2");
-    expect(history[0]?.answer).toHaveLength(MAX_ANSWER_LENGTH);
-  });
-
+describe("labels", () => {
   it("counts experts, steps, and failures", () => {
     const data = (id: string, agent: string, status: "done" | "failed") => ({
       id,

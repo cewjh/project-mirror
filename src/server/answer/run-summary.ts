@@ -4,7 +4,7 @@ import type { AskMessage } from "../../shared/ask.ts";
 /** Who wrote the answer the user keeps. `explanation`: only a text that says why there is none. */
 type Path = "live" | "rules" | "explanation" | "none";
 /** Why the Gemini team did not write it. */
-type Reason = "no_model" | "budget" | "daily" | "busy" | "failed" | "disconnected";
+type Reason = "no_model" | "budget" | "daily" | "busy" | "failed" | "stopped";
 
 /**
  * The one log line of a question. Names, counts, and times only: never the question, the answer,

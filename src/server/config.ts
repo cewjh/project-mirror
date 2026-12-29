@@ -3,7 +3,17 @@ export const NEXT_MONTH = "2026-12";
 
 export const MAX_QUESTION_LENGTH = 500;
 export const MAX_ANSWER_LENGTH = 10_000;
+/** Earlier answers of the same chat that a model gets with a question. */
 export const MAX_HISTORY = 5;
+
+/** A chat can be opened for this long after its last question: as long as the session cookie lives. */
+export const CHAT_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+/** Per session and user. The oldest chat goes first. */
+export const MAX_CHATS = 30;
+/** Questions in one chat, which also bounds what opening it has to load. */
+export const MAX_TURNS = 30;
+/** D1 allows 2 MB per row; the rest of the row is small. */
+export const MAX_PARTS_BYTES = 1_900_000;
 
 const FLASH_LITE = "gemini-3.5-flash-lite";
 

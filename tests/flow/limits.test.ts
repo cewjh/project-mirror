@@ -161,7 +161,7 @@ test("with the budget spent no model is asked and the user is told why", async (
   expect(textOf(typed)).toContain("Bugünkü yapay zekâ bütçesi doldu.");
 
   const ready = await run("top_management", { questionId: "leads-vs-sales" }, options);
-  expect(textOf(ready)).toContain("Kural tabanlı rapor gösteriliyor.");
+  expect(JSON.stringify(ofType(ready, "data-note"))).toContain("Kural tabanlı rapor gösteriliyor.");
   expect(models.orchestrator.doStreamCalls).toHaveLength(0);
   expect(usage()).toHaveLength(1);
 });
@@ -177,7 +177,7 @@ test.each([
   expect(textOf(chunks)).toContain(explanation);
 });
 
-test("a disconnect stops the models, releases the run and starts no other answer", async () => {
+test("a stop ends the models, releases the run and starts no other answer", async () => {
   const { limiter, active, usage } = counters();
   const browser = new AbortController();
   const models = mockModels(
@@ -194,7 +194,7 @@ test("a disconnect stops the models, releases the run and starts no other answer
   expect(usage()).toMatchObject([{ questions: 1 }]);
 });
 
-test("a browser that left before the run starts no model and frees the place", async () => {
+test("a question stopped before the run starts no model and frees the place", async () => {
   const { limiter, active } = counters();
   const models = mockModels(
     () => ({ text: answer }),

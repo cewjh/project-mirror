@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import type { Limiter } from "../../src/server/limits.ts";
-import { askRequestSchema, visibleParts } from "../../src/shared/ask.ts";
+import { visibleParts } from "../../src/shared/ask.ts";
 import { chartSchema } from "../../src/shared/chart.ts";
-import { APP_DB, post, sessionOf } from "../helpers/app.ts";
+import { APP_DB, askBody, post, sessionOf } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
 import { loadDatabases } from "../helpers/databases.ts";
 import { mockModels } from "../helpers/model.ts";
@@ -13,9 +13,12 @@ const loaded = loadDatabases();
 const databases = { company: asD1(loaded.company), finance: asD1(loaded.finance) };
 const env = { APP_DB, COMPANY_DB: databases.company, FINANCE_DB: databases.finance };
 
+const noteOf = (chunks: Parameters<typeof ofType>[0]) =>
+  (ofType(chunks, "data-note")[0] as { data?: unknown } | undefined)?.data;
+
 async function ask(userId: string, body: object) {
   const cookie = await sessionOf(userId, env);
-  return post("/api/ask", { question: "Soru", ...body }, env, { cookie });
+  return post("/api/ask", askBody(body), env, { cookie });
 }
 
 test("the stream starts with the attempt and keeps steps, evidence, and text in order", async () => {
@@ -34,6 +37,7 @@ test("the stream starts with the attempt and keeps steps, evidence, and text in 
     "text-start",
     "text-delta",
     "text-end",
+    "data-finished",
     "finish",
   ]);
   expect(chunks[1].data).toEqual({ mode: "rules", model: null });
@@ -200,8 +204,7 @@ test("at the daily limit the note above the short answer still names the report"
   );
   const options = { models: models.settings, limiter, simulation };
   const chunks = await run("finance", { questionId: "cash-reserve" }, options);
-  const note = ofType(chunks, "text-delta").find((chunk) => chunk.id === "note");
-  expect(note?.delta).toContain("Kural tabanlı rapor gösteriliyor.");
+  expect(noteOf(chunks)).toContain("Kural tabanlı rapor gösteriliyor.");
   expect(textOf(chunks)).toContain("Bu cevapta yapay zekâ kullanılmadı.");
 });
 
@@ -232,8 +235,7 @@ test("at the daily limit the note names the simulation", async () => {
     limiter,
     simulation,
   });
-  const note = ofType(chunks, "text-delta").find((chunk) => chunk.id === "note");
-  expect(note?.delta).toContain("Kural tabanlı simülasyon gösteriliyor.");
+  expect(noteOf(chunks)).toContain("Kural tabanlı simülasyon gösteriliyor.");
   const parts = JSON.stringify(visibleParts(await messageParts(chunks)));
   expect(parts).toContain("Kural tabanlı simülasyon gösteriliyor.");
 });
@@ -247,9 +249,14 @@ test("free text without a model is explained, not an error", async () => {
 });
 
 test("the request limits are enforced", async () => {
-  const history = Array.from({ length: 6 }, () => ({ question: "a", answer: "b" }));
-  for (const body of [{ question: "a".repeat(501) }, { question: " " }, { history }]) {
+  for (const body of [
+    { question: "a".repeat(501) },
+    { question: " " },
+    { chatId: undefined },
+    { chatId: "a" },
+    { turnId: "../stop" },
+    { retryOf: "a" },
+  ]) {
     expect((await ask("yonetim", body)).status).toBe(400);
   }
-  expect(askRequestSchema.parse({ question: "a" }).history).toEqual([]);
 });

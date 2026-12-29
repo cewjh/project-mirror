@@ -12,6 +12,8 @@ import { streamAnswer } from "../agents/orchestrator.ts";
 import { createParts, type Run } from "../agents/run.ts";
 import { createRunBudget } from "../agents/run-budget.ts";
 import type { Tracing } from "../agents/tracing.ts";
+import { runnerOf } from "../chat-routes.ts";
+import { createChats } from "../chats.ts";
 import type { RunLimits } from "../config.ts";
 import type { Limiter, Refusal } from "../limits.ts";
 import type { AppEnv } from "../session.ts";
@@ -49,7 +51,7 @@ export type Options = {
   models?: Models | null;
   /** Counts live runs. Missing in local development and in the evals. */
   limiter?: Limiter;
-  /** Aborted when the browser is gone. */
+  /** Aborted when the user stops the question. */
   signal?: AbortSignal;
   /**
    * Turns on the simulation of the budget question, with a wait before each step, and the short
@@ -62,6 +64,8 @@ export type Options = {
   runId?: string;
   /** Missing outside production. */
   tracing?: Tracing;
+  /** Gets the whole message once the answer has ended, before the stream closes. */
+  onEnd?: (parts: AskMessage["parts"]) => Promise<void>;
   /** For the evals only: see every tool call. */
   observe?: Run["observe"];
 };
@@ -79,10 +83,14 @@ export function answerQuestion(
   const ready = readyQuestionsFor(role).find((question) => question.id === request.questionId);
   if (request.questionId !== undefined && !ready) return null;
 
+  const { onEnd } = options;
+  let reported = false;
   return createUIMessageStream<AskMessage>({
+    ...(onEnd && { onEnd: ({ responseMessage }) => onEnd(responseMessage.parts) }),
     onError: (error) => {
-      // The name only: a database message can quote SQL.
-      console.error("answer failed:", nameOf(error));
+      // The name only: a database message can quote SQL. With `onEnd` the SDK reports it twice.
+      if (!reported) console.error("answer failed:", nameOf(error));
+      reported = true;
       return "Yanıt hazırlanırken bir hata oluştu.";
     },
     execute: async ({ writer: stream }) => {
@@ -96,10 +104,11 @@ export function answerQuestion(
       try {
         writer.write({ type: "start" });
         const live = await answerLive(role, request, ready, databases, writer, options, summary);
-        // A gone browser needs no fallback.
+        // A stopped question needs no fallback.
         if (live !== "answered" && live !== "aborted") {
           summary.path = await answerWithoutModel(role, ready, live, databases, writer, options);
         }
+        if (!options.signal?.aborted) writer.write({ type: "data-finished", data: true });
         writer.write({ type: "finish" });
       } catch (error) {
         summary.reason ??= "failed";
@@ -139,7 +148,9 @@ async function answerWithoutModel(
 ): Promise<RunSummary["path"]> {
   const limit = outcome === "failed" || outcome === "no_model" ? undefined : LIMITS_HIT[outcome];
   const note = (shown: string) => {
-    if (limit) say(writer, "note", `_${limit.why} ${shown} gösteriliyor._\n\n`);
+    if (limit) {
+      writer.write({ type: "data-note", data: `_${limit.why} ${shown} gösteriliyor._` });
+    }
   };
   if (simulation && ready?.id === "budget-30") {
     attempt(writer, { mode: "simulation", model: null });
@@ -193,7 +204,7 @@ async function answerLive(
   let answered = false;
 
   try {
-    // The browser may have left while the limits were checked.
+    // The user may have stopped it while the limits were checked.
     if (!signal?.aborted) {
       const budget = createRunBudget(limits, signal);
       const parts = createParts((part) => writer.write(part));
@@ -225,27 +236,45 @@ async function answerLive(
     await reservation?.release(summary);
   }
   if (answered) return "answered";
-  summary.reason = signal?.aborted ? "disconnected" : "failed";
+  summary.reason = signal?.aborted ? "stopped" : "failed";
   if (signal?.aborted) return "aborted";
   // Names and status codes only. Workers Issues collects this line.
   console.error("live answer failed:", summary.error, ...Object.keys(summary.failures));
   return "failed";
 }
 
-/** Checks the request and hands it, with the role of the session, to an object of its own. */
+/** Checks the request, saves the question, and hands it to an object of its own. */
 export const askRoutes = new Hono<AppEnv>().post("/ask", async (c) => {
   const body = askRequestSchema.safeParse(await c.req.json().catch(() => null));
   if (!body.success) return c.json({ error: "invalid_request" }, 400);
-  const call: RunnerCall = {
-    role: c.var.user.role,
+  const { chatId, turnId, questionId } = body.data;
+  const { role } = c.var.user;
+  const ready = readyQuestionsFor(role).find(({ id }) => id === questionId);
+  if (questionId !== undefined && !ready) return c.json({ error: "not_found" }, 404);
+  const question = ready?.text ?? body.data.question;
+
+  const chats = createChats(c.env.APP_DB, {
     sessionId: c.var.session.id,
-    request: body.data,
-  };
-  const runner = c.env.ANSWER_RUNNER.get(c.env.ANSWER_RUNNER.newUniqueId());
-  return runner.fetch("https://runner/", {
-    method: "POST",
-    body: JSON.stringify(call),
-    // Aborts when the browser disconnects, which stops the models.
-    signal: c.req.raw.signal,
+    userId: c.var.user.id,
+    role,
   });
+  const refused = await chats.start({ ...body.data, question });
+  if (refused) return c.json({ error: refused }, refused === "not_found" ? 404 : 409);
+  try {
+    const call: RunnerCall = {
+      role,
+      sessionId: c.var.session.id,
+      turnId,
+      request: { question, questionId, history: await chats.history(chatId) },
+    };
+    // No abort signal: the answer is finished and saved even when the browser leaves.
+    return await runnerOf(c.env, turnId).fetch("https://runner/", {
+      method: "POST",
+      body: JSON.stringify(call),
+    });
+  } catch (error) {
+    // It never started, so it must not block the chat as a running question.
+    await chats.fail(turnId);
+    throw error;
+  }
 });

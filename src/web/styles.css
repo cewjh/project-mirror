@@ -95,15 +95,18 @@ header.top {
   background: none;
   border: 0;
   padding: 4px 0;
+  white-space: nowrap;
 }
 .role {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 8px;
   font-size: 15px;
   color: var(--muted);
 }
 .role select {
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--r);
   background: var(--surface);
@@ -229,6 +232,56 @@ header.top {
 }
 .hint {
   margin-top: 10px;
+}
+.new {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* Earlier chats */
+section.chats {
+  margin: 0 0 40px;
+}
+.chats h2 {
+  font-size: 17px;
+}
+.chats ul {
+  list-style: none;
+  margin: 8px 0;
+}
+.chats li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+}
+.chats .open {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 10px 0;
+}
+.chats .open span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chats .open:hover span {
+  color: var(--action);
+}
+.chats small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.chats .link {
+  flex: none;
+  padding: 6px 0;
+}
+.chats .breach {
+  color: var(--breach);
 }
 
 /* Answer */
@@ -404,7 +457,7 @@ p + .scroll,
 h3 + .scroll {
   margin-top: 12px;
 }
-section:not(.scroll),
+section:not(.scroll, .chats),
 .block {
   margin-top: 56px;
 }

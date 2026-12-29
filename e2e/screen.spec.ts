@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { attempt, liveAnswer, mockSession, sse, step, text } from "./mocks.ts";
+import { attempt, END, liveAnswer, mockSession, sse, step, text } from "./mocks.ts";
 
 const BUDGET = "Aralık 2026'da pazarlama bütçesini %30 artırmalı mıyız?";
 const CASH = "Aralık sonunda nakit, asgari rezervin altına iner mi?";
@@ -130,7 +130,7 @@ test("login: wrong code, too many attempts, then success", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Hangi kararı değerlendirelim?" })).toBeVisible();
 });
 
-test("live answer: latest attempt, six charts, history", async ({ page }) => {
+test("live answer: latest attempt, six charts, follow-up", async ({ page }) => {
   await mockSession(page);
   const bodies: Record<string, unknown>[] = [];
   await page.route("**/api/ask", (route) => {
@@ -178,11 +178,13 @@ test("live answer: latest attempt, six charts, history", async ({ page }) => {
 
   await askFree(page, "Peki %15 artırsak?");
   await expect(page.getByRole("heading", { level: 1, name: "Peki %15 artırsak?" })).toBeVisible();
-  expect(bodies[0]).toEqual({ question: "Bütçeyi artıralım mı?", history: [] });
-  expect(Object.keys(bodies[1] ?? {}).sort()).toEqual(["history", "question"]);
-  expect((bodies[1] as { history: { question: string }[] }).history.map((h) => h.question)).toEqual(
-    ["Bütçeyi artıralım mı?"],
-  );
+  // Only the question and its place: the earlier answers are the server's business.
+  const id = expect.stringMatching(/^[\da-f-]{36}$/);
+  const { chatId } = bodies[0] ?? {};
+  expect(bodies).toEqual([
+    { question: "Bütçeyi artıralım mı?", chatId: id, turnId: id, newChat: true },
+    { question: "Peki %15 artırsak?", chatId, turnId: id, newChat: false },
+  ]);
   await page.setViewportSize({ width: 390, height: 844 });
   await noSidewaysScroll(page);
   await page.getByText("Tüm cevabı göster").click();
@@ -207,7 +209,7 @@ test("a failed step says what was done next", async ({ page }) => {
           continued: true,
         }),
         ...text("a", "Tam cevap."),
-        { type: "finish" },
+        ...END,
       ]),
     ),
   );
@@ -285,9 +287,7 @@ test("a retry is shown while it lasts and leaves nothing behind", async ({ page 
   await send(retry({ reason: "interrupted" }, { broken: true }));
   await expect(waiting).toHaveText("Modelin yanıtı yarıda kesildi, yeniden deneniyor");
   await expect(page.locator(".rec")).toHaveCount(0);
-  await send(retry(null), { type: "text-end", id: "a" }, ...text("b", "Tam cevap."), {
-    type: "finish",
-  });
+  await send(retry(null), { type: "text-end", id: "a" }, ...text("b", "Tam cevap."), ...END);
   await page.evaluate(() => (globalThis as unknown as { end(): void }).end());
 
   await expect(page.locator(".rec")).toHaveText("Tam cevap.");
@@ -307,7 +307,7 @@ test("data that the user may not see is named right below the headline", async (
           data: { area: "finance", unchecked: "nakit ve kârlılık" },
         },
         ...text("a", "Hayır, artırmayın.\n\n## Gerekçe\nKapasite yetmiyor."),
-        { type: "finish" },
+        ...END,
       ]),
     ),
   );
@@ -318,35 +318,12 @@ test("data that the user may not see is named right below the headline", async (
   );
 });
 
-for (const [mode, label] of [
-  ["simulation", "Kural tabanlı simülasyon"],
-  ["rules", "Kural tabanlı rapor"],
-] as const) {
-  test(`a ready question answered in mode ${mode} is left out of the history`, async ({ page }) => {
-    await mockSession(page);
-    const bodies: { history: unknown[] }[] = [];
-    await page.route("**/api/ask", (route) => {
-      bodies.push(route.request().postDataJSON());
-      const shown = bodies.length === 1 ? attempt(mode, "m") : attempt("live", "m");
-      return route.fulfill(sse([shown, ...text("a", "Tam cevap."), { type: "finish" }]));
-    });
-    await page.goto("/");
-    await ask(page, BUDGET);
-    await expect(page.locator(".source b")).toHaveText(label);
-    await askFree(page, "Soru iki");
-    await expect(page.getByRole("heading", { level: 1, name: "Soru iki" })).toBeVisible();
-    await expect.poll(() => bodies.length).toBe(2);
-    expect(bodies[1]?.history).toEqual([]);
-  });
-}
-
-test("a stream error is marked and left out of the history", async ({ page }) => {
+test("a stream error is marked, and the next question works", async ({ page }) => {
   await mockSession(page);
-  const bodies: { history: unknown[] }[] = [];
+  let asked = 0;
   await page.route("**/api/ask", (route) => {
-    bodies.push(route.request().postDataJSON());
     return route.fulfill(
-      bodies.length === 1
+      ++asked === 1
         ? sse([
             attempt("live", "m"),
             step("step-1", "sales", "Satışı okuyor"),
@@ -354,7 +331,7 @@ test("a stream error is marked and left out of the history", async ({ page }) =>
             { type: "text-delta", id: "a", delta: "Yarım ilk paragraf.\n\nDevamı" },
             { type: "error", errorText: "x" },
           ])
-        : sse([attempt("live", "m"), ...text("a", "Tam cevap."), { type: "finish" }]),
+        : sse([attempt("live", "m"), ...text("a", "Tam cevap."), ...END]),
     );
   });
   await page.goto("/");
@@ -363,7 +340,6 @@ test("a stream error is marked and left out of the history", async ({ page }) =>
   await expect(page.getByRole("alert")).toContainText("yarım kaldı");
   await askFree(page, "Soru iki");
   await expect(page.locator(".rec")).toHaveText("Tam cevap.");
-  expect(bodies[1]?.history).toEqual([]);
 });
 
 test("retry replaces the unfinished turn, and a lost session returns to login", async ({
@@ -375,7 +351,7 @@ test("retry replaces the unfinished turn, and a lost session returns to login", 
     const status = statuses.shift();
     return route.fulfill(
       status === 200
-        ? sse([attempt("live", "m"), ...text("a", "Tam cevap."), { type: "finish" }])
+        ? sse([attempt("live", "m"), ...text("a", "Tam cevap."), ...END])
         : { status, json: {} },
     );
   });
@@ -390,6 +366,12 @@ test("retry replaces the unfinished turn, and a lost session returns to login", 
 
 test("stop, and a user switch during a running answer", async ({ page }) => {
   await mockSession(page);
+  const stops: string[] = [];
+  await page.route("**/stop", (route) => {
+    stops.push(route.request().url());
+    // The first stop comes before the server knows the question.
+    return route.fulfill({ status: stops.length === 1 ? 404 : 200, json: {} });
+  });
   await page.route("**/api/user", (route) => route.fulfill({ json: {} }));
   // Never answered, so the question stays running.
   await page.route("**/api/ask", () => {});
@@ -397,10 +379,14 @@ test("stop, and a user switch during a running answer", async ({ page }) => {
   await askFree(page, "Bekleyen soru");
   await page.getByRole("button", { name: "Durdur" }).click();
   await expect(page.getByRole("alert")).toContainText("Yanıtı durdurdunuz");
+  // The server goes on without the page, so it has to be told.
+  await expect.poll(() => stops.length).toBe(2);
 
   await askFree(page, "İkinci soru");
   await expect(page.getByRole("button", { name: "Durdur" })).toBeVisible();
   await page.getByLabel("Kullanıcı").selectOption("finans");
   await expect(page.getByRole("heading", { name: "Hangi kararı değerlendirelim?" })).toBeVisible();
   await expect(page.getByText("İkinci soru")).toHaveCount(0);
+  // Leaving is not stopping.
+  expect(stops).toHaveLength(2);
 });

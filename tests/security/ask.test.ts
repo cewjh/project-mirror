@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import app from "../../src/server/index.ts";
-import { APP_DB, post, sessionOf, withRunner } from "../helpers/app.ts";
+import { APP_DB, askBody, post, sessionOf, withRunner } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
 import { loadDatabases } from "../helpers/databases.ts";
 import { chunksOf, textOf } from "../helpers/stream.ts";
@@ -16,7 +16,7 @@ const env = {
 };
 const cookie = await sessionOf("calisan", env);
 const ask = (body: object, headers: Record<string, string> = {}) =>
-  post("/api/ask", { question: "Soru", ...body }, env, { cookie, ...headers });
+  post("/api/ask", askBody(body), env, { cookie, ...headers });
 
 /** Every finance figure as a report would print it, except those that open tables hold too. */
 function financeFigures() {
@@ -99,7 +99,7 @@ test("a role in body, header, query, or history changes nothing", async () => {
     {
       method: "POST",
       headers: { "content-type": "application/json", cookie, "x-role": "top_management" },
-      body: JSON.stringify({ question: "Soru", ...body }),
+      body: JSON.stringify(askBody(body)),
     },
     withRunner(env),
   );
@@ -112,6 +112,6 @@ test("the question text does not change which ready question is answered", async
 });
 
 test("asking needs a valid session", async () => {
-  const response = await post("/api/ask", { question: "Soru" }, env, { cookie: "session=forged" });
+  const response = await post("/api/ask", askBody(), env, { cookie: "session=forged" });
   expect(response.status).toBe(401);
 });

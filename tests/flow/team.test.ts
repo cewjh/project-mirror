@@ -9,7 +9,7 @@ import {
 } from "../../src/server/config.ts";
 import app from "../../src/server/index.ts";
 import { type CoordinatorRetry, type Step, visibleParts } from "../../src/shared/ask.ts";
-import { isTextShown, readAnswer, type ScreenPart } from "../../src/web/lib/answer.ts";
+import { isTextShown, readAnswer } from "../../src/web/lib/answer.ts";
 import { APP_DB, sessionOf } from "../helpers/app.ts";
 import {
   askExpert,
@@ -523,7 +523,7 @@ test("the coordinator reports its own retry and that it is over", async () => {
 async function screens(chunks: Awaited<ReturnType<typeof run>>) {
   const texts: string[] = [];
   for (let end = 1; end <= chunks.length; end++) {
-    const view = readAnswer((await messageParts(chunks.slice(0, end))) as ScreenPart[]);
+    const view = readAnswer(await messageParts(chunks.slice(0, end)));
     texts.push(isTextShown(view) ? view.text : "");
   }
   return texts;

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { root } from "../data/load.ts";
-import { appDatabase, cookieOf, post } from "../helpers/app.ts";
+import { appDatabase, askBody, cookieOf, post } from "../helpers/app.ts";
 import { asD1 } from "../helpers/d1.ts";
 import { fakeGemini, GEMINI, resultsIn } from "../helpers/gemini.ts";
 import { askExpert, query } from "../helpers/model.ts";
@@ -28,9 +28,9 @@ async function production(userId: string) {
   const url = (path: string) => `https://app.test${path}`;
   const login = cookieOf(await post(url("/api/login"), { accessCode: env.ACCESS_CODE }, env));
   const cookie = cookieOf(await post(url("/api/user"), { userId }, env, { cookie: login }));
-  const ask = (init: { signal?: AbortSignal } = {}) =>
-    post(url("/api/ask"), { question: "Kasım nasıl geçti?" }, env, { cookie }, init);
-  return { db, env, ask };
+  const ask = (body: object = {}) =>
+    post(url("/api/ask"), askBody({ question: "Kasım nasıl geçti?", ...body }), env, { cookie });
+  return { db, env, cookie, ask };
 }
 
 test("a department employee's question cannot reach finance data", async () => {
@@ -77,14 +77,42 @@ test("the route counts a live question for the session and releases it", async (
   await vi.waitFor(() => expect(db.prepare("SELECT * FROM active_runs").all()).toEqual([]));
 });
 
-test("a browser that disconnects ends the run", async () => {
-  const browser = new AbortController();
-  const { requests } = fakeGemini(() => {
-    browser.abort();
-    return { calls: [askExpert("sales")] };
+test("a browser that disconnects does not end the run, and a stop does", async () => {
+  let release = () => {};
+  let started = 0;
+  const { requests } = fakeGemini((input) =>
+    resultsIn(input).length > 0 ? { text: "Yanıt." } : { calls: [askExpert("sales")] },
+  );
+  const answered = globalThis.fetch;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
   });
-  const { db, ask } = await production("yonetim");
-  await (await ask({ signal: browser.signal })).text();
+  vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => {
+    started++;
+    await held;
+    return answered(...args);
+  });
+  const { db, env, cookie, ask } = await production("yonetim");
+  const statuses = () => db.prepare("SELECT status FROM turns ORDER BY n").all();
+
+  const left = await ask();
+  await left.body?.cancel();
+  const chatId = crypto.randomUUID();
+  const turnId = crypto.randomUUID();
+  await ask({ chatId, turnId });
+  expect(statuses()).toEqual([{ status: "running" }, { status: "running" }]);
+  await vi.waitFor(() => expect(started).toBe(2));
+  const stop = `https://app.test/api/chats/${chatId}/turns/${turnId}/stop`;
+  expect((await post(stop, {}, env, { cookie })).status).toBe(200);
+  release();
+
   await vi.waitFor(() => expect(db.prepare("SELECT * FROM active_runs").all()).toEqual([]));
-  expect(requests).toHaveLength(1);
+  await vi.waitFor(() => expect(statuses()).toEqual([{ status: "done" }, { status: "stopped" }]));
+  // Coordinator, expert, expert, coordinator: all of the first question. The call of the stopped one
+  // was cancelled, so the stop reached the object that runs it.
+  expect(requests).toHaveLength(4);
+  expect(db.prepare("SELECT answer FROM turns ORDER BY n").all()).toEqual([
+    { answer: "Yanıt." },
+    { answer: null },
+  ]);
 });

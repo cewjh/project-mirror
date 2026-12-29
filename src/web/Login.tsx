@@ -53,7 +53,10 @@ export function Login({ onLogin }: { onLogin: () => void }) {
         <p className="hint breach" role="alert">
           {error}
         </p>
-        <p className="hint">Sorular ve cevaplar, hataları inceleyebilmek için kaydedilir.</p>
+        <p className="hint">
+          Sohbetleriniz bu tarayıcıda yeniden açabilmeniz için 7 gün saklanır. Sorular ve cevaplar,
+          hataları inceleyebilmek için kaydedilir.
+        </p>
       </div>
     </main>
   );

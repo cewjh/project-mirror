@@ -1,21 +1,43 @@
-// The contract of POST /api/ask, used by the server and the browser.
+// The contract of POST /api/ask and of the saved chats, used by the server and the browser.
 import type { UIMessage } from "ai";
 import { z } from "zod";
-import { MAX_ANSWER_LENGTH, MAX_HISTORY, MAX_QUESTION_LENGTH } from "../server/config.ts";
+import { MAX_QUESTION_LENGTH } from "../server/config.ts";
 import type { Chart } from "./chart.ts";
 
-const question = z.string().trim().min(1).max(MAX_QUESTION_LENGTH);
-
+/**
+ * The browser makes both ids, so it knows the address of a chat and can stop a question before the
+ * first byte arrives. The earlier questions are not in here: the server reads them from the chat.
+ */
 export const askRequestSchema = z.object({
-  question,
+  chatId: z.uuid(),
+  turnId: z.uuid(),
+  /** Missing for a chat that must exist already, so that a deleted chat does not come back. */
+  newChat: z.boolean().default(false),
+  /** An unfinished question of the same chat that this one replaces. */
+  retryOf: z.uuid().optional(),
+  question: z.string().trim().min(1).max(MAX_QUESTION_LENGTH),
   questionId: z.string().max(50).optional(),
-  history: z
-    .array(z.object({ question, answer: z.string().max(MAX_ANSWER_LENGTH) }))
-    .max(MAX_HISTORY)
-    .default([]),
 });
 
-export type AskRequest = z.infer<typeof askRequestSchema>;
+/** What the agents get: the question and the earlier live answers of its chat. */
+export type AskRequest = {
+  question: string;
+  questionId?: string;
+  history: { question: string; answer: string }[];
+};
+
+export type TurnStatus = "running" | "done" | "stopped" | "failed";
+
+/** One saved question. `parts` is empty while it runs. */
+export type SavedTurn = {
+  id: string;
+  question: string;
+  questionId: string | null;
+  status: TurnStatus;
+  parts: AskMessage["parts"];
+};
+
+export type ChatSummary = { id: string; title: string; updatedAt: string };
 
 /** `data-attempt`: the browser shows only what follows the latest one, see `visibleParts`. */
 export type Attempt = { mode: "live" | "rules" | "simulation"; model: string | null };
@@ -79,6 +101,10 @@ export type AskMessage = UIMessage<
     evidence: Evidence;
     chart: Chart;
     hidden: HiddenData;
+    /** Which limit was reached, above a rule-based answer. */
+    note: string;
+    /** The server ended the answer itself. A stopped or broken one never has it. */
+    finished: true;
   }
 >;
 

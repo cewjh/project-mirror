@@ -4,7 +4,7 @@ import type { AgentModel, Model, Models } from "../src/server/agents/models.ts";
 import { costOf, TOOLS_OFF } from "../src/server/agents/run-budget.ts";
 import { answerQuestion, type Options } from "../src/server/answer/answer-question.ts";
 import { THINKING_LEVEL } from "../src/server/config.ts";
-import { askRequestSchema } from "../src/shared/ask.ts";
+import type { AskRequest } from "../src/shared/ask.ts";
 import { asD1 } from "../tests/helpers/d1.ts";
 import { loadDatabases } from "../tests/helpers/databases.ts";
 import type { EvalCase } from "./cases.ts";
@@ -135,11 +135,11 @@ export async function runCase(spec: EvalCase, settings: Settings): Promise<Trace
     models,
     observe: (call) => trace.tools.push(call),
   };
-  const request = askRequestSchema.parse({
+  const request: AskRequest = {
     question: spec.question,
     questionId: spec.questionId,
-    history: spec.history,
-  });
+    history: spec.history ?? [],
+  };
 
   const started = Date.now();
   const stream = answerQuestion(spec.role, request, databases, options);
