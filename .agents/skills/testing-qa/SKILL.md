@@ -5,7 +5,7 @@ description: Use when writing tests, running verification gates, checking the so
 
 # Testing & QA
 
-Commands are in section 1 of `AGENTS.md`; what each test folder covers is in section 3. Rules:
+Commands are in section 1 of `AGENTS.md`. Rules:
 
 1. **Data checks:** source files load completely, daily and monthly totals match, and key figures match an independent calculation.
 2. **Deterministic tests:** cover calculations, access rules, limits, and answers without a model with a mocked model, without an API key.
