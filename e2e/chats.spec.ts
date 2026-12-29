@@ -41,6 +41,24 @@ test("a question can be stopped after a reload", async ({ page }) => {
   await expect(page.locator("article")).toHaveCount(1);
 });
 
+test("a chat keeps its owner when a session answer comes late", async ({ page }) => {
+  // The dev server starts a session for every request without a cookie, so a second one at the
+  // start of the page would replace the session that owns the chat.
+  let count = 0;
+  await page.route("**/api/session", async (route) => {
+    const second = ++count === 2;
+    const response = await route.fetch();
+    if (second) await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.fulfill({ response });
+  });
+  await page.goto("/");
+  await ask(page, SALES);
+  await expect(page.locator(".rec")).toBeVisible();
+  await page.waitForTimeout(1200);
+  await page.reload();
+  await expect(page.locator(".rec")).toContainText("1.198");
+});
+
 test("earlier chats: list, open, back, delete, and other users", async ({ page }) => {
   await page.goto("/");
   await expect(heading(page, START)).toBeVisible();

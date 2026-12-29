@@ -29,7 +29,11 @@ export function App() {
   const reload = useCallback(async () => setState(await loadSession()), []);
   const toLogin = useCallback(() => setState({ status: "login" }), []);
 
+  // Strict Mode runs this twice in development, where two first requests would start two sessions.
+  const asked = useRef(false);
   useEffect(() => {
+    if (asked.current) return;
+    asked.current = true;
     void reload();
   }, [reload]);
 
