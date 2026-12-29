@@ -38,12 +38,16 @@ Project Mirror is a multi-agent decision-support system for company data, built 
 - **Tiny fixes (1–2 files, clear scope):** implement directly and verify.
 - **Non-trivial tasks:**
   1. Investigate first; never guess paths, schemas, or tooling.
-  2. Present a concise summary plan with options and WHY in chat, then wait for the owner's approval.
+  2. Present a concise summary plan with options and WHY in chat (closing with a brief **Ruled Out** summary), then wait for the owner's approval.
   3. Write a zero-history plan to `docs/plans/active/<slug>.md` (`plan-feature`).
   4. Execute it with isolated subagents and a read-only blind reviewer (`orchestrate-work`), within the plan's file scope.
   5. Archive the plan and update `docs/NOW.md`.
 - The owner makes product and architecture decisions. Record an idea as a decision only after approval.
-- Prefer the smallest design that meets the need.
+- **Design & Research Discipline:**
+  - **Smallest Complete Design:** Default to one unified mechanism that satisfies the request and all hard invariants; add extra modes, engines, phases, or abstractions only when a concrete bottleneck, platform limit, or isolation requirement justifies the permanent maintenance and UX cost. Small never means exposed: cover each known real risk with the smallest safeguard in the design itself; never defer it to **Ruled Out**.
+  - **Lane Boundary:** Simplicity and conciseness apply strictly to architecture, code scope, and prose, never to reading specs/invariants, running verification tools, or reporting caveats.
+  - **Lossless Synthesis & Closing Ruled-Out Summary:** Preserve every verified constraint, API/quota limit, and real risk from research verbatim; recommend the leanest design that satisfies them, and close every proposal/summary with a brief **Ruled Out** list covering rejected options, alternatives, or deferred cases (1-line reason + concrete re-evaluation trigger; for an option already explained above, only its trigger).
+  - **Scoped Guardrails & Effort Scaling:** Enforce true invariants under the hood at system/trust boundaries without adding defensive friction that defeats the feature's core value; handle localized tasks in one pass and spawn subagents when independent parallel research, heavy context isolation, or an independent review gate pays for the overhead.
 
 ## 5. Git, Testing & Guardrails
 - Use Conventional Commits with one logical change per commit. Never pass `--no-verify`. No AI attribution or co-author lines in commits or pull requests; merge with fast-forward only.
