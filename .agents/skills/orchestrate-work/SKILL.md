@@ -12,6 +12,6 @@ description: Use when routing or running a planned task from docs/plans/active, 
 
 ## Flow
 1. Split the plan into work packages. Run packages in parallel only when their files do not overlap.
-2. Give each subagent the exact paths, contracts, file ownership, proof commands, and return format. It has no chat history.
+2. Give each subagent the exact paths, contracts, file ownership, proof commands, and return format. It has no chat history. If an approved decision cannot be carried out or a new one comes up, it stops that part and reports it; bring it to the owner as a **Decision Brief** (`AGENTS.md`, section 4).
 3. Review each package: `VERDICT: PASS` or `VERDICT: BLOCKED` with findings. Loop fix and re-review until `PASS`.
 4. Run the full verify command and a final audit. Push or deploy only when the owner has asked for it, then test the live result.

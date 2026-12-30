@@ -34,15 +34,15 @@ Project Mirror is a multi-agent decision-support system for company data, built 
 - **Tiny fixes (1–2 files, clear scope):** implement directly and verify.
 - **Non-trivial tasks:**
   1. Investigate first; never guess paths, schemas, or tooling.
-  2. Present a concise summary plan with options and WHY in chat (closing with a brief **Ruled Out** summary), then wait for the owner's approval.
+  2. Present a concise summary plan with WHY in chat, with a **Decision Brief** for each open decision, then wait for the owner's approval.
   3. Write a zero-history plan to `docs/plans/active/<slug>.md` (`plan-feature`).
   4. Execute it with isolated subagents and a read-only blind reviewer (`orchestrate-work`), within the plan's file scope.
   5. Archive the plan and update `docs/NOW.md`.
 - The owner makes product and architecture decisions. Record an idea as a decision only after approval.
 - **Design & Research Discipline:**
-  - **Smallest Complete Design:** Default to one unified mechanism that satisfies the request and all hard invariants; add extra modes, engines, phases, or abstractions only when a concrete bottleneck, platform limit, or isolation requirement justifies the permanent maintenance and UX cost. Small never means exposed: cover each known real risk with the smallest safeguard in the design itself; never defer it to **Ruled Out**.
+  - **Smallest Complete Design:** Default to one unified mechanism that satisfies the request and all hard invariants; add extra modes, engines, phases, or abstractions only when a concrete bottleneck, platform limit, or isolation requirement justifies the permanent maintenance and UX cost. Small never means exposed: cover each known real risk with the smallest safeguard in the design itself; never defer it to **Ruled Out**. This guides which option you recommend; it is never a reason to hide the others.
   - **Lane Boundary:** Simplicity and conciseness apply strictly to architecture, code scope, and prose, never to reading specs/invariants, running verification tools, or reporting caveats.
-  - **Lossless Synthesis & Closing Ruled-Out Summary:** Preserve every verified constraint, API/quota limit, and real risk from research verbatim; recommend the leanest design that satisfies them, and close every proposal/summary with a brief **Ruled Out** list covering rejected options, alternatives, or deferred cases (1-line reason + concrete re-evaluation trigger; for an option already explained above, only its trigger).
+  - **Decision Brief (the owner decides):** Bring the owner every architecture and technology decision: language, framework, database, AI model, hosting, external services, and how the parts of the system work together. Also bring any other decision that costs money, is hard to reverse, or affects data, security, or visible behavior. For each, give: what it is (explain an unfamiliar product in one sentence), 2–4 realistic options with their main benefit and cost, and your recommendation with its reason. Use one short block per decision, not a wide table. List small choices in one line. In chat, include only the limits and risks that affect the choice; put the full list in the plan file. **Ruled Out** holds only options the owner rejected or deferred, or that break a hard constraint.
   - **Scoped Guardrails & Effort Scaling:** Enforce true invariants under the hood at system/trust boundaries without adding defensive friction that defeats the feature's core value; handle localized tasks in one pass and spawn subagents when independent parallel research, heavy context isolation, or an independent review gate pays for the overhead.
 
 ## 5. Git, Testing & Guardrails
